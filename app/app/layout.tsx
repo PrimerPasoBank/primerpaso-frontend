@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import PollarApp from "@/components/auth/PollarApp";
 import Navegacion from "@/components/cuenta/Navegacion";
 import { EsqueletoPantalla } from "@/components/cuenta/piezas";
 
@@ -14,7 +13,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <main className="px-4 py-6 sm:px-8 lg:ml-60 lg:px-10 lg:py-10">
         <div className="mx-auto w-full max-w-6xl">
           <Suspense fallback={<EsqueletoPantalla />}>
-            <PollarApp>{children}</PollarApp>
+            {children}
           </Suspense>
         </div>
       </main>
