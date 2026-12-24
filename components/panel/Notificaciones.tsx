@@ -2,6 +2,7 @@
 // Campana de avisos: qué pasó con tu identidad, tu solicitud o tu préstamo, y qué hacer.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/comun/cliente";
+import { useEnVivo } from "@/lib/comun/en-vivo";
 import { fecha } from "@/components/panel/comunes";
 import { textoAviso } from "@/lib/creditos/avisos";
 
@@ -13,7 +14,8 @@ type Notificacion = {
   created_at: string;
 };
 
-export default function Notificaciones() {
+/** Con `perfilId`, los avisos llegan al instante; sin él, se revisan cada minuto. */
+export default function Notificaciones({ perfilId }: { perfilId?: string }) {
   const [lista, setLista] = useState<Notificacion[]>([]);
   const [abierto, setAbierto] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
@@ -25,11 +27,7 @@ export default function Notificaciones() {
     );
   }, []);
 
-  useEffect(() => {
-    cargar();
-    const t = setInterval(cargar, 60_000);
-    return () => clearInterval(t);
-  }, [cargar]);
+  useEnVivo(perfilId, ["notifications"], cargar);
 
   // Cerrar al hacer clic fuera.
   useEffect(() => {

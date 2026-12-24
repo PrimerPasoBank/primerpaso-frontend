@@ -7,6 +7,6 @@ export const metadata = { title: `Movimientos · ${MARCA}` };
 export const instant = false;
 
 export default async function Pagina() {
-  await clienteDePagina();
-  return <Movimientos />;
+  const user = await clienteDePagina();
+  return <Movimientos perfilId={user.id} />;
 }

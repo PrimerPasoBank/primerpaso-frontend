@@ -1,21 +1,22 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { usePollar } from "@pollar/react";
 import { Alerta, Boton, Spinner } from "@/components/comun/ui";
-import { BotonCopiar } from "@/components/cuenta/piezas";
-import { api, ES_TESTNET, fondearPrueba } from "@/lib/comun/cliente";
+import { BotonCopiar, Encabezado } from "@/components/cuenta/piezas";
+import { api, ES_TESTNET } from "@/lib/comun/cliente";
+import { crearCuentaConPasskey, mensajeDePasskey } from "@/lib/cuenta/passkey";
 import type { Usuario } from "@/lib/sesion/usuario";
 
 const IDENTIDAD: Record<string, string> = { pending: "En revisión", approved: "Verificada", rejected: "Rechazada" };
 
 export default function Perfil({ user }: { user: Usuario }) {
   const router = useRouter();
-  const { getClient } = usePollar();
-  const [ocupado, setOcupado] = useState<"" | "fondeo" | "salir">("");
+  const [ocupado, setOcupado] = useState<"" | "fondeo" | "llave">("");
+  // Las cuentas con passkey son contratos (C…). Una G… es la anterior.
+  const conPasskey = !!user.wallet?.startsWith("C");
   const [aviso, setAviso] = useState<{ tipo: "error" | "success"; t: string } | null>(null);
 
-  async function hacer(que: "fondeo" | "salir", fn: () => Promise<void>) {
+  async function hacer(que: "fondeo" | "llave", fn: () => Promise<void>) {
     setAviso(null);
     setOcupado(que);
     try {
@@ -28,51 +29,89 @@ export default function Perfil({ user }: { user: Usuario }) {
   }
 
   return (
-    <div className="space-y-4">
-      <section className="nb-card p-6 text-center">
-        <h1 className="break-words text-2xl font-bold text-ink">{user.fullName || `@${user.handle}`}</h1>
-        <p className="mt-1 break-all text-ink/60">@{user.handle}</p>
-        <div className="mt-4">
-          <BotonCopiar texto={`@${user.handle}`}>Copiar mi usuario</BotonCopiar>
-        </div>
-      </section>
-
-      <dl className="nb-card flex items-center justify-between gap-3 px-5 py-4 text-sm">
-        <dt className="font-semibold text-ink">Identidad</dt>
-        <dd className="text-right text-ink/70">{IDENTIDAD[user.kycStatus ?? ""] ?? "Se pide solo para usar Crédito"}</dd>
-      </dl>
-
-      {ES_TESTNET && (
-        <section className="nb-card p-5">
-          <h2 className="font-bold text-ink">Activar cuenta y dinero de prueba</h2>
-          <p className="mt-1 text-sm text-ink/60">Deja tu cuenta lista y recibe 1.500 USDC de prueba, sin valor real.</p>
-          <Boton
-            variant="secondary"
-            className="mt-4 min-h-12 w-full"
-            disabled={!!ocupado}
-            onClick={() => hacer("fondeo", async () => {
-              await fondearPrueba(getClient());
-              setAviso({ tipo: "success", t: "Listo. Ya tienes dinero de prueba en tu cuenta." });
-            })}
-          >
-            {ocupado === "fondeo" && <Spinner />} Conseguir dinero de prueba
-          </Boton>
+    <>
+      <Encabezado titulo="Perfil" detalle="Tus datos y el estado de tu cuenta." />
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <section className="nb-card p-8">
+          <h2 className="break-words font-display text-2xl font-bold text-ink">{user.fullName || `@${user.handle}`}</h2>
+          <p className="mt-1 break-all text-ink/60">@{user.handle}</p>
+          <dl className="mt-6 divide-y divide-line border-y border-line text-sm">
+            <div className="flex items-center justify-between gap-3 py-3">
+              <dt className="font-semibold text-ink">Identidad</dt>
+              <dd className="text-right text-ink/70">{IDENTIDAD[user.kycStatus ?? ""] ?? "Se pide solo para usar Crédito"}</dd>
+            </div>
+            {!!user.email && (
+              <div className="flex items-center justify-between gap-3 py-3">
+                <dt className="font-semibold text-ink">Correo</dt>
+                <dd className="break-all text-right text-ink/70">{user.email}</dd>
+              </div>
+            )}
+          </dl>
+          <div className="mt-6 flex">
+            <BotonCopiar texto={`@${user.handle}`}>Copiar mi usuario</BotonCopiar>
+          </div>
         </section>
+
+        <div className="space-y-6">
+          <section className="nb-card p-8">
+            <h2 className="font-display text-lg font-bold text-ink">Tu cuenta de dinero</h2>
+            {conPasskey ? (
+              <p className="mt-2 text-sm text-ink/70">
+                Protegida con tu passkey: cada envío lo apruebas con tu huella, tu rostro o el PIN de tu equipo. Nadie más puede mover tu dinero.
+              </p>
+            ) : (
+              <>
+                <p className="mt-2 text-sm text-ink/70">
+                  Crea tu cuenta con una passkey: la apruebas con tu huella, tu rostro o el PIN de tu equipo. No hay contraseñas ni frases que guardar.
+                  {user.wallet && " Tu cuenta anterior queda como estaba."}
+                </p>
+                <Boton
+                  className="mt-5 min-h-12 w-full sm:w-auto"
+                  disabled={!!ocupado}
+                  onClick={() =>
+                    hacer("llave", async () => {
+                      try {
+                        await crearCuentaConPasskey();
+                      } catch (e) {
+                        throw new Error(mensajeDePasskey(e));
+                      }
+                      setAviso({ tipo: "success", t: "Listo. Tu cuenta de dinero está creada." });
+                      router.refresh();
+                    })
+                  }
+                >
+                  {ocupado === "llave" && <Spinner />} Crear mi cuenta con passkey
+                </Boton>
+              </>
+            )}
+          </section>
+
+          {ES_TESTNET && conPasskey && (
+            <section className="nb-card p-8">
+              <h2 className="font-display text-lg font-bold text-ink">Dinero de prueba</h2>
+              <p className="mt-2 text-sm text-ink/60">Recibe 1.500 USDC de prueba, sin valor real, para probar envíos y crédito.</p>
+              <Boton
+                variant="secondary"
+                className="mt-5 min-h-12 w-full sm:w-auto"
+                disabled={!!ocupado}
+                onClick={() =>
+                  hacer("fondeo", async () => {
+                    await api("/api/faucet", { action: "usdc" });
+                    setAviso({ tipo: "success", t: "Listo. Ya tienes dinero de prueba en tu cuenta." });
+                  })
+                }
+              >
+                {ocupado === "fondeo" && <Spinner />} Conseguir dinero de prueba
+              </Boton>
+            </section>
+          )}
+        </div>
+      </div>
+      {aviso && (
+        <div className="mt-6">
+          <Alerta tipo={aviso.tipo}>{aviso.t}</Alerta>
+        </div>
       )}
-
-      {aviso && <Alerta tipo={aviso.tipo}>{aviso.t}</Alerta>}
-
-      <Boton
-        variant="secondary"
-        className="min-h-12 w-full"
-        disabled={!!ocupado}
-        onClick={() => hacer("salir", async () => {
-          await api("/api/auth/logout", undefined, "POST");
-          router.replace("/");
-        })}
-      >
-        {ocupado === "salir" && <Spinner />} Cerrar sesión
-      </Boton>
-    </div>
+    </>
   );
 }

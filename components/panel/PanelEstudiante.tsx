@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { usePollar } from "@pollar/react";
 import { api, copiar, firmarYEnviar, useRecargarTrasIndexar } from "@/lib/comun/cliente";
 import { Alerta, Boton, Campo, Spinner, inputClase } from "@/components/comun/ui";
 import SimuladorPrestamo from "@/components/comun/SimuladorPrestamo";
@@ -39,7 +38,11 @@ export type Solicitud = {
 type Prestamo = { id: string; student_id: string | null; onchain_loan_id: number; status: string; principal: number; opened_at: string; closed_at: string | null };
 type Invitacion = { code: string; guarantor_email: string; status: string; expires_at: string; guarantor: { full_name: string | null } | null };
 
-export default function PanelEstudiante({ user }: { user: Usuario }) {
+/**
+ * `enCuenta`: dentro de la cuenta web (/app/credito) el saludo y el saldo ya
+ * están en Inicio, así que solo se muestra lo del crédito.
+ */
+export default function PanelEstudiante({ user, enCuenta = false }: { user: Usuario; enCuenta?: boolean }) {
   const [solicitudes, setSolicitudes] = useState<Solicitud[] | null>(null);
   const [prestamos, setPrestamos] = useState<Prestamo[]>([]);
   const [credito, setCredito] = useState<Credito | null>(null);
@@ -82,9 +85,12 @@ export default function PanelEstudiante({ user }: { user: Usuario }) {
 
   return (
     <div className="space-y-6">
-      <Encabezado user={user} />
-
-      <SaldoHero saldo={credito?.saldoUsdc ?? null} puntaje={credito?.perfil.puntaje} wallet={user.wallet} />
+      {!enCuenta && (
+        <>
+          <Encabezado user={user} />
+          <SaldoHero saldo={credito?.saldoUsdc ?? null} puntaje={credito?.perfil.puntaje} wallet={user.wallet} />
+        </>
+      )}
 
       {user.kycStatus === "rejected" && <AvisoKycRechazado motivo={user.kycMotivo} />}
 
@@ -109,7 +115,7 @@ export default function PanelEstudiante({ user }: { user: Usuario }) {
       </div>
 
       {activos.map((p) => (
-        <DetallePrestamo key={p.id} loanId={p.onchain_loan_id} onCambio={cargar} />
+        <DetallePrestamo key={p.id} loanId={p.onchain_loan_id} wallet={user.wallet} onCambio={cargar} />
       ))}
 
       {activos.length === 0 && enCurso && <SolicitudEnCurso s={enCurso} onCambio={cargar} saldo={credito?.saldoUsdc ?? null} periodo={periodo} />}
@@ -268,7 +274,6 @@ export function SolicitudEnCurso({
   /** Duración de cada cuota en segundos. */
   periodo?: number | null;
 }) {
-  const { getClient } = usePollar();
   const [cargando, setCargando] = useState<"" | "deposit" | "open">("");
   const [error, setError] = useState("");
   const [link, setLink] = useState("");
@@ -279,7 +284,7 @@ export function SolicitudEnCurso({
     setLink("");
     setCargando(step);
     try {
-      const r = await firmarYEnviar(getClient(), "/api/loans/prepare", "/api/loans/submit", { applicationId: s.id, step });
+      const r = await firmarYEnviar("/api/loans/prepare", "/api/loans/submit", { applicationId: s.id, step });
       setLink(String(r.link ?? ""));
       void recargarTras(r.hash, onCambio);
     } catch (e) {

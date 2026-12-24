@@ -6,15 +6,12 @@ import { copiar } from "@/lib/comun/cliente";
 import { stroopsATexto } from "@/lib/pagos/montos";
 import type { Movimiento } from "@/lib/pagos/describir";
 
-export function Encabezado({ titulo, volver = "/app" }: { titulo: string; volver?: string }) {
+/** Título de una sección de la cuenta. La navegación está en la barra lateral. */
+export function Encabezado({ titulo, detalle }: { titulo: string; detalle?: string }) {
   return (
-    <header className="mb-6 flex items-center gap-2">
-      <Link href={volver} aria-label="Volver" className="-ml-2 grid h-11 w-11 place-items-center rounded-full text-ink hover:bg-ink/5">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M15 5l-7 7 7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </Link>
-      <h1 className="text-xl font-bold text-ink">{titulo}</h1>
+    <header className="mb-8">
+      <h1 className="font-display text-3xl font-bold tracking-tight text-ink">{titulo}</h1>
+      {detalle && <p className="mt-1 max-w-prose text-ink/60">{detalle}</p>}
     </header>
   );
 }
@@ -88,10 +85,13 @@ export function ListaMovimientos({ lista }: { lista: Movimiento[] }) {
 
 export function EsqueletoPantalla() {
   return (
-    <div className="animate-pulse space-y-5" role="status" aria-label="Cargando">
-      <div className="h-7 w-40 rounded-lg bg-ink/10" />
-      <div className="h-40 rounded-3xl bg-ink/10" />
-      <div className="h-56 rounded-3xl bg-ink/10" />
+    <div className="animate-pulse space-y-6" role="status" aria-label="Cargando">
+      <div className="h-9 w-56 rounded-lg bg-ink/10" />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="h-48 rounded-3xl bg-ink/10" />
+        <div className="h-48 rounded-3xl bg-ink/10" />
+      </div>
+      <div className="h-64 rounded-3xl bg-ink/10" />
     </div>
   );
 }

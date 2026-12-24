@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { usePollar } from "@pollar/react";
 import { api, firmarYEnviar, useRecargarTrasIndexar } from "@/lib/comun/cliente";
 import { Alerta, Boton, Spinner } from "@/components/comun/ui";
 import { Barra, Dato, Estado, IconoMovimiento, LinkTx, Tarjeta, fecha, usdc } from "@/components/panel/comunes";
@@ -76,8 +75,16 @@ const TIPO_GARANTIA: Record<string, string> = {
   claim_paid: "Rescate completado",
 };
 
-export default function DetallePrestamo({ loanId, onCambio }: { loanId: number; onCambio?: () => void }) {
-  const { getClient, wallet } = usePollar();
+export default function DetallePrestamo({
+  loanId,
+  wallet,
+  onCambio,
+}: {
+  loanId: number;
+  /** Dirección de quien mira: decide si puede rescatar. */
+  wallet: string | null;
+  onCambio?: () => void;
+}) {
   const [d, setD] = useState<Detalle | null>(null);
   const [error, setError] = useState("");
   const [pagando, setPagando] = useState(false);
@@ -99,7 +106,7 @@ export default function DetallePrestamo({ loanId, onCambio }: { loanId: number; 
     setOk(null);
     setPagando(true);
     try {
-      const r = await firmarYEnviar(getClient(), "/api/payments/prepare", "/api/payments/submit", { loanId });
+      const r = await firmarYEnviar("/api/payments/prepare", "/api/payments/submit", { loanId });
       setOk({ link: r.link as string | undefined, kind: "payment" });
       void recargarTras(r.hash, async () => {
         await cargar();
@@ -118,7 +125,6 @@ export default function DetallePrestamo({ loanId, onCambio }: { loanId: number; 
     setRescatando(claimId);
     try {
       const r = await firmarYEnviar(
-        getClient(),
         "/api/yield/claims/prepare",
         "/api/yield/claims/submit",
         { claimId: String(claimId) },
@@ -232,7 +238,7 @@ export default function DetallePrestamo({ loanId, onCambio }: { loanId: number; 
           </p>
           <ul className="divide-y divide-ink/10">
             {d.reclamos.map((claim) => {
-              const esDepositante = wallet?.address === claim.depositor_address;
+              const esDepositante = wallet === claim.depositor_address;
               return (
                 <li key={claim.onchain_claim_id} className="flex flex-wrap items-center gap-3 py-3">
                   <IconoMovimiento tipo={claim.status === "pending" ? "alerta" : "entra"} />

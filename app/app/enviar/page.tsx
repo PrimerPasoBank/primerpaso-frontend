@@ -8,5 +8,9 @@ export const instant = false;
 
 export default async function Pagina() {
   await clienteDePagina();
-  return <Enviar />;
+  return (
+    <div className="max-w-xl">
+      <Enviar />
+    </div>
+  );
 }
