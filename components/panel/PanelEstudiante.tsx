@@ -39,7 +39,11 @@ export type Solicitud = {
 type Prestamo = { id: string; student_id: string | null; onchain_loan_id: number; status: string; principal: number; opened_at: string; closed_at: string | null };
 type Invitacion = { code: string; guarantor_email: string; status: string; expires_at: string; guarantor: { full_name: string | null } | null };
 
-export default function PanelEstudiante({ user }: { user: Usuario }) {
+/**
+ * `enCuenta`: dentro de la cuenta web (/app/credito) el saludo y el saldo ya
+ * están en Inicio, así que solo se muestra lo del crédito.
+ */
+export default function PanelEstudiante({ user, enCuenta = false }: { user: Usuario; enCuenta?: boolean }) {
   const [solicitudes, setSolicitudes] = useState<Solicitud[] | null>(null);
   const [prestamos, setPrestamos] = useState<Prestamo[]>([]);
   const [credito, setCredito] = useState<Credito | null>(null);
@@ -82,9 +86,12 @@ export default function PanelEstudiante({ user }: { user: Usuario }) {
 
   return (
     <div className="space-y-6">
-      <Encabezado user={user} />
-
-      <SaldoHero saldo={credito?.saldoUsdc ?? null} puntaje={credito?.perfil.puntaje} wallet={user.wallet} />
+      {!enCuenta && (
+        <>
+          <Encabezado user={user} />
+          <SaldoHero saldo={credito?.saldoUsdc ?? null} puntaje={credito?.perfil.puntaje} wallet={user.wallet} />
+        </>
+      )}
 
       {user.kycStatus === "rejected" && <AvisoKycRechazado motivo={user.kycMotivo} />}
 
