@@ -1,27 +1,9 @@
 "use client";
-// Helpers del navegador: llamadas a la API y flujo de firma con la wallet
-// (la crea y gestiona Pollar; firmamos XDRs que construye nuestro servidor).
+// Helpers del navegador: llamadas a la API y operaciones que firma la persona
+// con su passkey (el servidor las arma; aquí solo se pide la firma).
 import { useCallback, useState } from "react";
-import type { PollarClient } from "@pollar/core";
 import { pedirApi } from "@/lib/comun/url-api";
-
-/** Lo único que necesitamos del cliente de Pollar para firmar. */
-export type Firmante = Pick<PollarClient, "signTx">;
-
-/** La firma quedó esperando que la persona la apruebe: no es un error. */
-export class FirmaPendiente extends Error {}
-
-export async function firmar(client: Firmante, xdr: string): Promise<string> {
-  const firma = await client.signTx(xdr);
-  if (firma.status === "cosign_pending") throw new FirmaPendiente("Falta que apruebes esta operación");
-  if (firma.status !== "signed") {
-    // Útil mientras validamos la firma de invocaciones Soroban (no solo
-    // pagos simples) con la wallet de Pollar: si falla, queda el detalle.
-    console.error("[Pollar] signTx falló:", firma);
-    throw new Error("No pudimos confirmar la operación con tu cuenta. Cierra sesión, vuelve a entrar e intenta de nuevo");
-  }
-  return firma.signedXdr;
-}
+import { firmarConPasskey, mensajeDePasskey, type PedidoDeFirma } from "@/lib/cuenta/passkey";
 
 export async function api<T = Record<string, unknown>>(url: string, body?: unknown, method?: string): Promise<T> {
   // Con archivos, el navegador pone el Content-Type (incluye el separador).
@@ -36,16 +18,24 @@ export async function api<T = Record<string, unknown>>(url: string, body?: unkno
   return data as T;
 }
 
-/** Prepara una transacción en el servidor, la firma con la wallet de Pollar y la envía. */
+/**
+ * Prepara una operación en el servidor, la firma con la passkey y la envía.
+ * Las cuentas anteriores (sin passkey) deben crear la nueva en Perfil.
+ */
 export async function firmarYEnviar(
-  client: Firmante,
   prepararUrl: string,
   enviarUrl: string,
   body: Record<string, unknown>,
 ): Promise<{ hash?: string; link?: string } & Record<string, unknown>> {
-  const { xdr } = await api<{ xdr: string }>(prepararUrl, body);
-  const signedXdr = await firmar(client, xdr);
-  return api(enviarUrl, { ...body, signedXdr });
+  const p = await api<{ passkey?: PedidoDeFirma; xdr?: string }>(prepararUrl, body);
+  if (!p.passkey) throw new Error("Para firmar operaciones, crea tu cuenta con passkey en Perfil");
+  let asercion;
+  try {
+    asercion = await firmarConPasskey(p.passkey);
+  } catch (e) {
+    throw new Error(mensajeDePasskey(e));
+  }
+  return api(enviarUrl, { ...body, desafio: p.passkey.desafio, asercion });
 }
 
 /** Espera a que el indexador procese la transacción (o se acabe el tiempo). */
@@ -83,31 +73,6 @@ export function useRecargarTrasIndexar() {
 
 /** Red de pruebas: hay faucet de USDC y dinero sin valor real. */
 export const ES_TESTNET = process.env.NEXT_PUBLIC_STELLAR_NETWORK !== "PUBLIC";
-
-export type PasoFondeo = "xlm" | "trust" | "usdc";
-
-/**
- * Deja la wallet lista con USDC de prueba (solo testnet): activa la cuenta,
- * habilita el USDC (lo aprueba el usuario en su wallet) y envía 1.500 USDC.
- * Cada paso se puede repetir sin problema.
- */
-export async function fondearPrueba(client: Firmante, alAvanzar?: (paso: PasoFondeo, estado: "haciendo" | "ok") => void) {
-  alAvanzar?.("xlm", "haciendo");
-  await api("/api/faucet", { action: "airdrop" });
-  alAvanzar?.("xlm", "ok");
-
-  alAvanzar?.("trust", "haciendo");
-  const t = await api<{ yaExiste?: boolean; xdr?: string }>("/api/faucet", { action: "trustline" });
-  if (!t.yaExiste && t.xdr) {
-    const firmado = await firmar(client, t.xdr);
-    await api("/api/faucet", { action: "submit", xdr: firmado });
-  }
-  alAvanzar?.("trust", "ok");
-
-  alAvanzar?.("usdc", "haciendo");
-  await api("/api/faucet", { action: "usdc" });
-  alAvanzar?.("usdc", "ok");
-}
 
 /** Copia un texto; false si el navegador no lo permite. */
 export async function copiar(texto: string): Promise<boolean> {

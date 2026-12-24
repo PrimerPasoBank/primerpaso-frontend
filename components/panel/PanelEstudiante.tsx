@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { usePollar } from "@pollar/react";
 import { api, copiar, firmarYEnviar, useRecargarTrasIndexar } from "@/lib/comun/cliente";
 import { Alerta, Boton, Campo, Spinner, inputClase } from "@/components/comun/ui";
 import SimuladorPrestamo from "@/components/comun/SimuladorPrestamo";
@@ -116,7 +115,7 @@ export default function PanelEstudiante({ user, enCuenta = false }: { user: Usua
       </div>
 
       {activos.map((p) => (
-        <DetallePrestamo key={p.id} loanId={p.onchain_loan_id} onCambio={cargar} />
+        <DetallePrestamo key={p.id} loanId={p.onchain_loan_id} wallet={user.wallet} onCambio={cargar} />
       ))}
 
       {activos.length === 0 && enCurso && <SolicitudEnCurso s={enCurso} onCambio={cargar} saldo={credito?.saldoUsdc ?? null} periodo={periodo} />}
@@ -275,7 +274,6 @@ export function SolicitudEnCurso({
   /** Duración de cada cuota en segundos. */
   periodo?: number | null;
 }) {
-  const { getClient } = usePollar();
   const [cargando, setCargando] = useState<"" | "deposit" | "open">("");
   const [error, setError] = useState("");
   const [link, setLink] = useState("");
@@ -286,7 +284,7 @@ export function SolicitudEnCurso({
     setLink("");
     setCargando(step);
     try {
-      const r = await firmarYEnviar(getClient(), "/api/loans/prepare", "/api/loans/submit", { applicationId: s.id, step });
+      const r = await firmarYEnviar("/api/loans/prepare", "/api/loans/submit", { applicationId: s.id, step });
       setLink(String(r.link ?? ""));
       void recargarTras(r.hash, onCambio);
     } catch (e) {

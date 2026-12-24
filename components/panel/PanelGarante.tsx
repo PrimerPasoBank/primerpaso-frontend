@@ -86,7 +86,7 @@ export default function PanelGarante({ user }: { user: Usuario }) {
       )}
 
       {activos.map((p) => (
-        <DetallePrestamo key={p.id} loanId={p.onchain_loan_id} onCambio={cargar} />
+        <DetallePrestamo key={p.id} loanId={p.onchain_loan_id} wallet={user.wallet} onCambio={cargar} />
       ))}
 
       {cerrados.length > 0 && (
