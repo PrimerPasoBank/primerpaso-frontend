@@ -8,5 +8,5 @@ export const instant = false;
 
 export default async function Pagina() {
   const user = await clienteDePagina();
-  return <Inicio nombre={user.fullName?.split(" ")[0] || `@${user.handle}`} />;
+  return <Inicio nombre={user.fullName?.split(" ")[0] || `@${user.handle}`} perfilId={user.id} />;
 }

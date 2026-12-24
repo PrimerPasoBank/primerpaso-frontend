@@ -1,17 +1,17 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import Notificaciones from "@/components/panel/Notificaciones";
 import { Alerta, Boton } from "@/components/comun/ui";
 import { Accion, ListaMovimientos } from "@/components/cuenta/piezas";
 import { api } from "@/lib/comun/cliente";
+import { useEnVivo } from "@/lib/comun/en-vivo";
 import { stroopsATexto } from "@/lib/pagos/montos";
 import type { Movimiento } from "@/lib/pagos/describir";
 
 type Resumen = { activa: boolean; saldo: string; movimientos: Movimiento[] };
-const CADA_MS = 10_000;
 
-export default function Inicio({ nombre }: { nombre: string }) {
+export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId: string }) {
   const [datos, setDatos] = useState<Resumen | null>(null);
   const [error, setError] = useState("");
 
@@ -27,30 +27,14 @@ export default function Inicio({ nombre }: { nombre: string }) {
     [],
   );
 
-  // Se actualiza sola mientras se está mirando, y al volver a la pantalla.
-  useEffect(() => {
-    let cancelado = false;
-    let t: ReturnType<typeof setTimeout>;
-    const ciclo = async () => {
-      clearTimeout(t);
-      if (document.visibilityState === "visible") await cargar();
-      if (!cancelado) t = setTimeout(ciclo, CADA_MS);
-    };
-    const alVolver = () => document.visibilityState === "visible" && void ciclo();
-    void ciclo();
-    document.addEventListener("visibilitychange", alVolver);
-    return () => {
-      cancelado = true;
-      clearTimeout(t);
-      document.removeEventListener("visibilitychange", alVolver);
-    };
-  }, [cargar]);
+  // Se actualiza sola: al instante cuando llega o sale dinero.
+  useEnVivo(perfilId, ["account_movements", "transfers"], cargar);
 
   return (
     <div className="space-y-6">
       <header className="flex items-center justify-between gap-3">
         <h1 className="truncate text-xl font-bold text-ink">Hola, {nombre}</h1>
-        <Notificaciones />
+        <Notificaciones perfilId={perfilId} />
       </header>
 
       <section aria-label="Tu saldo">
