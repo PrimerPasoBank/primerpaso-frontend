@@ -1,10 +1,10 @@
 "use client";
 // Enviar en tres pasos: cuánto, a quién y revisar.
 import { useEffect, useRef, useState } from "react";
-import { usePollar } from "@pollar/react";
 import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui";
 import { Accion, Encabezado } from "@/components/cuenta/piezas";
-import { api, firmar, FirmaPendiente } from "@/lib/comun/cliente";
+import { api } from "@/lib/comun/cliente";
+import { firmarConPasskey, mensajeDePasskey, type PedidoDeFirma } from "@/lib/cuenta/passkey";
 import { normalizarHandle, validarHandle } from "@/lib/cuenta/usuario";
 import { stroopsATexto, textoAStroops } from "@/lib/pagos/montos";
 
@@ -13,7 +13,6 @@ type Envio = { id: string; estado: "pending" | "confirmed" | "failed"; link?: st
 type Paso = "monto" | "persona" | "revisar" | "esperando" | "listo" | "fallo";
 
 export default function Enviar() {
-  const { getClient } = usePollar();
   const [paso, setPaso] = useState<Paso>("monto");
   const [saldo, setSaldo] = useState<bigint | null>(null);
   const [monto, setMonto] = useState("");
@@ -81,19 +80,27 @@ export default function Enviar() {
     setOcupado(true);
     let id = "";
     try {
-      const p = await api<Envio & { xdr: string }>("/api/pagos/preparar", { handle: persona!.handle, monto, nota: nota.trim() || undefined, clave: clave.current });
+      const p = await api<Envio & { passkey: PedidoDeFirma | null }>("/api/pagos/preparar", {
+        handle: persona!.handle,
+        monto,
+        nota: nota.trim() || undefined,
+        clave: clave.current,
+      });
       if (p.estado !== "pending") return cerrar(p);
-      const signedXdr = await firmar(getClient(), p.xdr);
+      if (!p.passkey) throw new Error("Para enviar, primero crea tu cuenta con passkey en Perfil");
+      // La passkey firma solo este envío; el servidor lo arma y lo envía.
+      let asercion;
+      try {
+        asercion = await firmarConPasskey(p.passkey);
+      } catch (e) {
+        throw new Error(mensajeDePasskey(e));
+      }
       id = p.id;
-      cerrar(await api<Envio>("/api/pagos/enviar", { id, signedXdr }));
+      cerrar(await api<Envio>("/api/pagos/enviar", { id, asercion }));
     } catch (err) {
       // Ya firmado: puede haber salido aunque no llegara la respuesta.
       if (id) return cerrar({ id, estado: "pending" });
-      setError(
-        err instanceof FirmaPendiente
-          ? "Falta que apruebes este envío. Tu dinero no se movió; apruébalo e intenta de nuevo."
-          : `${(err as Error).message}. Tu dinero no se movió.`.replace("..", "."),
-      );
+      setError(`${(err as Error).message.replace(/\.$/, "")}. Tu dinero no se movió.`);
     } finally {
       setOcupado(false);
     }
