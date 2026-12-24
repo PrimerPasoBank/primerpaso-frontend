@@ -26,3 +26,12 @@ export function stroopsATexto(n: bigint): string {
 export function stroopsADecimal(n: bigint): string {
   return `${n / STROOPS_POR_USDC}.${String(n % STROOPS_POR_USDC).padStart(7, "0")}`;
 }
+
+/**
+ * "1.234,5678" → ["1.234", "56"]: el saldo grande muestra solo centavos, más
+ * chicos. Corta sin redondear para no mostrar más de lo que hay.
+ */
+export function partirMonto(texto: string): [string, string] {
+  const i = texto.lastIndexOf(",");
+  return i < 0 ? [texto, ""] : [texto.slice(0, i), texto.slice(i + 1, i + 3).padEnd(2, "0")];
+}
