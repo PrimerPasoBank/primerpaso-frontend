@@ -6,7 +6,7 @@ import { Alerta, Boton } from "@/components/comun/ui";
 import { Accion, ListaMovimientos } from "@/components/cuenta/piezas";
 import { api } from "@/lib/comun/cliente";
 import { useEnVivo } from "@/lib/comun/en-vivo";
-import { stroopsATexto } from "@/lib/pagos/montos";
+import { partirMonto, stroopsATexto } from "@/lib/pagos/montos";
 import type { Movimiento } from "@/lib/pagos/describir";
 
 type Resumen = { activa: boolean; saldo: string; movimientos: Movimiento[] };
@@ -30,26 +30,17 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
   // Se actualiza sola: al instante cuando llega o sale dinero.
   useEnVivo(perfilId, ["account_movements", "transfers"], cargar);
 
+  const [enteros, centavos] = datos ? partirMonto(stroopsATexto(BigInt(datos.saldo))) : ["…", ""];
+
   return (
-    <div className="space-y-6">
-      <header className="flex items-center justify-between gap-3">
-        <h1 className="truncate text-xl font-bold text-ink">Hola, {nombre}</h1>
+    <div className="space-y-8">
+      <header className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="truncate font-display text-3xl font-bold tracking-tight text-ink">Hola, {nombre}</h1>
+          <p className="mt-1 text-ink/60">Este es el estado de tu cuenta.</p>
+        </div>
         <Notificaciones perfilId={perfilId} />
       </header>
-
-      <section aria-label="Tu saldo">
-        <p className="text-sm font-medium text-ink/60">Tu saldo</p>
-        <p className="mt-1 break-words text-5xl font-bold tracking-tight text-ink tabular-nums">
-          {datos ? `$ ${stroopsATexto(BigInt(datos.saldo))}` : <span className="text-ink/30">$ …</span>}
-        </p>
-        <p className="mt-1 text-sm text-ink/60">Dólares digitales (USDC)</p>
-        <div className="mt-5 flex gap-3">
-          <Accion href="/app/enviar">Enviar</Accion>
-          <Accion href="/app/recibir" secundaria>
-            Recibir
-          </Accion>
-        </div>
-      </section>
 
       {error && (
         <Alerta tipo="error">
@@ -59,33 +50,90 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
           </Boton>
         </Alerta>
       )}
-      {datos && !datos.activa && (
-        <div className="rounded-2xl bg-sun/15 p-4 text-sm text-ink">
-          <p className="font-bold">Falta activar tu cuenta</p>
-          <p className="mt-1">Solo así puedes recibir y enviar dinero.</p>
-          <div className="mt-3 flex">
-            <Accion href="/app/perfil">Activar mi cuenta</Accion>
-          </div>
-        </div>
-      )}
 
-      {datos && (
-        <section aria-label="Movimientos" className="nb-card px-4 py-2">
-          <div className="flex items-center justify-between pt-2">
-            <h2 className="font-bold text-ink">Movimientos</h2>
-            {datos.movimientos.length > 0 && (
-              <Link href="/app/movimientos" className="inline-flex min-h-11 items-center text-sm font-semibold text-brandink">
-                Ver todos
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="min-w-0 space-y-6">
+          <section aria-label="Tu saldo" className="rounded-3xl bg-ink p-6 text-white sm:p-8">
+            <p className="text-sm text-white/60">Saldo disponible</p>
+            <p className="mt-2 whitespace-nowrap font-display font-bold tracking-tight tabular-nums">
+              <span className="text-5xl sm:text-6xl">$ {enteros}</span>
+              {centavos && <span className="text-2xl text-white/60 sm:text-3xl">,{centavos}</span>}
+            </p>
+            <p className="mt-2 text-sm text-white/60">Dólares digitales (USDC) en la red Stellar</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/app/enviar" className="inline-flex min-h-11 items-center rounded-xl bg-brand px-6 font-semibold text-white hover:bg-brandink">
+                Enviar
               </Link>
-            )}
-          </div>
-          {datos.movimientos.length ? (
-            <ListaMovimientos lista={datos.movimientos} />
-          ) : (
-            <p className="pb-4 pt-2 text-sm text-ink/60">Aquí verás lo que envías y recibes.</p>
+              <Link href="/app/recibir" className="inline-flex min-h-11 items-center rounded-xl bg-white/10 px-6 font-semibold text-white hover:bg-white/20">
+                Recibir
+              </Link>
+            </div>
+          </section>
+
+          {datos && !datos.activa && (
+            <div className="rounded-2xl bg-sun/15 p-5 text-ink">
+              <p className="font-bold">Falta activar tu cuenta</p>
+              <p className="mt-1 text-sm">Solo así puedes recibir y enviar dinero.</p>
+              <div className="mt-3 flex">
+                <Accion href="/app/perfil">Activar mi cuenta</Accion>
+              </div>
+            </div>
           )}
-        </section>
-      )}
+
+          <section aria-label="Movimientos" className="nb-card px-6 py-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-lg font-bold text-ink">Últimos movimientos</h2>
+              {datos && datos.movimientos.length > 0 && (
+                <Link href="/app/movimientos" className="inline-flex min-h-11 items-center text-sm font-semibold text-brandink">
+                  Ver todos
+                </Link>
+              )}
+            </div>
+            {!datos ? (
+              <div className="animate-pulse space-y-3 py-3" role="status" aria-label="Cargando">
+                <div className="h-10 rounded-lg bg-ink/5" />
+                <div className="h-10 rounded-lg bg-ink/5" />
+              </div>
+            ) : datos.movimientos.length ? (
+              <ListaMovimientos lista={datos.movimientos} />
+            ) : (
+              <p className="py-3 text-sm text-ink/60">Aquí verás lo que envías y recibes.</p>
+            )}
+          </section>
+        </div>
+
+        <aside className="space-y-6">
+          <section className="nb-card p-6">
+            <h2 className="font-display text-lg font-bold text-ink">Tu crédito</h2>
+            <p className="mt-2 text-sm text-ink/70">
+              Pide un préstamo para tus estudios con tu saldo como garantía y sigue tus pagos.
+            </p>
+            <Link href="/app/credito" className="mt-4 inline-flex min-h-11 items-center font-semibold text-brandink">
+              Ir a Crédito
+            </Link>
+          </section>
+          <section className="nb-card p-6">
+            <h2 className="font-display text-lg font-bold text-ink">Para tener a mano</h2>
+            <ul className="mt-2 divide-y divide-line text-sm">
+              <li>
+                <Link href="/app/recibir" className="flex min-h-11 items-center text-ink hover:text-brandink">
+                  Compartir mi usuario para recibir
+                </Link>
+              </li>
+              <li>
+                <Link href="/app/movimientos" className="flex min-h-11 items-center text-ink hover:text-brandink">
+                  Ver todos mis movimientos
+                </Link>
+              </li>
+              <li>
+                <Link href="/app/perfil" className="flex min-h-11 items-center text-ink hover:text-brandink">
+                  Mis datos y seguridad
+                </Link>
+              </li>
+            </ul>
+          </section>
+        </aside>
+      </div>
     </div>
   );
 }
