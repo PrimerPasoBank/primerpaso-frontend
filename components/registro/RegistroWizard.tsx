@@ -1,23 +1,26 @@
 "use client";
-
-import { useCallback, useEffect, useRef, useState } from "react";
+// Registro en tres pasos: abrir la cuenta (correo con código, o Google),
+// elegir el @usuario y crear la cuenta de dinero con passkey. Sin Pollar.
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { usePollar } from "@pollar/react";
 import Logo from "@/components/comun/Logo";
+import BotonGoogle from "@/components/auth/BotonGoogle";
+import Turnstile, { CAPTCHA_ACTIVO } from "@/components/auth/Turnstile";
 import { Campo, inputClase, Boton, Alerta, Spinner } from "@/components/comun/ui";
-import { api, fondearPrueba, type PasoFondeo as PasoDelFondeo } from "@/lib/comun/cliente";
+import { api } from "@/lib/comun/cliente";
+import { crearCuentaConPasskey, mensajeDePasskey, passkeyDisponible } from "@/lib/cuenta/passkey";
 import { normalizarHandle, sugerirHandle, validarHandle } from "@/lib/cuenta/usuario";
 
-type Paso = "cuenta" | "usuario" | "fondeo";
+type Paso = "cuenta" | "usuario" | "llave";
 
 const ETAPAS: { id: Paso; txt: string }[] = [
-  { id: "cuenta", txt: "Entrar" },
+  { id: "cuenta", txt: "Tu cuenta" },
   { id: "usuario", txt: "Tu usuario" },
-  { id: "fondeo", txt: "Dinero de prueba" },
+  { id: "llave", txt: "Tu passkey" },
 ];
 
-type Sesion = { user: { fullName: string | null; pasoPendiente: "cuenta" | "usuario" | null } | null };
+type Sesion = { user: { fullName: string | null; pasoPendiente: "usuario" | "llave" | null } | null };
 
 export default function RegistroWizard() {
   const router = useRouter();
@@ -25,7 +28,7 @@ export default function RegistroWizard() {
   const [nombre, setNombre] = useState<string | null>(null);
   const [cargandoInicial, setCargandoInicial] = useState(true);
 
-  // Con sesión, sigue en el paso pendiente; sin pasos pendientes, al panel.
+  // Con sesión, sigue en el paso pendiente; sin pasos pendientes, a la cuenta.
   const retomar = useCallback(
     () =>
       api<Sesion>("/api/auth/me").then(({ user }) => {
@@ -54,7 +57,7 @@ export default function RegistroWizard() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-teal-50/60 to-white px-4 py-8">
+    <div className="min-h-screen bg-cream px-4 py-10">
       <div className="mx-auto max-w-xl">
         <Link href="/" className="inline-block">
           <Logo />
@@ -62,10 +65,10 @@ export default function RegistroWizard() {
 
         <Stepper etapas={ETAPAS} paso={paso} />
 
-        <div className="mt-6 rounded-3xl bg-white p-6 nb-shadow sm:p-8">
+        <div className="mt-6 rounded-3xl bg-white p-6 nb-shadow sm:p-10">
           {paso === "cuenta" && <PasoCuenta onNext={retomar} />}
-          {paso === "usuario" && <PasoUsuario nombre={nombre} onNext={() => setPaso("fondeo")} />}
-          {paso === "fondeo" && <PasoFondeo onDone={() => router.replace("/app")} />}
+          {paso === "usuario" && <PasoUsuario nombre={nombre} onNext={() => setPaso("llave")} />}
+          {paso === "llave" && <PasoLlave onDone={() => router.replace("/app")} />}
         </div>
       </div>
     </div>
@@ -92,76 +95,94 @@ function Stepper({ etapas, paso }: { etapas: typeof ETAPAS; paso: Paso }) {
 }
 
 /* -------------------- Cuenta -------------------- */
-/**
- * Login social con Pollar: crea la wallet automáticamente y, apenas está
- * lista, la vincula con un challenge SEP-10 (lo firma Pollar). Esa misma
- * verificación abre la sesión — es registro e ingreso a la vez, según si la
- * wallet ya existía.
- */
+/** Abre la cuenta con correo y contraseña (se confirma con un código) o con Google. */
 function PasoCuenta({ onNext }: { onNext: () => Promise<void> }) {
-  const { isAuthenticated, verified, wallet, hasWallet, createWallet, login, getClient } = usePollar();
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  const [codigoEnviado, setCodigoEnviado] = useState(false);
+  const [captcha, setCaptcha] = useState("");
+  const [intento, setIntento] = useState(0);
   const [error, setError] = useState("");
-  const vinculando = useRef(false);
+  const [cargando, setCargando] = useState(false);
 
-  useEffect(() => {
-    if (!isAuthenticated || !verified || vinculando.current) return;
-
-    (async () => {
-      try {
-        let w = wallet;
-        if (!w && !hasWallet) w = await createWallet();
-        if (!w) return; // la wallet todavía se está creando
-
-        vinculando.current = true;
-        setError("");
-
-        const { challenge, home_domain } = await api<{ challenge: string; home_domain: string }>(`/api/sep10/challenge?account=${w.address}`);
-        const firma = await getClient().stellar.sep10.sign({
-          challengeXdr: challenge,
-          homeDomains: home_domain,
-          webAuthDomain: home_domain,
-        });
-        if (firma.status !== "signed") throw new Error("No se pudo firmar con tu wallet");
-
-        const perfil = getClient().getUserProfile();
-        const fullName = perfil ? `${perfil.first_name} ${perfil.last_name}`.trim() : undefined;
-        await api("/api/sep10/token", { signedXdr: firma.signedXdr, fullName: fullName || undefined });
+  async function enviar(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setCargando(true);
+    try {
+      if (!codigoEnviado) {
+        await api("/api/auth/register", { fullName, email, password, captchaToken: captcha });
+        setCodigoEnviado(true);
+      } else {
+        await api("/api/auth/verify-email", { email, code });
         await onNext();
-      } catch (err) {
-        setError((err as Error).message);
-        vinculando.current = false;
       }
-    })();
-  }, [isAuthenticated, verified, wallet, hasWallet, createWallet, getClient, onNext]);
-
-  function entrar() {
-    if (!process.env.NEXT_PUBLIC_POLLAR_PUBLISHABLE_KEY) {
-      return setError("El ingreso con Google todavía no está disponible. Estamos terminando de configurarlo.");
+    } catch (err) {
+      setError((err as Error).message);
+      setCaptcha("");
+      setIntento((n) => n + 1);
+    } finally {
+      setCargando(false);
     }
-    login({ provider: "google" });
   }
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-xl font-bold text-ink">Entra a PrimerPaso</h1>
-      <p className="text-sm text-ink/60">
-        Inicia sesión con Google: te creamos una wallet automáticamente, sin instalar nada ni guardar contraseñas.
-      </p>
+    <form onSubmit={enviar} className="space-y-4">
+      <h1 className="font-display text-2xl font-bold text-ink">Abre tu cuenta</h1>
+      <p className="text-sm text-ink/60">Toma un minuto. Después eliges tu usuario y creas tu passkey.</p>
 
-      {isAuthenticated && (
-        <p className="flex items-center gap-2 text-sm text-ink/70">
-          <Spinner className="h-4 w-4" /> Preparando tu wallet…
-        </p>
+      {!codigoEnviado ? (
+        <>
+          <BotonGoogle texto="Crear cuenta con Google" />
+          <Campo label="Nombre completo" htmlFor="reg-nombre">
+            <input id="reg-nombre" className={inputClase} value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" required />
+          </Campo>
+          <Campo label="Correo" htmlFor="reg-email">
+            <input id="reg-email" type="email" className={inputClase} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
+          </Campo>
+          <Campo label="Contraseña" htmlFor="reg-password" hint="Al menos 8 caracteres.">
+            <input
+              id="reg-password"
+              type="password"
+              className={inputClase}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="new-password"
+              minLength={8}
+              required
+            />
+          </Campo>
+          {CAPTCHA_ACTIVO && <Turnstile key={intento} onToken={setCaptcha} />}
+        </>
+      ) : (
+        <Campo label="Código" htmlFor="reg-code" hint={`Te lo enviamos a ${email}.`}>
+          <input
+            id="reg-code"
+            className={inputClase}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+            required
+          />
+        </Campo>
       )}
 
       {error && <Alerta tipo="error">{error}</Alerta>}
 
-      {!isAuthenticated && (
-        <Boton onClick={entrar} className="w-full">
-          Continuar con Google
-        </Boton>
-      )}
-    </div>
+      <Boton type="submit" disabled={cargando || (CAPTCHA_ACTIVO && !codigoEnviado && !captcha)} className="w-full">
+        {cargando && <Spinner />} {codigoEnviado ? "Confirmar código" : "Crear cuenta"}
+      </Boton>
+      <p className="text-center text-sm text-ink/60">
+        ¿Ya tienes cuenta?{" "}
+        <Link href="/ingresar" className="font-semibold text-brandink">
+          Ingresa
+        </Link>
+      </p>
+    </form>
   );
 }
 
@@ -223,78 +244,38 @@ function PasoUsuario({ nombre, onNext }: { nombre: string | null; onNext: () => 
   );
 }
 
-/* -------------------- Fondeo en Testnet -------------------- */
-type EstadoFondeo = "pendiente" | "haciendo" | "ok" | "error";
-
-function PasoFondeo({ onDone }: { onDone: () => void }) {
-  const { getClient } = usePollar();
-  const [xlm, setXlm] = useState<EstadoFondeo>("pendiente");
-  const [trust, setTrust] = useState<EstadoFondeo>("pendiente");
-  const [usdc, setUsdc] = useState<EstadoFondeo>("pendiente");
+/* -------------------- Passkey -------------------- */
+/** Crea la cuenta de dinero: una passkey que se aprueba con huella, rostro o PIN. */
+function PasoLlave({ onDone }: { onDone: () => void }) {
   const [error, setError] = useState("");
+  const [cargando, setCargando] = useState(false);
+  const disponible = typeof window === "undefined" || passkeyDisponible();
 
-  async function fondear() {
+  async function crear() {
     setError("");
-    const setters: Record<PasoDelFondeo, (e: EstadoFondeo) => void> = { xlm: setXlm, trust: setTrust, usdc: setUsdc };
+    setCargando(true);
     try {
-      await fondearPrueba(getClient(), (paso, estado) => setters[paso](estado));
-    } catch (err) {
-      setError((err as Error).message);
-      setXlm((s) => (s === "haciendo" ? "error" : s));
-      setTrust((s) => (s === "haciendo" ? "error" : s));
-      setUsdc((s) => (s === "haciendo" ? "error" : s));
+      await crearCuentaConPasskey();
+      onDone();
+    } catch (e) {
+      setError(mensajeDePasskey(e));
+    } finally {
+      setCargando(false);
     }
   }
 
-  const ocupado = [xlm, trust, usdc].includes("haciendo");
-
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-bold text-ink">Consigue dinero de prueba</h1>
-      <p className="text-sm text-ink/60">
-        Estamos en una red de pruebas: este dinero no tiene valor real. Estos tres pasos dejan tu cuenta lista para
-        recibir y pagar en dólares digitales (USDC).
+      <h1 className="font-display text-2xl font-bold text-ink">Crea tu passkey</h1>
+      <p className="text-sm text-ink/70">
+        Tu cuenta de dinero se protege con una passkey de este equipo: la apruebas con tu huella, tu rostro o tu PIN. No hay
+        contraseñas ni frases que guardar, y se sincroniza con tu cuenta de Google o Apple si cambias de equipo.
       </p>
-
-      <ul className="space-y-2">
-        <ItemFondeo estado={xlm} texto="Activar tu cuenta en la red" />
-        <ItemFondeo estado={trust} texto="Habilitar USDC en tu wallet (te pedirá aprobar)" />
-        <ItemFondeo estado={usdc} texto="Recibir 1.500 USDC de prueba" />
-      </ul>
-
+      {!disponible && <Alerta tipo="error">Este navegador no admite passkeys. Usa Chrome, Edge o Safari actualizados.</Alerta>}
       {error && <Alerta tipo="error">{error}</Alerta>}
-
-      <div className="flex gap-2">
-        <Boton onClick={fondear} variant="secondary" className="flex-1" disabled={ocupado}>
-          {ocupado && <Spinner />} {xlm === "pendiente" ? "Conseguir dinero de prueba" : "Reintentar"}
-        </Boton>
-        <Boton onClick={onDone} className="flex-1">
-          Ir a mi cuenta
-        </Boton>
-      </div>
+      <Boton onClick={() => void crear()} disabled={cargando || !disponible} className="w-full">
+        {cargando && <Spinner />} {cargando ? "Creando tu cuenta…" : "Crear mi passkey"}
+      </Boton>
     </div>
-  );
-}
-
-function ItemFondeo({ estado, texto }: { estado: EstadoFondeo; texto: string }) {
-  const iconos = {
-    pendiente: <span className="h-4 w-4 rounded-full border border-line" />,
-    haciendo: <Spinner className="h-4 w-4 text-ink/50" />,
-    ok: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="text-emerald-500">
-        <path d="M5 12l5 5 9-9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    ),
-    error: (
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="text-amber-500">
-        <path d="M12 8v5m0 3h.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      </svg>
-    ),
-  };
-  return (
-    <li className="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink/80">
-      {iconos[estado]}
-      {texto}
-    </li>
   );
 }

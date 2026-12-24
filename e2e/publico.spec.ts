@@ -38,11 +38,30 @@ test("ingreso muestra un error comprensible y permite volver a intentar", async 
   await page.screenshot({ path: info.outputPath("ingreso.png"), fullPage: true });
 });
 
-test("registro inicial y protección de rutas privadas", async ({ page }, info) => {
+test("registro con correo y código, y protección de rutas privadas", async ({ page }, info) => {
+  let verificado = false;
+  await page.route("**/api/auth/register", (route) => route.fulfill({ json: { ok: true } }));
+  await page.route("**/api/auth/verify-email", (route) => {
+    expect(route.request().postDataJSON()).toEqual({ email: "ana@example.test", code: "123456" });
+    verificado = true;
+    return route.fulfill({ json: { ok: true } });
+  });
+  await page.route("**/api/auth/me", (route) =>
+    route.fulfill({ json: { user: verificado ? { fullName: "Ana Rojas", pasoPendiente: "usuario" } : null } }),
+  );
   await page.goto("/registro");
-  await expect(page.getByRole("button", { name: "Continuar con Google", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Abre tu cuenta" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
   await page.screenshot({ path: info.outputPath("registro.png"), fullPage: true });
+  await page.getByLabel("Nombre completo", { exact: true }).fill("Ana Rojas");
+  await page.getByLabel("Correo", { exact: true }).fill("ana@example.test");
+  await page.getByLabel("Contraseña", { exact: true }).fill("SoloPrueba2026!");
+  await page.getByRole("button", { name: "Crear cuenta", exact: true }).click();
+  await page.getByLabel("Código", { exact: true }).fill("123456");
+  await page.getByRole("button", { name: "Confirmar código", exact: true }).click();
+  await expect(page.getByLabel("Tu usuario", { exact: true })).toHaveValue("ana_rojas");
+  await page.unroute("**/api/auth/me");
+  await page.route("**/api/auth/me", (route) => route.fulfill({ json: { user: null } }));
   for (const ruta of ["/panel", "/app", "/app/enviar", "/app/perfil"]) {
     await page.goto(ruta);
     await expect(page, ruta).toHaveURL(/\/ingresar/);
@@ -71,7 +90,8 @@ test("elegir usuario: sugiere uno, explica el error y continúa", async ({ page 
   await page.screenshot({ path: info.outputPath("usuario.png"), fullPage: true });
   enUso = false;
   await page.getByRole("button", { name: "Continuar", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Consigue dinero de prueba" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Crea tu passkey" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Crear mi passkey", exact: true })).toBeEnabled();
 });
 
 test("cabeceras de seguridad: ninguna página se puede incrustar en otra", async ({ request }) => {
