@@ -1,0 +1,77 @@
+// Familia en el navegador: la forma que devuelve la API (docs/api-familia.md
+// del backend) y cómo se muestra.
+import { restante } from "@/lib/comun/tiempo";
+import { stroopsATexto } from "@/lib/pagos/montos";
+
+export type MiembroFamilia = {
+  id: string;
+  nombre: string;
+  handle: string | null;
+  rol: "dueno" | "miembro";
+  estado: "activo" | "invitado";
+  desde: string;
+  yo: boolean;
+};
+export type Familia = { id: string; nombre: string; creada: string; soyDueno: boolean; maximo: number; miembros: MiembroFamilia[] };
+export type Invitacion = { familiaId: string; nombre: string; invitadoPor: { nombre: string; handle: string | null } | null; creada: string };
+export type MiFamilia = { familia: Familia | null; invitaciones: Invitacion[] };
+
+export type EstadoPedido = "abierto" | "pagado" | "rechazado" | "cancelado" | "vencido";
+export type Pedido = {
+  codigo: string;
+  concepto: string;
+  stroops: string;
+  estado: EstadoPedido;
+  vence: string;
+  creado: string;
+  de: { nombre: string; handle: string | null };
+  para: { nombre: string; handle: string | null };
+};
+export type MisPedidos = { recibidos: Pedido[]; enviados: Pedido[] };
+
+/** Lugares que quedan: las invitaciones pendientes también ocupan uno. */
+export const lugaresLibres = (f: Pick<Familia, "maximo" | "miembros">) => Math.max(0, f.maximo - f.miembros.length);
+
+/** Quién es cada miembro, en una línea. */
+export function detalleDeMiembro(m: MiembroFamilia): string {
+  const partes = [m.handle ? `@${m.handle}` : null, m.rol === "dueno" ? "Administra la familia" : null, m.estado === "invitado" ? "Invitación enviada" : null];
+  return partes.filter(Boolean).join(" · ");
+}
+
+/** Iniciales para el avatar: "Ana Rojas" → "AR". */
+export function iniciales(nombre: string): string {
+  const letras = nombre
+    .replace(/^@/, "")
+    .split(/[\s_]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "");
+  return letras.join("") || "?";
+}
+
+export const montoDePedido = (p: Pick<Pedido, "stroops">) => `$ ${stroopsATexto(BigInt(p.stroops))}`;
+
+/** Texto y color de la etiqueta de un pedido. */
+export function etiquetaDePedido(p: Pick<Pedido, "estado" | "vence">, ahora: Date): { txt: string; tono: "brand" | "lime" | "neutro" | "coral" } {
+  switch (p.estado) {
+    case "pagado":
+      return { txt: "Pagado", tono: "lime" };
+    case "rechazado":
+      return { txt: "Rechazado", tono: "coral" };
+    case "cancelado":
+      return { txt: "Cancelado", tono: "neutro" };
+    case "vencido":
+      return { txt: "Vencido", tono: "neutro" };
+    default: {
+      const falta = restante(new Date(p.vence).getTime() - ahora.getTime());
+      return falta ? { txt: `Esperando · vence en ${falta}`, tono: "brand" } : { txt: "Vencido", tono: "neutro" };
+    }
+  }
+}
+
+/** Pedidos que me hicieron y siguen por pagar. */
+export const porPagar = (lista: Pedido[], ahora: Date) =>
+  lista.filter((p) => p.estado === "abierto" && new Date(p.vence).getTime() > ahora.getTime());
+
+/** Miembros activos a los que puedo pedir dinero (todos menos yo). */
+export const aQuienPedir = (f: Familia | null) => (f ? f.miembros.filter((m) => m.estado === "activo" && !m.yo && m.handle) : []);

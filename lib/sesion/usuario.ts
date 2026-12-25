@@ -23,11 +23,13 @@ export type Usuario = {
   wallet: string | null;
   sesion: SesionAuth;
   mfaConfigurado: boolean;
+  /** El equipo congeló la cuenta: puede ver y recibir, no sacar dinero. */
+  congelada?: boolean;
 };
 
 export type UsuarioDeSesion = Usuario & {
   /** Siguiente paso del registro, o null si ya terminó. */
-  pasoPendiente: "cuenta" | "usuario" | null;
+  pasoPendiente: "usuario" | "llave" | null;
   /** Reglas del staff (12 h, sin Google, MFA). A los clientes siempre ok. */
   staff: { ok: true } | { ok: false; codigo: CodigoStaff };
   exigirMfa: boolean;

@@ -1,9 +1,10 @@
 import { connection } from "next/server";
 import LoginForm from "@/components/auth/LoginForm";
+import { rutaDeVuelta } from "@/lib/sesion/volver";
 
 export const metadata = { title: "Ingresar · PrimerPaso" };
 
-// Lee ?error= de la vuelta de /auth/callback.
+// Lee ?error= de la vuelta de /auth/callback y ?volver= (a dónde ir después).
 export const instant = false;
 
 const ERRORES: Record<string, string> = {
@@ -12,8 +13,8 @@ const ERRORES: Record<string, string> = {
   sesion_vencida: "Tu sesión de equipo venció (máximo 12 horas). Vuelve a ingresar.",
 };
 
-export default async function IngresarPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function IngresarPage({ searchParams }: { searchParams: Promise<{ error?: string; volver?: string }> }) {
   await connection();
-  const { error } = await searchParams;
-  return <LoginForm errorInicial={error ? ERRORES[error] : undefined} />;
+  const { error, volver } = await searchParams;
+  return <LoginForm errorInicial={error ? ERRORES[error] : undefined} volver={rutaDeVuelta(volver) ?? undefined} />;
 }

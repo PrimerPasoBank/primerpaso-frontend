@@ -22,7 +22,7 @@ async function api(url: string, body: unknown) {
   return data;
 }
 
-export default function LoginForm({ errorInicial }: { errorInicial?: string }) {
+export default function LoginForm({ errorInicial, volver }: { errorInicial?: string; volver?: string }) {
   const router = useRouter();
   const [modo, setModo] = useState<Modo>("password");
   const [email, setEmail] = useState("");
@@ -36,11 +36,11 @@ export default function LoginForm({ errorInicial }: { errorInicial?: string }) {
   const [intento, setIntento] = useState(0);
   const pideCaptcha = CAPTCHA_ACTIVO && (modo === "password" || !codigoEnviado);
 
-  /** Tras abrir sesión: al panel, o al registro si falta algún paso. */
+  /** Tras abrir sesión: a la página de origen o al panel, o al registro si falta algún paso. */
   async function entrar() {
     const res = await pedirApi("/api/auth/me");
     const { user } = await res.json();
-    router.replace(user?.pasoPendiente ? "/registro" : "/panel");
+    router.replace(user?.pasoPendiente ? "/registro" : (volver ?? "/panel"));
   }
 
   async function enviar(e: React.FormEvent) {

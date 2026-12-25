@@ -4,10 +4,12 @@ import { useCallback, useState } from "react";
 import Notificaciones from "@/components/panel/Notificaciones";
 import { Alerta, Boton } from "@/components/comun/ui";
 import { Accion, ListaMovimientos } from "@/components/cuenta/piezas";
+import PedidosRecibidos from "@/components/familia/PedidosRecibidos";
 import { api } from "@/lib/comun/cliente";
 import { useEnVivo } from "@/lib/comun/en-vivo";
 import { partirMonto, stroopsATexto } from "@/lib/pagos/montos";
 import type { Movimiento } from "@/lib/pagos/describir";
+import type { MisPedidos } from "@/lib/familia/familia";
 
 type Resumen = { activa: boolean; saldo: string; movimientos: Movimiento[] };
 
@@ -30,6 +32,18 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
   // Se actualiza sola: al instante cuando llega o sale dinero.
   useEnVivo(perfilId, ["account_movements", "transfers"], cargar);
 
+  // Pedidos de dinero de la familia. Si fallan, el Inicio sigue: no es lo principal.
+  const [pedidos, setPedidos] = useState<MisPedidos["recibidos"]>([]);
+  const cargarPedidos = useCallback(
+    () =>
+      api<MisPedidos>("/api/familia/pedidos").then(
+        (p) => setPedidos(p.recibidos),
+        () => {},
+      ),
+    [],
+  );
+  useEnVivo(perfilId, ["payment_requests"], cargarPedidos);
+
   const [enteros, centavos] = datos ? partirMonto(stroopsATexto(BigInt(datos.saldo))) : ["…", ""];
 
   return (
@@ -51,6 +65,8 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
         </Alerta>
       )}
 
+      <PedidosRecibidos lista={pedidos} alCambiar={cargarPedidos} />
+
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-6">
           <section aria-label="Tu saldo" className="rounded-3xl bg-ink p-6 text-white sm:p-8">
@@ -66,6 +82,9 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
               </Link>
               <Link href="/app/recibir" className="inline-flex min-h-11 items-center rounded-xl bg-white/10 px-6 font-semibold text-white hover:bg-white/20">
                 Recibir
+              </Link>
+              <Link href="/app/cobrar" className="inline-flex min-h-11 items-center rounded-xl bg-white/10 px-6 font-semibold text-white hover:bg-white/20">
+                Cobrar
               </Link>
             </div>
           </section>
@@ -118,6 +137,16 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
               <li>
                 <Link href="/app/recibir" className="flex min-h-11 items-center text-ink hover:text-brandink">
                   Compartir mi usuario para recibir
+                </Link>
+              </li>
+              <li>
+                <Link href="/app/cobrar" className="flex min-h-11 items-center text-ink hover:text-brandink">
+                  Crear un cobro con enlace o QR
+                </Link>
+              </li>
+              <li>
+                <Link href="/app/familia" className="flex min-h-11 items-center text-ink hover:text-brandink">
+                  Pedir dinero a mi familia
                 </Link>
               </li>
               <li>

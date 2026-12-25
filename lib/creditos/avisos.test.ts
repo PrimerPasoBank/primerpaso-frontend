@@ -24,7 +24,24 @@ describe("textos de los avisos", () => {
     expect(textoAviso({ type: "transfer_received", payload: { de: "Ana Rojas", stroops: "205000000" } })).toBe("Ana Rojas te envió 20,50 USDC.");
   });
 
+  it("avisa al congelar y al descongelar la cuenta, sin asustar sobre el dinero", () => {
+    expect(textoAviso({ type: "account_frozen", payload: {} })).toContain("Tu dinero sigue en tu cuenta");
+    expect(textoAviso({ type: "account_unfrozen", payload: {} })).toContain("activa otra vez");
+  });
+
   it("un tipo desconocido no rompe la campana", () => {
     expect(textoAviso({ type: "otro", payload: null })).toBe("Tienes una novedad en tu panel.");
+  });
+
+  it("avisa lo que pasa en la familia y los pedidos de dinero", () => {
+    expect(textoAviso({ type: "family_invited", payload: { por: "ana", familia: "Rojas" } })).toBe(
+      "@ana te invitó a la familia Rojas. Acepta o rechaza en Familia.",
+    );
+    expect(textoAviso({ type: "family_joined", payload: { quien: "carlos" } })).toBe("@carlos se unió a tu familia.");
+    expect(textoAviso({ type: "family_left", payload: {} })).toBe("Alguien salió de tu familia.");
+    expect(textoAviso({ type: "money_requested", payload: { por: "carlos", stroops: "500000000", concepto: "Pasaje" } })).toBe(
+      "@carlos te pidió 50,00 USDC: Pasaje. Págalo o recházalo desde Inicio.",
+    );
+    expect(textoAviso({ type: "money_request_declined", payload: { por: "ana", concepto: "Pasaje" } })).toBe("@ana rechazó tu pedido: Pasaje.");
   });
 });

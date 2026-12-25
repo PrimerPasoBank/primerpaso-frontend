@@ -6,8 +6,14 @@ import { paraContrato, paraEditar } from "@/lib/creditos/parametros";
 import { Alerta, Boton, Campo, Spinner, inputClase } from "@/components/comun/ui";
 import { RevisionKyc, RevisionSolicitudes } from "@/components/panel/PanelOperador";
 import { Dato, Estado, LinkTx, Tarjeta, Vacio, fecha, usdc } from "@/components/panel/comunes";
+import Clientes from "@/components/panel/admin/Clientes";
+import Metricas from "@/components/panel/admin/Metricas";
+import Operacion from "@/components/panel/admin/Operacion";
 
 const PESTANAS = [
+  { id: "metricas", txt: "Métricas" },
+  { id: "clientes", txt: "Clientes" },
+  { id: "operacion", txt: "Operación" },
   { id: "resumen", txt: "Pool e ingresos" },
   { id: "rendimiento", txt: "Rendimiento" },
   { id: "mora", txt: "Mora y liquidación" },
@@ -20,7 +26,7 @@ const PESTANAS = [
 type Pestana = (typeof PESTANAS)[number]["id"];
 
 export default function PanelAdmin({ nombre, adminId }: { nombre: string; adminId: string }) {
-  const [tab, setTab] = useState<Pestana>("resumen");
+  const [tab, setTab] = useState<Pestana>("metricas");
   return (
     <div className="space-y-6">
       <div>
@@ -32,12 +38,16 @@ export default function PanelAdmin({ nombre, adminId }: { nombre: string; adminI
           <button
             key={p.id}
             onClick={() => setTab(p.id)}
+            aria-current={tab === p.id ? "page" : undefined}
             className={`whitespace-nowrap rounded-full px-4 py-1.5 transition ${tab === p.id ? "bg-white text-brandink nb-shadow-sm" : "text-ink/60 hover:text-ink/80"}`}
           >
             {p.txt}
           </button>
         ))}
       </nav>
+      {tab === "metricas" && <Metricas />}
+      {tab === "clientes" && <Clientes esAdmin />}
+      {tab === "operacion" && <Operacion />}
       {tab === "resumen" && <Resumen />}
       {tab === "rendimiento" && <Rendimiento />}
       {tab === "mora" && <Mora />}
