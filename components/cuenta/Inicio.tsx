@@ -67,6 +67,9 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
               <Link href="/app/recibir" className="inline-flex min-h-11 items-center rounded-xl bg-white/10 px-6 font-semibold text-white hover:bg-white/20">
                 Recibir
               </Link>
+              <Link href="/app/cobrar" className="inline-flex min-h-11 items-center rounded-xl bg-white/10 px-6 font-semibold text-white hover:bg-white/20">
+                Cobrar
+              </Link>
             </div>
           </section>
 
@@ -118,6 +121,11 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
               <li>
                 <Link href="/app/recibir" className="flex min-h-11 items-center text-ink hover:text-brandink">
                   Compartir mi usuario para recibir
+                </Link>
+              </li>
+              <li>
+                <Link href="/app/cobrar" className="flex min-h-11 items-center text-ink hover:text-brandink">
+                  Crear un cobro con enlace o QR
                 </Link>
               </li>
               <li>
