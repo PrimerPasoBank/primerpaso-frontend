@@ -3,7 +3,7 @@
 import { restante } from "@/lib/comun/tiempo";
 import { stroopsATexto } from "@/lib/pagos/montos";
 
-export type EstadoCobro = "abierto" | "pagado" | "cancelado" | "vencido";
+export type EstadoCobro = "abierto" | "pagado" | "cancelado" | "rechazado" | "vencido";
 export type Cobro = {
   codigo: string;
   concepto: string;
@@ -39,6 +39,8 @@ export function etiquetaDeEstado(c: Pick<Cobro, "estado" | "vence">, ahora: Date
       return { txt: "Pagado", tono: "lime" };
     case "cancelado":
       return { txt: "Cancelado", tono: "neutro" };
+    case "rechazado":
+      return { txt: "Rechazado", tono: "neutro" };
     case "vencido":
       return { txt: "Vencido", tono: "neutro" };
     default: {

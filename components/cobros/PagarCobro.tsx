@@ -17,6 +17,7 @@ type Sesion = { id: string; handle: string | null; esStaff: boolean; pasoPendien
 const MOTIVO: Record<Exclude<Cobro["estado"], "abierto">, string> = {
   pagado: "Este cobro ya fue pagado.",
   cancelado: "Quien te cobra lo canceló.",
+  rechazado: "Rechazaste este pedido. Si cambiaste de idea, envía el dinero desde Enviar.",
   vencido: "Este cobro venció. Pídele uno nuevo a quien te cobra.",
 };
 

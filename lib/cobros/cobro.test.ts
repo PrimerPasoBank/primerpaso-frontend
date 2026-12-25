@@ -18,6 +18,7 @@ describe("cobros en la web", () => {
     expect(etiquetaDeEstado({ estado: "abierto", vence: en(3) }, AHORA)).toEqual({ txt: "Abierto · vence en 3 h", tono: "brand" });
     expect(etiquetaDeEstado({ estado: "abierto", vence: en(-1) }, AHORA)).toEqual({ txt: "Vencido", tono: "neutro" });
     expect(etiquetaDeEstado({ estado: "pagado", vence: en(3) }, AHORA).txt).toBe("Pagado");
+    expect(etiquetaDeEstado({ estado: "rechazado", vence: en(3) }, AHORA)).toEqual({ txt: "Rechazado", tono: "neutro" });
   });
 
   it("el mensaje para compartir lleva el concepto, el monto si lo hay y el enlace", () => {
