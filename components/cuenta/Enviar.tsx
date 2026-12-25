@@ -4,12 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui";
 import { Accion, Encabezado } from "@/components/cuenta/piezas";
 import { api } from "@/lib/comun/cliente";
-import { firmarConPasskey, mensajeDePasskey, type PedidoDeFirma } from "@/lib/cuenta/passkey";
 import { normalizarHandle, validarHandle } from "@/lib/cuenta/usuario";
 import { stroopsATexto, textoAStroops } from "@/lib/pagos/montos";
+import { pagarConPasskey, useSeguirEnvio, type Envio, type EnvioPreparado } from "@/lib/pagos/pagar";
 
 type Persona = { handle: string; nombre: string; esTuyo: boolean };
-type Envio = { id: string; estado: "pending" | "confirmed" | "failed"; link?: string };
 type Paso = "monto" | "persona" | "revisar" | "esperando" | "listo" | "fallo";
 
 export default function Enviar() {
@@ -35,14 +34,7 @@ export default function Enviar() {
   }
 
   // Sin respuesta de la red: se pregunta por el mismo envío hasta saber qué pasó.
-  const pendiente = paso === "esperando" ? envio?.id : undefined;
-  useEffect(() => {
-    if (!pendiente) return;
-    const t = setInterval(() => {
-      api<Envio>(`/api/pagos/${pendiente}`).then((e) => e.estado !== "pending" && cerrar(e), () => {});
-    }, 4000);
-    return () => clearInterval(t);
-  }, [pendiente]);
+  useSeguirEnvio(paso === "esperando" ? envio?.id : undefined, cerrar);
 
   function confirmarMonto(e: React.FormEvent) {
     e.preventDefault();
@@ -78,29 +70,19 @@ export default function Enviar() {
   async function enviar() {
     setError("");
     setOcupado(true);
-    let id = "";
     try {
-      const p = await api<Envio & { passkey: PedidoDeFirma | null }>("/api/pagos/preparar", {
-        handle: persona!.handle,
-        monto,
-        nota: nota.trim() || undefined,
-        clave: clave.current,
-      });
-      if (p.estado !== "pending") return cerrar(p);
-      if (!p.passkey) throw new Error("Para enviar, primero crea tu cuenta con passkey en Perfil");
-      // La passkey firma solo este envío; el servidor lo arma y lo envía.
-      let asercion;
-      try {
-        asercion = await firmarConPasskey(p.passkey);
-      } catch (e) {
-        throw new Error(mensajeDePasskey(e));
-      }
-      id = p.id;
-      cerrar(await api<Envio>("/api/pagos/enviar", { id, asercion }));
+      cerrar(
+        await pagarConPasskey(() =>
+          api<EnvioPreparado>("/api/pagos/preparar", {
+            handle: persona!.handle,
+            monto,
+            nota: nota.trim() || undefined,
+            clave: clave.current,
+          }),
+        ),
+      );
     } catch (err) {
-      // Ya firmado: puede haber salido aunque no llegara la respuesta.
-      if (id) return cerrar({ id, estado: "pending" });
-      setError(`${(err as Error).message.replace(/\.$/, "")}. Tu dinero no se movió.`);
+      setError((err as Error).message);
     } finally {
       setOcupado(false);
     }
