@@ -23,6 +23,8 @@ export type Usuario = {
   wallet: string | null;
   sesion: SesionAuth;
   mfaConfigurado: boolean;
+  /** El equipo congeló la cuenta: puede ver y recibir, no sacar dinero. */
+  congelada?: boolean;
 };
 
 export type UsuarioDeSesion = Usuario & {

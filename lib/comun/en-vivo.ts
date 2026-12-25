@@ -6,14 +6,18 @@
 import { useEffect, useRef } from "react";
 import { supabaseNavegador } from "@/lib/supabase/client";
 
-export type TablaEnVivo = "account_movements" | "transfers" | "notifications" | "payment_requests";
+export type TablaEnVivo = "account_movements" | "transfers" | "notifications" | "payment_requests" | "family_members";
 
 /** Columnas que identifican a la persona en cada tabla. */
 const COLUMNAS: Record<TablaEnVivo, string[]> = {
   account_movements: ["profile_id"],
   notifications: ["profile_id"],
   transfers: ["sender_id", "recipient_id"],
-  payment_requests: ["collector_id"],
+  // Los cobros propios y los pedidos de dinero que me hicieron.
+  payment_requests: ["collector_id", "payer_id"],
+  // Mis invitaciones y mi lugar en la familia. Los cambios de los demás
+  // miembros llegan por sus avisos (notifications).
+  family_members: ["profile_id"],
 };
 
 const RESPALDO_MS = 60_000;
