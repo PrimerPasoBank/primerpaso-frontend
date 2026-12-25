@@ -70,3 +70,10 @@ test("el dueño del cobro no lo puede pagar", async ({ page }) => {
   await page.goto(`/pagar/${CODIGO}`);
   await expect(page.getByText("Este cobro es tuyo.")).toBeVisible();
 });
+
+test("un pedido de dinero rechazado explica cómo enviar igual", async ({ page }) => {
+  await simular(page, cobro({ estado: "rechazado", concepto: "Pasaje" }), { id: "c", handle: "carlos", esStaff: false, pasoPendiente: null });
+  await page.goto(`/pagar/${CODIGO}`);
+  await expect(page.getByText("Rechazaste este pedido. Si cambiaste de idea, envía el dinero desde Enviar.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pagar", exact: true })).toHaveCount(0);
+});
