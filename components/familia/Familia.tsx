@@ -1,0 +1,448 @@
+"use client";
+// Familia: crear el grupo, invitar por @usuario y pedir dinero a un miembro.
+// Sin familia, se ve cómo crearla y las invitaciones recibidas.
+import { useCallback, useState } from "react";
+import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui";
+import { Encabezado } from "@/components/cuenta/piezas";
+import PedidosRecibidos from "@/components/familia/PedidosRecibidos";
+import { api } from "@/lib/comun/cliente";
+import { useEnVivo } from "@/lib/comun/en-vivo";
+import {
+  aQuienPedir,
+  detalleDeMiembro,
+  etiquetaDePedido,
+  iniciales,
+  lugaresLibres,
+  montoDePedido,
+  type Familia as TFamilia,
+  type Invitacion,
+  type MiembroFamilia,
+  type MiFamilia,
+  type MisPedidos,
+  type Pedido,
+} from "@/lib/familia/familia";
+
+const TONOS = {
+  brand: "bg-brand/10 text-brandink",
+  lime: "bg-lime/15 text-lime",
+  neutro: "bg-ink/5 text-ink/60",
+  coral: "bg-coral/10 text-coral",
+} as const;
+
+export default function Familia({ perfilId }: { perfilId: string }) {
+  const [datos, setDatos] = useState<MiFamilia | null>(null);
+  const [pedidos, setPedidos] = useState<MisPedidos | null>(null);
+  const [error, setError] = useState("");
+
+  const cargar = useCallback(
+    () =>
+      Promise.all([api<MiFamilia>("/api/familia"), api<MisPedidos>("/api/familia/pedidos")]).then(
+        ([f, p]) => {
+          setDatos(f);
+          setPedidos(p);
+          setError("");
+        },
+        (e: Error) => setError(e.message),
+      ),
+    [],
+  );
+  useEnVivo(perfilId, ["family_members", "payment_requests", "notifications"], cargar);
+
+  return (
+    <>
+      <Encabezado
+        titulo="Familia"
+        detalle="Hasta 5 personas que se apoyan: se piden dinero y lo envían al instante, sin costo."
+      />
+      {error && (
+        <div className="mb-6">
+          <Alerta tipo="error">
+            <p>{error}</p>
+            <Boton variant="secondary" className="mt-3 min-h-11" onClick={() => void cargar()}>
+              Intentar de nuevo
+            </Boton>
+          </Alerta>
+        </div>
+      )}
+      {datos === null && !error && <Spinner className="h-6 w-6 text-ink/40" />}
+      {datos &&
+        (datos.familia ? (
+          <ConFamilia familia={datos.familia} pedidos={pedidos} alCambiar={setDatos} recargar={cargar} />
+        ) : (
+          <SinFamilia invitaciones={datos.invitaciones} alCambiar={setDatos} />
+        ))}
+    </>
+  );
+}
+
+/** Acción con su propio estado de carga y error. */
+function useAccion() {
+  const [ocupado, setOcupado] = useState("");
+  const [error, setError] = useState("");
+  async function correr(que: string, f: () => Promise<unknown>) {
+    setError("");
+    setOcupado(que);
+    try {
+      await f();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setOcupado("");
+    }
+  }
+  return { ocupado, error, correr };
+}
+
+function SinFamilia({ invitaciones, alCambiar }: { invitaciones: Invitacion[]; alCambiar: (f: MiFamilia) => void }) {
+  const [nombre, setNombre] = useState("");
+  const crear = useAccion();
+  const responder = useAccion();
+
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+      <section className="nb-card p-6 sm:p-8">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void crear.correr("crear", async () => alCambiar(await api<MiFamilia>("/api/familia", { nombre })));
+          }}
+          className="space-y-5"
+        >
+          <h2 className="font-display text-lg font-bold text-ink">Crea tu familia</h2>
+          <p className="text-ink/70">Después invitas a quienes quieras por su @usuario. Cada uno acepta desde su cuenta.</p>
+          <Campo label="Nombre de la familia" htmlFor="nombre-familia" hint="Lo ven quienes invites. Ej.: Los Rojas">
+            <input
+              id="nombre-familia"
+              className={`${inputClase} min-h-12`}
+              value={nombre}
+              maxLength={40}
+              onChange={(e) => setNombre(e.target.value)}
+              required
+            />
+          </Campo>
+          {crear.error && <Alerta tipo="error">{crear.error}</Alerta>}
+          <Boton type="submit" className="min-h-12 w-full" disabled={crear.ocupado !== "" || !nombre.trim()}>
+            {crear.ocupado && <Spinner />} Crear familia
+          </Boton>
+        </form>
+      </section>
+
+      <section className="nb-card p-6 sm:p-8" aria-labelledby="invitaciones">
+        <h2 id="invitaciones" className="font-display text-lg font-bold text-ink">
+          Invitaciones
+        </h2>
+        {invitaciones.length === 0 ? (
+          <p className="mt-4 text-ink/60">Nadie te invitó todavía. Si alguien de tu familia ya tiene una, pídele que te invite.</p>
+        ) : (
+          <ul className="mt-4 divide-y divide-line">
+            {invitaciones.map((i) => (
+              <li key={i.familiaId} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-ink">{i.nombre}</p>
+                  <p className="text-sm text-ink/60">{i.invitadoPor ? `Te invitó ${i.invitadoPor.nombre}` : "Te invitaron"}</p>
+                </div>
+                <div className="flex gap-2">
+                  <Boton
+                    className="min-h-11"
+                    disabled={responder.ocupado !== ""}
+                    onClick={() =>
+                      void responder.correr(`si-${i.familiaId}`, async () =>
+                        alCambiar(await api<MiFamilia>(`/api/familia/invitaciones/${i.familiaId}/aceptar`, {})),
+                      )
+                    }
+                  >
+                    {responder.ocupado === `si-${i.familiaId}` && <Spinner />} Unirme
+                  </Boton>
+                  <Boton
+                    variant="secondary"
+                    className="min-h-11"
+                    disabled={responder.ocupado !== ""}
+                    onClick={() =>
+                      void responder.correr(`no-${i.familiaId}`, async () =>
+                        alCambiar(await api<MiFamilia>(`/api/familia/invitaciones/${i.familiaId}/rechazar`, {})),
+                      )
+                    }
+                  >
+                    Rechazar
+                  </Boton>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {responder.error && (
+          <div className="mt-4">
+            <Alerta tipo="error">{responder.error}</Alerta>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function ConFamilia({
+  familia,
+  pedidos,
+  alCambiar,
+  recargar,
+}: {
+  familia: TFamilia;
+  pedidos: MisPedidos | null;
+  alCambiar: (f: MiFamilia) => void;
+  recargar: () => Promise<void>;
+}) {
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+      <div className="min-w-0 space-y-6">
+        {pedidos && <PedidosRecibidos lista={pedidos.recibidos} alCambiar={recargar} />}
+        <Miembros familia={familia} alCambiar={alCambiar} />
+        {pedidos && pedidos.enviados.length > 0 && <PedidosHechos lista={pedidos.enviados} />}
+      </div>
+      <PedirDinero familia={familia} alPedir={recargar} />
+    </div>
+  );
+}
+
+function Avatar({ m }: { m: MiembroFamilia }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`grid h-11 w-11 shrink-0 place-items-center rounded-full font-display text-sm font-bold ${
+        m.estado === "invitado" ? "border border-dashed border-ink/30 text-ink/50" : "bg-brand/15 text-brandink"
+      }`}
+    >
+      {iniciales(m.nombre)}
+    </span>
+  );
+}
+
+function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: MiFamilia) => void }) {
+  const [handle, setHandle] = useState("");
+  const [saliendo, setSaliendo] = useState(false);
+  const accion = useAccion();
+  const libres = lugaresLibres(familia);
+
+  return (
+    <section className="nb-card p-6 sm:p-8" aria-labelledby="miembros">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="miembros" className="font-display text-lg font-bold text-ink">
+          {familia.nombre}
+        </h2>
+        <p className="text-sm text-ink/60">
+          {familia.miembros.length} de {familia.maximo} personas
+        </p>
+      </div>
+      <ul className="mt-4 divide-y divide-line">
+        {familia.miembros.map((m) => (
+          <li key={m.id} className="flex items-center justify-between gap-3 py-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <Avatar m={m} />
+              <div className="min-w-0">
+                <p className="truncate font-semibold text-ink">
+                  {m.nombre}
+                  {m.yo && <span className="font-normal text-ink/50"> (tú)</span>}
+                </p>
+                <p className="truncate text-sm text-ink/60">{detalleDeMiembro(m)}</p>
+              </div>
+            </div>
+            {familia.soyDueno && !m.yo && (
+              <Boton
+                variant="ghost"
+                className="min-h-11 shrink-0"
+                disabled={accion.ocupado !== ""}
+                aria-label={m.estado === "invitado" ? `Cancelar la invitación de ${m.nombre}` : `Quitar a ${m.nombre} de la familia`}
+                onClick={() =>
+                  void accion.correr(`quitar-${m.id}`, async () =>
+                    alCambiar(await api<MiFamilia>(`/api/familia/miembros/${m.id}`, undefined, "DELETE")),
+                  )
+                }
+              >
+                {accion.ocupado === `quitar-${m.id}` && <Spinner />}
+                {m.estado === "invitado" ? "Cancelar" : "Quitar"}
+              </Boton>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      {familia.soyDueno && libres > 0 && (
+        <form
+          className="mt-6 flex flex-wrap items-end gap-3 border-t border-line pt-6"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void accion.correr("invitar", async () => {
+              alCambiar(await api<MiFamilia>("/api/familia/invitaciones", { handle }));
+              setHandle("");
+            });
+          }}
+        >
+          <div className="min-w-48 flex-1">
+            <Campo label="Invitar por usuario" htmlFor="invitar" hint={`Quedan ${libres} ${libres === 1 ? "lugar" : "lugares"}.`}>
+              <input
+                id="invitar"
+                className={`${inputClase} min-h-12`}
+                value={handle}
+                autoComplete="off"
+                placeholder="@usuario"
+                onChange={(e) => setHandle(e.target.value)}
+                required
+              />
+            </Campo>
+          </div>
+          <Boton type="submit" className="mb-6 min-h-12" disabled={accion.ocupado !== "" || !handle.trim()}>
+            {accion.ocupado === "invitar" && <Spinner />} Invitar
+          </Boton>
+        </form>
+      )}
+
+      {accion.error && (
+        <div className="mt-4">
+          <Alerta tipo="error">{accion.error}</Alerta>
+        </div>
+      )}
+
+      <div className="mt-4 border-t border-line pt-4">
+        {saliendo ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-sm text-ink/70">
+              {familia.soyDueno && familia.miembros.some((m) => !m.yo && m.estado === "activo")
+                ? "Al salir, quien entró primero pasa a administrar la familia."
+                : "Si eres el último, la familia se borra."}
+            </p>
+            <Boton
+              variant="coral"
+              className="min-h-11"
+              disabled={accion.ocupado !== ""}
+              onClick={() => void accion.correr("salir", async () => alCambiar(await api<MiFamilia>("/api/familia/salir", {})))}
+            >
+              {accion.ocupado === "salir" && <Spinner />} Sí, salir
+            </Boton>
+            <Boton variant="ghost" className="min-h-11" onClick={() => setSaliendo(false)}>
+              No, quedarme
+            </Boton>
+          </div>
+        ) : (
+          <Boton variant="ghost" className="min-h-11 px-0 text-ink/60" onClick={() => setSaliendo(true)}>
+            Salir de la familia
+          </Boton>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function PedirDinero({ familia, alPedir }: { familia: TFamilia; alPedir: () => Promise<void> }) {
+  const opciones = aQuienPedir(familia);
+  const [para, setPara] = useState("");
+  const [monto, setMonto] = useState("");
+  const [concepto, setConcepto] = useState("");
+  const [hecho, setHecho] = useState<Pedido | null>(null);
+  const accion = useAccion();
+  const elegido = opciones.some((m) => m.handle === para) ? para : (opciones[0]?.handle ?? "");
+
+  return (
+    <section className="nb-card p-6 sm:p-8" aria-labelledby="pedir">
+      <h2 id="pedir" className="font-display text-lg font-bold text-ink">
+        Pedir dinero
+      </h2>
+      {opciones.length === 0 ? (
+        <p className="mt-4 text-ink/60">Cuando alguien acepte tu invitación, podrás pedirle dinero desde aquí.</p>
+      ) : (
+        <form
+          className="mt-4 space-y-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void accion.correr("pedir", async () => {
+              const { pedido } = await api<{ pedido: Pedido }>("/api/familia/pedidos", { handle: elegido, monto, concepto });
+              setHecho(pedido);
+              setMonto("");
+              setConcepto("");
+              await alPedir();
+            });
+          }}
+        >
+          <fieldset>
+            <legend className="mb-1.5 text-sm font-semibold text-ink">A quién</legend>
+            <div className="flex flex-wrap gap-2">
+              {opciones.map((m) => (
+                <label
+                  key={m.id}
+                  className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand ${
+                    elegido === m.handle ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:bg-cream"
+                  }`}
+                >
+                  <input type="radio" name="para" className="sr-only" checked={elegido === m.handle} onChange={() => setPara(m.handle ?? "")} />
+                  {m.nombre}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <Campo label="Monto" htmlFor="monto-pedido">
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-ink/50" aria-hidden="true">
+                $
+              </span>
+              <input
+                id="monto-pedido"
+                inputMode="decimal"
+                autoComplete="off"
+                className={`${inputClase} min-h-12 tabular-nums`}
+                value={monto}
+                onChange={(e) => setMonto(e.target.value.replace(/[^\d.,]/g, ""))}
+                placeholder="0,00"
+                required
+              />
+            </div>
+          </Campo>
+          <Campo label="¿Para qué es?" htmlFor="concepto-pedido" hint="Lo ve a quien le pides. Ej.: pasaje a Cochabamba">
+            <input
+              id="concepto-pedido"
+              className={`${inputClase} min-h-12`}
+              value={concepto}
+              maxLength={140}
+              onChange={(e) => setConcepto(e.target.value)}
+              required
+            />
+          </Campo>
+          {accion.error && <Alerta tipo="error">{accion.error}</Alerta>}
+          {hecho && !accion.error && (
+            <Alerta tipo="success">
+              Le pediste {montoDePedido(hecho)} a {hecho.para.nombre}. Te avisamos cuando responda.
+            </Alerta>
+          )}
+          <Boton type="submit" className="min-h-12 w-full" disabled={accion.ocupado !== "" || !monto.trim() || !concepto.trim()}>
+            {accion.ocupado && <Spinner />} Pedir dinero
+          </Boton>
+        </form>
+      )}
+    </section>
+  );
+}
+
+function PedidosHechos({ lista }: { lista: Pedido[] }) {
+  const ahora = new Date();
+  return (
+    <section className="nb-card p-6 sm:p-8" aria-labelledby="pedidos-hechos">
+      <h2 id="pedidos-hechos" className="font-display text-lg font-bold text-ink">
+        Lo que pediste
+      </h2>
+      <ul className="mt-4 divide-y divide-line">
+        {lista.map((p) => {
+          const e = etiquetaDePedido(p, ahora);
+          return (
+            <li key={p.codigo} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
+              <div className="min-w-0">
+                <p className="truncate font-semibold text-ink">{p.concepto}</p>
+                <p className="text-sm text-ink/60">A {p.para.nombre}</p>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${TONOS[e.tono]}`}>{e.txt}</span>
+                <span className="font-bold tabular-nums text-ink">{montoDePedido(p)}</span>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
