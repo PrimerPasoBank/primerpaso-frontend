@@ -169,6 +169,13 @@ const ESTADOS: Record<string, { txt: string; clase: string }> = {
   late: { txt: "Pagada con atraso", clase: "bg-sun/15 text-sun" },
   accepted: { txt: "Aceptada", clase: "bg-lime/10 text-lime" },
   mora: { txt: "En mora", clase: "bg-coral/10 text-coral" },
+  // envíos y cobros
+  confirmed: { txt: "Confirmado", clase: "bg-lime/10 text-lime" },
+  failed: { txt: "No salió", clase: "bg-ink/5 text-ink/60" },
+  open: { txt: "Abierto", clase: "bg-brand/10 text-brandink" },
+  // cuentas
+  frozen: { txt: "Congelada", clase: "bg-coral/10 text-coral" },
+  active_account: { txt: "Activa", clase: "bg-lime/10 text-lime" },
 };
 
 export function Estado({ status }: { status: string }) {
