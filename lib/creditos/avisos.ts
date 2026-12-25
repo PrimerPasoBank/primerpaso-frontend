@@ -20,6 +20,10 @@ export function textoAviso(n: Aviso): string {
       return `Tu préstamo #${String(n.payload?.loan_id ?? "")} no se pagó a tiempo y se cobró lo que debías de la garantía. El resto volvió a la wallet de quien la depositó.`;
     case "transfer_received":
       return `${String(n.payload?.de ?? "Alguien")} te envió ${stroopsATexto(BigInt(String(n.payload?.stroops ?? 0)))} USDC.`;
+    case "account_frozen":
+      return "Tu cuenta está en revisión: por ahora no puedes enviar ni cobrar. Tu dinero sigue en tu cuenta. Escríbenos a soporte para resolverlo.";
+    case "account_unfrozen":
+      return "Tu cuenta ya está activa otra vez. Puedes enviar y cobrar como siempre.";
     default:
       return "Tienes una novedad en tu panel.";
   }
