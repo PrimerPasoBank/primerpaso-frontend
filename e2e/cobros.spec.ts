@@ -1,0 +1,72 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const CODIGO = "Abcdefgh23";
+const cobro = (cambio = {}) => ({
+  codigo: CODIGO,
+  concepto: "Almuerzo del viernes",
+  stroops: "255000000",
+  estado: "abierto",
+  vence: new Date(Date.now() + 86_400_000).toISOString(),
+  cobrador: { nombre: "Ana Rojas", handle: "ana" },
+  ...cambio,
+});
+
+async function simular(page: Page, datos: object, user: object | null = null) {
+  await page.route(`**/api/cobros/${CODIGO}`, (route) => route.fulfill({ json: { cobro: datos } }));
+  await page.route("**/api/auth/me", (route) => route.fulfill({ json: { user } }));
+}
+
+const sinDesborde = async (page: Page) =>
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+
+test("sin sesión: muestra quién cobra y cuánto, y lleva a ingresar volviendo al cobro", async ({ page }, info) => {
+  await simular(page, cobro());
+  await page.goto(`/pagar/${CODIGO}`);
+  await expect(page.getByRole("heading", { name: "Almuerzo del viernes" })).toBeVisible();
+  await expect(page.getByText("$ 25,50")).toBeVisible();
+  await expect(page.getByText("Ana Rojas")).toBeVisible();
+  await sinDesborde(page);
+  await page.screenshot({ path: info.outputPath("pagar.png"), fullPage: true });
+
+  await page.getByRole("link", { name: "Ingresar para pagar" }).click();
+  await expect(page).toHaveURL(/\/ingresar\?volver=%2Fpagar%2FAbcdefgh23$/);
+});
+
+test("un cobro pagado o vencido explica por qué no se paga", async ({ page }) => {
+  await simular(page, cobro({ estado: "pagado" }));
+  await page.goto(`/pagar/${CODIGO}`);
+  await expect(page.getByText("Este cobro ya fue pagado.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ingresar para pagar" })).toHaveCount(0);
+});
+
+test("un código que no existe muestra el error de la API", async ({ page }) => {
+  await page.route(`**/api/cobros/${CODIGO}`, (route) =>
+    route.fulfill({ status: 404, json: { error: "Este cobro no existe. Revisa el enlace" } }),
+  );
+  await page.route("**/api/auth/me", (route) => route.fulfill({ json: { user: null } }));
+  await page.goto(`/pagar/${CODIGO}`);
+  await expect(page.getByRole("heading", { name: "No encontramos este cobro" })).toBeVisible();
+  await expect(page.getByText("Este cobro no existe. Revisa el enlace")).toBeVisible();
+});
+
+test("con sesión y monto libre: pide el monto antes de pagar", async ({ page }) => {
+  await simular(page, cobro({ stroops: null, concepto: "Vaquita" }), { id: "c", handle: "carlos", esStaff: false, pasoPendiente: null });
+  let pedido: Record<string, unknown> | null = null;
+  await page.route(`**/api/cobros/${CODIGO}/preparar`, async (route) => {
+    pedido = route.request().postDataJSON();
+    await route.fulfill({ status: 409, json: { error: "Este cobro venció. Pídele uno nuevo a quien te cobra" } });
+  });
+  await page.goto(`/pagar/${CODIGO}`);
+  await expect(page.getByRole("button", { name: "Pagar", exact: true })).toBeDisabled();
+  await page.getByLabel("¿Cuánto pagas?").fill("12,5");
+  await page.getByRole("button", { name: "Pagar", exact: true }).click();
+  await expect(page.getByText("Este cobro venció. Pídele uno nuevo a quien te cobra. Tu dinero no se movió.")).toBeVisible();
+  expect(pedido).toMatchObject({ monto: "12,5", clave: expect.any(String) });
+  await sinDesborde(page);
+});
+
+test("el dueño del cobro no lo puede pagar", async ({ page }) => {
+  await simular(page, cobro(), { id: "a", handle: "ana", esStaff: false, pasoPendiente: null });
+  await page.goto(`/pagar/${CODIGO}`);
+  await expect(page.getByText("Este cobro es tuyo.")).toBeVisible();
+});
