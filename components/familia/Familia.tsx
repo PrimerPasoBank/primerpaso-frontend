@@ -322,7 +322,7 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
             </Boton>
           </div>
         ) : (
-          <Boton variant="ghost" className="min-h-11 px-0 text-ink/60" onClick={() => setSaliendo(true)}>
+          <Boton variant="ghost" className="min-h-11 px-0! text-ink/60" onClick={() => setSaliendo(true)}>
             Salir de la familia
           </Boton>
         )}
