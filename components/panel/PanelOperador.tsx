@@ -7,6 +7,8 @@ import { api } from "@/lib/comun/cliente";
 import { Alerta, Boton, Spinner } from "@/components/comun/ui";
 import { Estado, PROPOSITOS, Tarjeta, Vacio, fecha, usdc } from "@/components/panel/comunes";
 import type { Solicitud } from "@/components/panel/PanelEstudiante";
+import Clientes from "@/components/panel/admin/Clientes";
+import Operacion from "@/components/panel/admin/Operacion";
 
 type Kyc = {
   id: string;
@@ -212,15 +214,41 @@ export function RevisionSolicitudes() {
   );
 }
 
+const PESTANAS_OPERADOR = [
+  { id: "revision", txt: "Identidad y solicitudes" },
+  { id: "clientes", txt: "Clientes" },
+  { id: "operacion", txt: "Operación" },
+] as const;
+type PestanaOperador = (typeof PESTANAS_OPERADOR)[number]["id"];
+
 export default function PanelOperador({ nombre }: { nombre: string }) {
+  const [tab, setTab] = useState<PestanaOperador>("revision");
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-ink">Hola, {nombre.split(" ")[0]}</h1>
-        <p className="mt-1 text-sm text-ink/60">Revisa identidades y solicitudes. Al aprobar, el estudiante ya puede abrir su préstamo.</p>
+        <p className="mt-1 text-sm text-ink/60">Revisa identidades y solicitudes, atiende a los clientes y mira que la operación esté al día.</p>
       </div>
-      <RevisionKyc />
-      <RevisionSolicitudes />
+      <nav className="flex gap-1 overflow-x-auto rounded-full bg-cream p-1 text-sm font-semibold">
+        {PESTANAS_OPERADOR.map((p) => (
+          <button
+            key={p.id}
+            onClick={() => setTab(p.id)}
+            aria-current={tab === p.id ? "page" : undefined}
+            className={`whitespace-nowrap rounded-full px-4 py-1.5 transition ${tab === p.id ? "bg-white text-brandink nb-shadow-sm" : "text-ink/60 hover:text-ink/80"}`}
+          >
+            {p.txt}
+          </button>
+        ))}
+      </nav>
+      {tab === "revision" && (
+        <>
+          <RevisionKyc />
+          <RevisionSolicitudes />
+        </>
+      )}
+      {tab === "clientes" && <Clientes esAdmin={false} />}
+      {tab === "operacion" && <Operacion />}
     </div>
   );
 }
