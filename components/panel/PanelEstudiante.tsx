@@ -9,7 +9,7 @@ import AvisoKycRechazado from "@/components/panel/AvisoKyc";
 import ConseguirUsdc from "@/components/panel/ConseguirUsdc";
 import { ActivarCredito, pasoCredito } from "@/components/credito/Verificacion";
 import ElegirGarante from "@/components/credito/ElegirGarante";
-import { garanteParaEnviar, garantePorDefecto, type EleccionGarante, type GarantePosible } from "@/lib/creditos/garante";
+import { garanteParaEnviar, garantePorDefecto, origenDelGarante, type EleccionGarante, type GarantePosible } from "@/lib/creditos/garante";
 import CaminoEstudiante from "@/components/panel/CaminoEstudiante";
 import { PARAMETROS_BASE, simular } from "@/lib/creditos/calculos";
 import { relacionSolicitud } from "@/lib/creditos/relacion";
@@ -23,6 +23,8 @@ export type Solicitud = {
   id: string;
   student_id: string;
   guarantor_id: string | null;
+  /** De dónde salió el garante: "family" o "invitation". */
+  guarantor_source?: string | null;
   purpose: string;
   purpose_detail: string | null;
   amount_usd: number;
@@ -323,7 +325,9 @@ export function SolicitudEnCurso({
             {soloDeposito
               ? `prepara ${usdc(s.collateral_amount)} en tu wallet para bloquear la garantía cuando la aprueben.`
               : s.guarantor?.full_name
-                ? `junta ${usdc(s.collateral_amount)} de garantía, o pídele a ${s.guarantor.full_name} (tu garante) que la ponga.`
+                ? `junta ${usdc(s.collateral_amount)} de garantía, o pídele a ${s.guarantor.full_name} (tu garante${
+                    origenDelGarante(s.guarantor_source) ? ` ${origenDelGarante(s.guarantor_source)}` : ""
+                  }) que la ponga.`
                 : `junta ${usdc(s.collateral_amount)} de garantía o invita a un garante para que la ponga por ti.`}
           </p>
         </div>
