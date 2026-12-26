@@ -10,8 +10,8 @@ export default function CTA() {
               Da tu primer paso hoy
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-lg font-medium text-white/90">
-              Crea tu cuenta, conecta tu wallet y convierte tu ahorro en tu
-              primer crédito. Sin riesgo, sin dinero real: todo en Testnet.
+              Crea tu cuenta con tu correo, protégela con tu huella y convierte
+              tu ahorro en tu primer crédito. Por ahora es una prueba sin dinero real.
             </p>
             <Link
               href="/registro"
