@@ -45,7 +45,7 @@ export default function Navegacion() {
     <>
       {/* Escritorio */}
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r border-line bg-white px-4 py-6 lg:flex">
-        <Link href="/app" className="px-2" aria-label="Inicio">
+        <Link href="/app" className="px-2" aria-label="PrimerPaso, ir a Inicio">
           <Logo />
         </Link>
         <nav aria-label="Principal" className="mt-10 flex-1">
@@ -82,7 +82,7 @@ export default function Navegacion() {
       {/* Pantallas angostas */}
       <header className="sticky top-0 z-20 border-b border-line bg-white lg:hidden">
         <div className="flex items-center justify-between px-4 py-3">
-          <Link href="/app" aria-label="Inicio">
+          <Link href="/app" aria-label="PrimerPaso, ir a Inicio">
             <Logo />
           </Link>
           <button type="button" onClick={() => void salir()} className="min-h-11 px-2 text-sm font-semibold text-ink/60">

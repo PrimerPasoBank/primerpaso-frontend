@@ -70,7 +70,7 @@ export default function SimuladorPrestamo({
           />
           <input
             type="range"
-            aria-label="Monto"
+            aria-label="Monto del crédito, en dólares"
             min={p.min_amount_usd}
             max={p.max_amount_usd}
             step={50}
