@@ -24,7 +24,7 @@ export function textoProximaCuota(c: ProximaCuota): { titulo: string; detalle: s
   const cual = c.total > 0 ? `Cuota ${c.numero} de ${c.total}` : `Cuota ${c.numero}`;
   if (c.atrasada) {
     return {
-      titulo: `${monto} atrasados`,
+      titulo: monto,
       detalle: `${cual}. Venció el ${dia(c.vence)}, hace ${enDias(c.dias)}. Págala hoy para cuidar tu historial.`,
       tono: "atrasada",
     };

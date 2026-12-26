@@ -25,7 +25,7 @@ describe("próxima cuota en palabras", () => {
   it("una atrasada dice hace cuánto venció y qué hacer", () => {
     const t = textoProximaCuota(cuota({ atrasada: true, dias: 2, vence: "2026-12-08T16:00:00Z" }));
     expect(t).toEqual({
-      titulo: "$ 51,25 atrasados",
+      titulo: "$ 51,25",
       detalle: "Cuota 2 de 6. Venció el 8 de diciembre, hace 2 días. Págala hoy para cuidar tu historial.",
       tono: "atrasada",
     });
