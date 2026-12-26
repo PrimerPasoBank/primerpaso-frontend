@@ -50,7 +50,7 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
   );
   useEnVivo(perfilId, ["payment_requests"], cargarPedidos);
 
-  const [enteros, centavos] = datos ? partirMonto(stroopsATexto(BigInt(datos.saldo))) : ["…", ""];
+  const [enteros, centavos] = datos ? partirMonto(stroopsATexto(BigInt(datos.saldo))) : ["", ""];
 
   return (
     <div className="space-y-8">
@@ -77,10 +77,17 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
         <div className="min-w-0 space-y-6">
           <section aria-label="Tu saldo" className="rounded-3xl bg-ink p-6 text-white sm:p-8">
             <p className="text-sm text-white/60">Saldo disponible</p>
-            <p className="mt-2 whitespace-nowrap font-display font-bold tracking-tight tabular-nums">
-              <span className="text-5xl sm:text-6xl">$ {enteros}</span>
-              {centavos && <span className="text-2xl text-white/60 sm:text-3xl">,{centavos}</span>}
-            </p>
+            {datos ? (
+              <p className="mt-2 whitespace-nowrap font-display font-bold tracking-tight tabular-nums">
+                <span className="text-5xl sm:text-6xl">$ {enteros}</span>
+                {centavos && <span className="text-2xl text-white/60 sm:text-3xl">,{centavos}</span>}
+              </p>
+            ) : (
+              <p className="mt-2" role="status">
+                <span className="inline-block h-12 w-48 animate-pulse rounded-xl bg-white/10 sm:h-14" aria-hidden="true" />
+                <span className="sr-only">Buscando tu saldo…</span>
+              </p>
+            )}
             <p className="mt-2 text-sm text-white/60">En dólares, listo para enviar al instante</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/app/enviar" className="inline-flex min-h-11 items-center rounded-xl bg-brand px-6 font-semibold text-white hover:bg-brandink">
