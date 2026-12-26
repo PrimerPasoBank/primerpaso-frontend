@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Logo from "@/components/comun/Logo";
 import { pedirApi } from "@/lib/comun/url-api";
+import { olvidarConsultas } from "@/lib/comun/consulta";
 
 type Seccion = { href: string; txt: string; d: string };
 
@@ -36,6 +37,7 @@ export default function Navegacion() {
 
   async function salir() {
     await pedirApi("/api/auth/logout", { method: "POST" }).catch(() => {});
+    olvidarConsultas();
     router.replace("/ingresar");
   }
 

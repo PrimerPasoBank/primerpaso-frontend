@@ -5,6 +5,7 @@ import Link from "next/link";
 import Logo from "@/components/comun/Logo";
 import { cortarDir } from "@/lib/comun/format";
 import { pedirApi } from "@/lib/comun/url-api";
+import { olvidarConsultas } from "@/lib/comun/consulta";
 import Notificaciones from "@/components/panel/Notificaciones";
 
 export default function TopBar({
@@ -22,6 +23,7 @@ export default function TopBar({
 
   async function salir() {
     await pedirApi("/api/auth/logout", { method: "POST" });
+    olvidarConsultas();
     router.replace("/");
   }
 
