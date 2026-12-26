@@ -1,10 +1,11 @@
 "use client";
 import { BotonCopiar, Encabezado } from "@/components/cuenta/piezas";
+import { SECCIONES } from "@/lib/negocio/textos";
 
 export default function Recibir({ handle, direccion }: { handle: string; direccion: string }) {
   return (
     <>
-      <Encabezado titulo="Recibir" detalle="Comparte tu usuario con quien tenga PrimerPaso. Si te envían desde otra app, comparte tu dirección." />
+      <Encabezado titulo={SECCIONES.recibir.nombre} detalle={SECCIONES.recibir.detalle} />
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="nb-card p-8">
           <h2 className="font-display text-lg font-bold text-ink">Tu usuario</h2>

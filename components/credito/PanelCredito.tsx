@@ -4,6 +4,7 @@ import { useState } from "react";
 import PanelEstudiante from "@/components/panel/PanelEstudiante";
 import PanelGarante from "@/components/panel/PanelGarante";
 import { Encabezado } from "@/components/cuenta/piezas";
+import { SECCIONES } from "@/lib/negocio/textos";
 import type { Usuario } from "@/lib/sesion/usuario";
 
 const VISTAS = [
@@ -16,7 +17,7 @@ export default function PanelCredito({ user }: { user: Usuario }) {
   const [vista, setVista] = useState<(typeof VISTAS)[number]["id"]>(user.role === "guarantor" ? "respaldos" : "creditos");
   return (
     <>
-      <Encabezado titulo="Crédito" detalle="Préstamos para tus estudios con tu saldo como garantía, y los créditos que respaldas." />
+      <Encabezado titulo={SECCIONES.credito.nombre} detalle={SECCIONES.credito.detalle} />
       <div className="mb-8 inline-flex gap-1 rounded-2xl border border-line bg-white p-1" role="group" aria-label="Crédito">
         {VISTAS.map((v) => (
           <button

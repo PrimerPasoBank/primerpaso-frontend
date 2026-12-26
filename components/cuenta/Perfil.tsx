@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alerta, Boton, Spinner } from "@/components/comun/ui";
 import { BotonCopiar, Encabezado } from "@/components/cuenta/piezas";
+import { SECCIONES } from "@/lib/negocio/textos";
 import { api, ES_TESTNET } from "@/lib/comun/cliente";
 import { crearCuentaConPasskey, mensajeDePasskey } from "@/lib/cuenta/passkey";
 import type { Usuario } from "@/lib/sesion/usuario";
@@ -30,7 +31,7 @@ export default function Perfil({ user }: { user: Usuario }) {
 
   return (
     <>
-      <Encabezado titulo="Perfil" detalle="Tus datos y el estado de tu cuenta." />
+      <Encabezado titulo={SECCIONES.perfil.nombre} detalle={SECCIONES.perfil.detalle} />
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <section className="nb-card p-8">
           <h2 className="break-words font-display text-2xl font-bold text-ink">{user.fullName || `@${user.handle}`}</h2>

@@ -5,6 +5,7 @@ import { useCallback, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui";
 import { BotonCopiar, Encabezado, Vacio } from "@/components/cuenta/piezas";
+import { SECCIONES } from "@/lib/negocio/textos";
 import { api } from "@/lib/comun/cliente";
 import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
@@ -42,7 +43,7 @@ export default function Cobrar({ perfilId }: { perfilId: string }) {
 
   return (
     <>
-      <Encabezado titulo="Cobrar" detalle="Crea un cobro y comparte el enlace o el QR. Te pagan con su cuenta de PrimerPaso, sin costo." />
+      <Encabezado titulo={SECCIONES.cobrar.nombre} detalle={SECCIONES.cobrar.detalle} />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         <section className="nb-card p-6 sm:p-8">
           {creado ? (

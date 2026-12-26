@@ -4,6 +4,7 @@
 import { useCallback, useState } from "react";
 import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui";
 import { Encabezado } from "@/components/cuenta/piezas";
+import { SECCIONES } from "@/lib/negocio/textos";
 import PedidosRecibidos from "@/components/familia/PedidosRecibidos";
 import { api } from "@/lib/comun/cliente";
 import { consultar, enCache } from "@/lib/comun/consulta";
@@ -53,8 +54,8 @@ export default function Familia({ perfilId }: { perfilId: string }) {
   return (
     <>
       <Encabezado
-        titulo="Familia"
-        detalle="Hasta 5 personas que se apoyan: se piden dinero y lo envían al instante, sin costo."
+        titulo={SECCIONES.familia.nombre}
+        detalle={SECCIONES.familia.detalle}
       />
       {error && (
         <div className="mb-6">

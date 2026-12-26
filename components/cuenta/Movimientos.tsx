@@ -2,6 +2,7 @@
 import { useCallback, useState } from "react";
 import { Alerta, Boton, Spinner } from "@/components/comun/ui";
 import { Encabezado, EsqueletoPantalla, ListaMovimientos, Vacio } from "@/components/cuenta/piezas";
+import { SECCIONES } from "@/lib/negocio/textos";
 import { api } from "@/lib/comun/cliente";
 import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
@@ -43,7 +44,7 @@ export default function Movimientos({ perfilId }: { perfilId: string }) {
 
   return (
     <>
-      <Encabezado titulo="Movimientos" />
+      <Encabezado titulo={SECCIONES.movimientos.nombre} detalle={SECCIONES.movimientos.detalle} />
       {!lista && !error && <EsqueletoPantalla />}
       {lista && (
         <div className="nb-card px-4 py-1">

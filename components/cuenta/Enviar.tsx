@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui";
 import { Accion, Encabezado } from "@/components/cuenta/piezas";
+import { SECCIONES } from "@/lib/negocio/textos";
 import { api } from "@/lib/comun/cliente";
 import { consultar } from "@/lib/comun/consulta";
 import { normalizarHandle, validarHandle } from "@/lib/cuenta/usuario";
@@ -139,7 +140,7 @@ export default function Enviar() {
 
   return (
     <>
-      <Encabezado titulo="Enviar" />
+      <Encabezado titulo={SECCIONES.enviar.nombre} detalle={SECCIONES.enviar.detalle} />
       {paso === "monto" && (
         <form onSubmit={confirmarMonto} className="space-y-6">
           <div className="text-center">
