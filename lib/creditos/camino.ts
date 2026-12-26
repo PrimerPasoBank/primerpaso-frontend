@@ -21,7 +21,7 @@ const NOMBRES: [PasoCamino["id"], string][] = [
   ["pagos", "Pagos"],
 ];
 
-const usd = (n: number) => `${new Intl.NumberFormat("es-BO", { maximumFractionDigits: 2 }).format(n)} USDC`;
+const usd = (n: number) => `$ ${new Intl.NumberFormat("es-BO", { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n)}`;
 
 export function caminoEstudiante(d: DatosCamino): { pasos: PasoCamino[]; ahora: string } {
   let actual: number;
@@ -33,8 +33,8 @@ export function caminoEstudiante(d: DatosCamino): { pasos: PasoCamino[]; ahora: 
   } else if (d.solicitud?.status === "approved") {
     actual = d.solicitud.garantiaDepositada ? 3 : 2;
     ahora = d.solicitud.garantiaDepositada
-      ? "Firma el préstamo para recibir el dinero en tu wallet."
-      : `Bloquea ${usd(d.solicitud.garantia)} de garantía (tú o tu garante).`;
+      ? "Confirma el crédito con tu passkey y el dinero llega a tu cuenta."
+      : `Aparta ${usd(d.solicitud.garantia)} de garantía. Puedes ponerla tú o tu garante.`;
   } else if (d.solicitud?.status === "submitted") {
     actual = 1;
     ahora = "Tu solicitud está en revisión, normalmente en menos de 24 h. Mientras tanto, consigue la garantía o invita a tu garante.";

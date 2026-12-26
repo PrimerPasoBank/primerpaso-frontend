@@ -37,7 +37,7 @@ describe("camino del estudiante", () => {
   it("aprobada: primero la garantía, después la firma", () => {
     const sinGarantia = caminoEstudiante({ ...base, solicitud: { status: "approved", garantia: 1250, garantiaDepositada: false } });
     expect(sinGarantia.pasos.map((p) => p.estado)).toEqual(["hecho", "hecho", "actual", "pendiente", "pendiente"]);
-    expect(sinGarantia.ahora).toBe("Bloquea 1.250 USDC de garantía (tú o tu garante).");
+    expect(sinGarantia.ahora).toBe("Aparta $ 1.250 de garantía. Puedes ponerla tú o tu garante.");
     expect(estados({ solicitud: { status: "approved", garantia: 1250, garantiaDepositada: true } })).toEqual([
       "hecho", "hecho", "hecho", "actual", "pendiente",
     ]);
