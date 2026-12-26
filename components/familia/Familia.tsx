@@ -6,6 +6,7 @@ import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui
 import { Encabezado } from "@/components/cuenta/piezas";
 import PedidosRecibidos from "@/components/familia/PedidosRecibidos";
 import { api } from "@/lib/comun/cliente";
+import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
 import {
   aQuienPedir,
@@ -30,13 +31,14 @@ const TONOS = {
 } as const;
 
 export default function Familia({ perfilId }: { perfilId: string }) {
-  const [datos, setDatos] = useState<MiFamilia | null>(null);
-  const [pedidos, setPedidos] = useState<MisPedidos | null>(null);
+  // Lo último visto aparece al instante; los pedidos se comparten con el Inicio.
+  const [datos, setDatos] = useState<MiFamilia | null>(() => enCache<MiFamilia>("/api/familia") ?? null);
+  const [pedidos, setPedidos] = useState<MisPedidos | null>(() => enCache<MisPedidos>("/api/familia/pedidos") ?? null);
   const [error, setError] = useState("");
 
   const cargar = useCallback(
     () =>
-      Promise.all([api<MiFamilia>("/api/familia"), api<MisPedidos>("/api/familia/pedidos")]).then(
+      Promise.all([consultar<MiFamilia>("/api/familia"), consultar<MisPedidos>("/api/familia/pedidos")]).then(
         ([f, p]) => {
           setDatos(f);
           setPedidos(p);
