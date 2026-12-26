@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { partirMonto, stroopsATexto, textoAStroops } from "@/lib/pagos/montos";
+import { dinero, partirMonto, stroopsATexto, textoAStroops } from "@/lib/pagos/montos";
 
 describe("montos", () => {
   it.each([["20", "200000000"], ["20,5", "205000000"], ["20.50", "205000000"], [" 0,01 ", "100000"], ["99999999.99", "999999999900000"]])(
@@ -28,5 +28,22 @@ describe("partirMonto", () => {
   });
   it("deja el texto entero si no hay coma", () => {
     expect(partirMonto("…")).toEqual(["…", ""]);
+  });
+});
+
+describe("dinero", () => {
+  it("muestra el monto con $ y siempre dos decimales", () => {
+    expect(dinero(12_345_000_000n)).toBe("$ 1.234,50");
+    expect(dinero("10000000")).toBe("$ 1,00");
+    expect(dinero(0n)).toBe("$ 0,00");
+  });
+
+  it("corta en el centavo sin redondear hacia arriba", () => {
+    expect(dinero(199_999n)).toBe("$ 0,01");
+    expect(dinero(99_999n)).toBe("$ 0,00");
+  });
+
+  it("los negativos llevan el signo antes del $", () => {
+    expect(dinero(-15_000_000n)).toBe("-$ 1,50");
   });
 });
