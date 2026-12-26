@@ -6,7 +6,7 @@ import { Accion, Encabezado } from "@/components/cuenta/piezas";
 import { api } from "@/lib/comun/cliente";
 import { consultar } from "@/lib/comun/consulta";
 import { normalizarHandle, validarHandle } from "@/lib/cuenta/usuario";
-import { stroopsATexto, textoAStroops } from "@/lib/pagos/montos";
+import { dinero, textoAStroops } from "@/lib/pagos/montos";
 import { pagarConPasskey, useSeguirEnvio, type Envio, type EnvioPreparado } from "@/lib/pagos/pagar";
 
 type Persona = { handle: string; nombre: string; esTuyo: boolean };
@@ -42,7 +42,7 @@ export default function Enviar() {
     e.preventDefault();
     try {
       const n = textoAStroops(monto);
-      if (saldo !== null && n > saldo) throw new Error(`Tienes ${stroopsATexto(saldo)} USDC. Escribe un monto menor`);
+      if (saldo !== null && n > saldo) throw new Error(`Tienes ${dinero(saldo)}. Escribe un monto menor`);
       setError("");
       setPaso("persona");
     } catch (err) {
@@ -97,7 +97,7 @@ export default function Enviar() {
     setPaso("revisar");
   }
 
-  const textoMonto = () => stroopsATexto(textoAStroops(monto));
+  const textoMonto = () => dinero(textoAStroops(monto));
 
   if (paso === "listo" || paso === "esperando" || paso === "fallo") {
     return (
@@ -107,7 +107,7 @@ export default function Enviar() {
             <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-lime/15 text-lime" aria-hidden="true">
               <svg width="32" height="32" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5 9-9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </span>
-            <h1 className="mt-5 text-2xl font-bold text-ink">Enviaste $ {textoMonto()}</h1>
+            <h1 className="mt-5 text-2xl font-bold text-ink">Enviaste {textoMonto()}</h1>
             <p className="mt-1 text-ink/70">a {persona?.nombre}</p>
             {envio?.link && (
               <a href={envio.link} target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-11 items-center font-semibold text-brandink underline underline-offset-2">
@@ -159,7 +159,7 @@ export default function Enviar() {
                 className="max-w-[75%] bg-transparent font-bold tabular-nums outline-none placeholder:text-ink/25"
               />
             </div>
-            <p id="saldo" className="mt-3 text-sm text-ink/60">{saldo === null ? "Dólares digitales (USDC)" : `Tienes ${stroopsATexto(saldo)} USDC`}</p>
+            <p id="saldo" className="mt-3 text-sm text-ink/60">{saldo === null ? "En dólares" : `Tienes ${dinero(saldo)}`}</p>
           </div>
           {error && <Alerta tipo="error">{error}</Alerta>}
           <Boton type="submit" className="min-h-12 w-full" disabled={!monto}>Continuar</Boton>
@@ -196,9 +196,9 @@ export default function Enviar() {
           <dl className="nb-card divide-y divide-line px-5">
             {[
               ["Para", <span key="p"><strong className="block">{persona.nombre}</strong><span className="text-sm text-ink/60">@{persona.handle}</span></span>],
-              ["Envías", `$ ${textoMonto()}`],
+              ["Envías", textoMonto()],
               ["Costo", "Gratis"],
-              ["Recibe", `$ ${textoMonto()}`],
+              ["Recibe", textoMonto()],
               ...(nota.trim() ? [["Nota", nota.trim()]] : []),
             ].map(([k, v]) => (
               <div key={k as string} className="flex items-start justify-between gap-4 py-4">
@@ -210,7 +210,7 @@ export default function Enviar() {
           <p className="text-sm text-ink/60">Comprueba el nombre: un envío no se puede deshacer.</p>
           {error && <Alerta tipo="error">{error}</Alerta>}
           <Boton className="min-h-12 w-full" disabled={ocupado} onClick={() => void enviar()}>
-            {ocupado && <Spinner />} {ocupado ? "Enviando…" : `Enviar $ ${textoMonto()}`}
+            {ocupado && <Spinner />} {ocupado ? "Enviando…" : `Enviar ${textoMonto()}`}
           </Boton>
           <Boton variant="ghost" className="min-h-11 w-full" disabled={ocupado} onClick={() => { setError(""); setPaso("persona"); }}>Cambiar datos</Boton>
         </div>
