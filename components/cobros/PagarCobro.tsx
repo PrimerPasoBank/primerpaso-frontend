@@ -43,7 +43,10 @@ export default function PagarCobro() {
   if (!cobro || sesion === undefined) {
     return (
       <Tarjeta>
-        <Spinner className="mx-auto h-8 w-8 text-ink/40" />
+        <div role="status">
+          <Spinner className="mx-auto h-8 w-8 text-ink/40" />
+          <span className="sr-only">Cargando el cobro</span>
+        </div>
       </Tarjeta>
     );
   }

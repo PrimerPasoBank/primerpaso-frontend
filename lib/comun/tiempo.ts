@@ -22,3 +22,19 @@ export function restante(ms: number): string | null {
   const d = Math.floor(h / 24);
   return h % 24 ? `${d} días ${h % 24} h` : `${d} días`;
 }
+
+const hora = (d: Date) => new Intl.DateTimeFormat("es-BO", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(d);
+const diaDe = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+
+/** Fecha como en un extracto: "Hoy, 14:05", "Ayer, 09:30", "12 dic, 18:00" o "12 dic 2025". */
+export function cuandoFue(iso: string, ahora = new Date()): string {
+  const d = new Date(iso);
+  const dias = Math.round((diaDe(ahora) - diaDe(d)) / 86_400_000);
+  if (dias === 0) return `Hoy, ${hora(d)}`;
+  if (dias === 1) return `Ayer, ${hora(d)}`;
+  const mismoAnio = d.getFullYear() === ahora.getFullYear();
+  const fecha = new Intl.DateTimeFormat("es-BO", { day: "numeric", month: "short", ...(mismoAnio ? {} : { year: "numeric" }) })
+    .format(d)
+    .replace(".", "");
+  return mismoAnio ? `${fecha}, ${hora(d)}` : fecha;
+}

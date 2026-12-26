@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Alerta, Boton, Spinner } from "@/components/comun/ui";
 import { BotonCopiar, Encabezado } from "@/components/cuenta/piezas";
+import { SECCIONES } from "@/lib/negocio/textos";
 import { api, ES_TESTNET } from "@/lib/comun/cliente";
 import { crearCuentaConPasskey, mensajeDePasskey } from "@/lib/cuenta/passkey";
 import type { Usuario } from "@/lib/sesion/usuario";
@@ -30,7 +31,7 @@ export default function Perfil({ user }: { user: Usuario }) {
 
   return (
     <>
-      <Encabezado titulo="Perfil" detalle="Tus datos y el estado de tu cuenta." />
+      <Encabezado titulo={SECCIONES.perfil.nombre} detalle={SECCIONES.perfil.detalle} />
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <section className="nb-card p-8">
           <h2 className="break-words font-display text-2xl font-bold text-ink">{user.fullName || `@${user.handle}`}</h2>
@@ -54,7 +55,7 @@ export default function Perfil({ user }: { user: Usuario }) {
 
         <div className="space-y-6">
           <section className="nb-card p-8">
-            <h2 className="font-display text-lg font-bold text-ink">Tu cuenta de dinero</h2>
+            <h2 className="font-display text-lg font-bold text-ink">Seguridad</h2>
             {conPasskey ? (
               <p className="mt-2 text-sm text-ink/70">
                 Protegida con tu passkey: cada envío lo apruebas con tu huella, tu rostro o el PIN de tu equipo. Nadie más puede mover tu dinero.
@@ -75,7 +76,7 @@ export default function Perfil({ user }: { user: Usuario }) {
                       } catch (e) {
                         throw new Error(mensajeDePasskey(e));
                       }
-                      setAviso({ tipo: "success", t: "Listo. Tu cuenta de dinero está creada." });
+                      setAviso({ tipo: "success", t: "Listo. Tu cuenta está protegida con tu passkey." });
                       router.refresh();
                     })
                   }
@@ -89,7 +90,7 @@ export default function Perfil({ user }: { user: Usuario }) {
           {ES_TESTNET && conPasskey && (
             <section className="nb-card p-8">
               <h2 className="font-display text-lg font-bold text-ink">Dinero de prueba</h2>
-              <p className="mt-2 text-sm text-ink/60">Recibe 1.500 USDC de prueba, sin valor real, para probar envíos y crédito.</p>
+              <p className="mt-2 text-sm text-ink/60">Te damos $ 1.500 de prueba, sin valor real, para que pruebes enviar, cobrar y pedir un crédito.</p>
               <Boton
                 variant="secondary"
                 className="mt-5 min-h-12 w-full sm:w-auto"
@@ -97,7 +98,7 @@ export default function Perfil({ user }: { user: Usuario }) {
                 onClick={() =>
                   hacer("fondeo", async () => {
                     await api("/api/faucet", { action: "usdc" });
-                    setAviso({ tipo: "success", t: "Listo. Ya tienes dinero de prueba en tu cuenta." });
+                    setAviso({ tipo: "success", t: "Listo. Te llegaron $ 1.500 de prueba. Míralos en Inicio." });
                   })
                 }
               >

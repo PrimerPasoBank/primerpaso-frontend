@@ -4,7 +4,8 @@
 import { useCallback, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui";
-import { BotonCopiar, Encabezado } from "@/components/cuenta/piezas";
+import { BotonCopiar, Encabezado, Vacio } from "@/components/cuenta/piezas";
+import { SECCIONES } from "@/lib/negocio/textos";
 import { api } from "@/lib/comun/cliente";
 import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
@@ -42,7 +43,7 @@ export default function Cobrar({ perfilId }: { perfilId: string }) {
 
   return (
     <>
-      <Encabezado titulo="Cobrar" detalle="Crea un cobro y comparte el enlace o el QR. Te pagan con su cuenta de PrimerPaso, sin costo." />
+      <Encabezado titulo={SECCIONES.cobrar.nombre} detalle={SECCIONES.cobrar.detalle} />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         <section className="nb-card p-6 sm:p-8">
           {creado ? (
@@ -66,8 +67,15 @@ export default function Cobrar({ perfilId }: { perfilId: string }) {
               <Alerta tipo="error">{errorLista}</Alerta>
             </div>
           )}
-          {lista === null && !errorLista && <Spinner className="mt-6 h-6 w-6 text-ink/40" />}
-          {lista?.length === 0 && <p className="mt-4 text-ink/60">Todavía no creaste ninguno. Los que crees aparecen aquí con su estado.</p>}
+          {lista === null && !errorLista && (
+            <div role="status">
+              <Spinner className="mt-6 h-6 w-6 text-ink/40" />
+              <span className="sr-only">Cargando tus cobros</span>
+            </div>
+          )}
+          {lista?.length === 0 && (
+            <Vacio titulo="Todavía no creaste cobros" texto="Crea uno con el formulario y comparte el link o el QR. Aquí verás si ya te pagaron." />
+          )}
           {lista && lista.length > 0 && <ListaCobros lista={lista} onCambio={cargar} />}
         </section>
       </div>
@@ -169,6 +177,9 @@ function Compartir({ cobro, onOtro }: { cobro: Cobro; onOtro: () => void }) {
       <p className="mt-1 text-ink/70">
         {cobro.concepto} · <strong className="text-ink">{montoDeCobro(cobro)}</strong>
       </p>
+      <p className="mt-2 text-sm text-ink/60">
+        Muestra el QR para que lo escaneen con la cámara, o envía el enlace por WhatsApp. Te avisamos cuando te paguen.
+      </p>
       <div className="mt-6 grid place-items-center rounded-2xl bg-cream p-6">
         <QRCodeSVG value={url} size={200} marginSize={2} title={`QR para pagar: ${cobro.concepto}`} className="rounded-xl bg-white" />
       </div>
@@ -177,7 +188,7 @@ function Compartir({ cobro, onOtro }: { cobro: Cobro; onOtro: () => void }) {
         <BotonCopiar texto={url}>Copiar enlace</BotonCopiar>
         {puedeCompartir && (
           <Boton type="button" variant="secondary" className="min-h-11" onClick={() => void compartir()}>
-            {compartido ? "Compartido" : "Compartir"}
+            {compartido ? "Enlace compartido" : "Compartir enlace"}
           </Boton>
         )}
       </div>

@@ -35,3 +35,13 @@ export function partirMonto(texto: string): [string, string] {
   const i = texto.lastIndexOf(",");
   return i < 0 ? [texto, ""] : [texto.slice(0, i), texto.slice(i + 1, i + 3).padEnd(2, "0")];
 }
+
+/**
+ * Stroops → "$ 1.234,50": cómo se muestra un monto al cliente. Corta en el
+ * centavo (no redondea hacia arriba) para no mostrar más de lo que hay.
+ */
+export function dinero(n: bigint | string): string {
+  const v = BigInt(n);
+  const [entero, centavos] = partirMonto(stroopsATexto(v < 0n ? -v : v));
+  return `${v < 0n ? "-" : ""}$ ${entero},${centavos}`;
+}

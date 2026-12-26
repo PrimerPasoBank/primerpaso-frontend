@@ -65,7 +65,11 @@ export function Dato({
   );
 }
 
+/** Para el panel del equipo, que opera con el nombre del activo. */
 export const usdc = (n: number | string | null | undefined, dec = 2) => `${fmt(Number(n ?? 0), dec)} USDC`;
+
+/** Para el cliente: "$ 1.234,50". */
+export const dolares = (n: number | string | null | undefined, dec = 2) => `$ ${fmt(Number(n ?? 0), dec)}`;
 
 const ICONOS_MOVIMIENTO = {
   entra: { clase: "bg-lime/15 text-lime", path: "M12 19V5m0 0l-6 6m6-6l6 6" },

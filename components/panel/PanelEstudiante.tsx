@@ -16,7 +16,7 @@ import { relacionSolicitud } from "@/lib/creditos/relacion";
 import { duracion } from "@/lib/comun/tiempo";
 import Link from "next/link";
 import TarjetaCredito, { type Credito } from "@/components/panel/TarjetaCredito";
-import { Estado, EsqueletoPanel, PROPOSITOS, SaldoHero, Tarjeta, fecha, usdc } from "@/components/panel/comunes";
+import { Estado, EsqueletoPanel, PROPOSITOS, SaldoHero, Tarjeta, fecha, dolares } from "@/components/panel/comunes";
 import type { Usuario } from "@/lib/sesion/usuario";
 
 export type Solicitud = {
@@ -141,7 +141,7 @@ export default function PanelEstudiante({ user, enCuenta = false }: { user: Usua
             {cerrados.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-3 py-2.5">
                 <span className="text-ink/80">
-                  Préstamo #{p.onchain_loan_id} · {usdc(p.principal)} · {fecha(p.opened_at)}
+                  Préstamo #{p.onchain_loan_id} · {dolares(p.principal)} · {fecha(p.opened_at)}
                 </span>
                 <Estado status={p.status} />
               </li>
@@ -241,7 +241,7 @@ function NuevaSolicitud({
       </Tarjeta>
 
       {elegido && (
-        <Tarjeta titulo={`Solicitud: ${usdc(elegido.monto)} en ${elegido.cuotas} cuotas`}>
+        <Tarjeta titulo={`Solicitud: ${dolares(elegido.monto)} en ${elegido.cuotas} cuotas`}>
           <form onSubmit={enviar} className="grid gap-4 sm:grid-cols-2">
             <Campo label="¿Para qué es?" htmlFor="purpose">
               <select id="purpose" className={inputClase} value={purpose} onChange={(e) => setPurpose(e.target.value)}>
@@ -314,7 +314,7 @@ export function SolicitudEnCurso({
 
   return (
     <Tarjeta
-      titulo={`${soloDeposito ? `${s.student?.full_name ?? "Estudiante"}: ` : ""}${usdc(s.amount_usd)} en ${s.installments} cuotas · ${PROPOSITOS[s.purpose] ?? s.purpose}`}
+      titulo={`${soloDeposito ? `${s.student?.full_name ?? "Estudiante"}: ` : ""}${dolares(s.amount_usd)} en ${s.installments} cuotas · ${PROPOSITOS[s.purpose] ?? s.purpose}`}
       accion={<Estado status={s.status} />}
     >
       {s.status === "submitted" && (
@@ -323,12 +323,12 @@ export function SolicitudEnCurso({
           <p>
             <strong className="text-ink">Mientras tanto:</strong>{" "}
             {soloDeposito
-              ? `prepara ${usdc(s.collateral_amount)} en tu wallet para bloquear la garantía cuando la aprueben.`
+              ? `ten ${dolares(s.collateral_amount)} en tu cuenta para apartar la garantía cuando la aprueben.`
               : s.guarantor?.full_name
-                ? `junta ${usdc(s.collateral_amount)} de garantía, o pídele a ${s.guarantor.full_name} (tu garante${
+                ? `junta ${dolares(s.collateral_amount)} de garantía, o pídele a ${s.guarantor.full_name} (tu garante${
                     origenDelGarante(s.guarantor_source) ? ` ${origenDelGarante(s.guarantor_source)}` : ""
                   }) que la ponga.`
-                : `junta ${usdc(s.collateral_amount)} de garantía o invita a un garante para que la ponga por ti.`}
+                : `junta ${dolares(s.collateral_amount)} de garantía o invita a un garante para que la ponga por ti.`}
           </p>
         </div>
       )}
@@ -338,18 +338,18 @@ export function SolicitudEnCurso({
           <Paso
             n={1}
             hecho={!!s.garantiaDepositada}
-            titulo={`Bloquear la garantía: ${usdc(s.collateral_amount)}`}
+            titulo={`Apartar la garantía: ${dolares(s.collateral_amount)}`}
             desc={
               soloDeposito
-                ? "La bloqueas tú desde tu wallet. Se te devuelve a medida que el estudiante paga."
+                ? "La apartas tú desde tu cuenta. Te vuelve a medida que el estudiante paga."
                 : s.guarantor?.full_name
-                  ? `La puedes bloquear tú o ${s.guarantor.full_name} desde Crédito, en Respaldos.`
-                  : "Se bloquea en el contrato y se te devuelve a medida que pagas."
+                  ? `La puedes apartar tú, o ${s.guarantor.full_name} desde Crédito, en Respaldos.`
+                  : "Queda apartada mientras pagas y te vuelve con cada cuota."
             }
           >
             {!s.garantiaDepositada && (
               <Boton onClick={() => paso("deposit")} disabled={!!cargando || actualizando}>
-                {cargando === "deposit" && <Spinner />} Bloquear garantía
+                {cargando === "deposit" && <Spinner />} Apartar la garantía
               </Boton>
             )}
           </Paso>
@@ -360,10 +360,10 @@ export function SolicitudEnCurso({
             <Paso
               n={2}
               hecho={false}
-              titulo="Firmar el préstamo y recibir el dinero"
-              desc={`Recibes ${usdc(Number(s.amount_usd) * 0.99)} (el monto menos la comisión del 1%). PrimerPaso también firma para aprobar el desembolso.`}
+              titulo="Confirmar el crédito y recibir el dinero"
+              desc={`Recibes ${dolares(Number(s.amount_usd) * 0.99)} (lo que pediste menos la comisión del 1%) directo en tu cuenta.`}
             >
-              {!s.garantiaDepositada && <span className="text-xs text-ink/50">Primero bloquea la garantía</span>}
+              {!s.garantiaDepositada && <span className="text-xs text-ink/50">Primero aparta la garantía</span>}
             </Paso>
           )}
         </ol>
@@ -481,7 +481,7 @@ function InvitarGarante() {
       {aceptado ? (
         <p className="text-sm text-ink/70">
           <strong className="text-ink">{aceptado.guarantor?.full_name ?? aceptado.guarantor_email}</strong> es tu garante:
-          puede bloquear la garantía por ti desde su cuenta.
+          puede apartar la garantía por ti desde su cuenta.
         </p>
       ) : (
         <p className="text-sm text-ink/70">
@@ -555,21 +555,21 @@ function ResumenFirma({
 
   return (
     <div className="mt-4 space-y-3 rounded-xl bg-cream p-4">
-      <p className="font-bold text-ink">Antes de firmar, revisa tu préstamo</p>
+      <p className="font-bold text-ink">Antes de confirmar, revisa tu crédito</p>
       <dl className="space-y-1.5 text-sm">
         <div className="flex flex-wrap justify-between gap-2">
-          <dt className="text-ink/70">Recibes en tu wallet</dt>
-          <dd className="font-bold text-ink">{usdc(sim.recibes)} <span className="font-normal text-ink/60">(el monto menos 1% de comisión)</span></dd>
+          <dt className="text-ink/70">Recibes en tu cuenta</dt>
+          <dd className="font-bold text-ink">{dolares(sim.recibes)} <span className="font-normal text-ink/60">(el monto menos 1% de comisión)</span></dd>
         </div>
         <div className="flex flex-wrap justify-between gap-2">
           <dt className="text-ink/70">Pagas</dt>
           <dd className="text-right font-bold text-ink">
-            {s.installments} cuotas{cada}; la primera de {usdc(sim.calendario[0]?.total ?? 0)}
+            {s.installments} cuotas{cada}; la primera de {dolares(sim.calendario[0]?.total ?? 0)}
           </dd>
         </div>
         <div className="flex flex-wrap justify-between gap-2">
           <dt className="text-ink/70">Interés total si pagas a tiempo</dt>
-          <dd className="font-bold text-ink">{usdc(sim.interesTotal)}</dd>
+          <dd className="font-bold text-ink">{dolares(sim.interesTotal)}</dd>
         </div>
         <div className="flex flex-wrap justify-between gap-2">
           <dt className="text-ink/70">Cada cuota te devuelve</dt>
@@ -585,7 +585,7 @@ function ResumenFirma({
         Entiendo y acepto estas condiciones.
       </label>
       <Boton onClick={onFirmar} disabled={!acepto || ocupado}>
-        {firmando && <Spinner />} Firmar y recibir el dinero
+        {firmando && <Spinner />} Confirmar y recibir el dinero
       </Boton>
     </div>
   );

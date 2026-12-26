@@ -40,12 +40,12 @@ export default async function VerificarPage({ params }: { params: Promise<{ addr
 
         {!valida && (
           <p className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-700">
-            Esa no es una dirección Stellar válida (empieza con G y tiene 56 caracteres).
+            Esa dirección no es válida. Revisa que empiece con G y tenga 56 caracteres.
           </p>
         )}
         {valida && !perfil && (
           <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-700">
-            No se pudo leer la blockchain en este momento. Intenta de nuevo en unos segundos.
+            No pudimos leer el registro público en este momento. Intenta de nuevo en unos segundos.
           </p>
         )}
 
@@ -58,19 +58,19 @@ export default async function VerificarPage({ params }: { params: Promise<{ addr
             >
               {perfil.credencial ? (
                 <>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-brandink">Credencial verificada on-chain</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-brandink">Credencial verificada en el registro público</p>
                   <p className="mt-1 text-2xl font-bold text-ink">Buen pagador ✓</p>
                   <p className="mt-2 text-sm text-ink/70">
                     {perfil.credencial.prestamosPagados} préstamo(s) pagado(s) por completo · emitida el{" "}
                     {fecha(perfil.credencial.emitida)}
                     {perfil.credencial.actualizada !== perfil.credencial.emitida && ` · actualizada el ${fecha(perfil.credencial.actualizada)}`}
                   </p>
-                  <p className="mt-1 text-xs text-ink/60">No transferible: está ligada a esta wallet y nadie puede moverla.</p>
+                  <p className="mt-1 text-xs text-ink/60">No se puede transferir: está ligada a esta cuenta y nadie puede moverla.</p>
                 </>
               ) : (
                 <>
                   <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">Sin credencial</p>
-                  <p className="mt-1 text-lg font-semibold text-ink">Esta wallet aún no completó un préstamo</p>
+                  <p className="mt-1 text-lg font-semibold text-ink">Esta cuenta todavía no terminó de pagar un crédito</p>
                 </>
               )}
             </div>
@@ -91,7 +91,7 @@ export default async function VerificarPage({ params }: { params: Promise<{ addr
             </div>
 
             <p className="text-xs text-ink/60">
-              Leído en vivo del contrato de historial{" "}
+              Leído en este momento del registro público de historial{" "}
               <a
                 href={`https://stellar.expert/explorer/testnet/contract/${perfil.contrato}`}
                 target="_blank"
@@ -100,7 +100,7 @@ export default async function VerificarPage({ params }: { params: Promise<{ addr
               >
                 {perfil.contrato.slice(0, 8)}…
               </a>{" "}
-              en Stellar Testnet. Sin datos personales: solo la dirección y sus contadores.
+              en la red de prueba de Stellar. Sin datos personales: solo la dirección y sus contadores.
             </p>
           </div>
         )}

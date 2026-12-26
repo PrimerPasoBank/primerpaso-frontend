@@ -53,11 +53,11 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setAbierto((v) => !v)}
-          className="grid h-10 w-10 place-items-center rounded-lg border border-line bg-white text-ink nb-shadow-sm md:hidden"
-          aria-label="Abrir menú"
+          className="grid h-11 w-11 place-items-center rounded-lg border border-line bg-white text-ink nb-shadow-sm md:hidden"
+          aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
           aria-expanded={abierto}
         >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             {abierto ? (
               <path
                 d="M6 6l12 12M18 6L6 18"

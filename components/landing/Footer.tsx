@@ -8,12 +8,12 @@ export default function Footer() {
           <div className="md:col-span-2">
             <Logo />
             <p className="mt-4 max-w-sm text-sm font-medium leading-relaxed text-ink/60">
-              Créditos para estudiantes universitarios en Bolivia respaldados
-              por tu ahorro en USDC. Construido sobre Stellar y Soroban.
+              Tu cuenta en dólares para enviar, cobrar y pedir tu primer
+              crédito, respaldado por tu propio ahorro. Hecho en Bolivia.
             </p>
             <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-sun/15 px-3 py-1 text-xs font-bold text-sun">
               <span className="h-2 w-2 rounded-full bg-sun" />
-              Demo en Stellar Testnet · sin dinero real
+              Versión de prueba, sin dinero real
             </span>
           </div>
 

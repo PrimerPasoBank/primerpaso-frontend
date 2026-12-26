@@ -32,4 +32,14 @@ describe("api", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respuesta(429, { error: "Demasiados intentos" })));
     await expect(api("/api/auth/login", {})).rejects.toThrow("Demasiados intentos");
   });
+
+  it("sin conexión dice qué revisar en vez de 'Failed to fetch'", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+    await expect(api("/api/cuenta/resumen")).rejects.toThrow("No hay conexión. Revisa tu internet e intenta de nuevo");
+  });
+
+  it("si el servidor falla sin mensaje, pide intentar más tarde", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("<html>", { status: 502 })));
+    await expect(api("/api/cuenta/resumen")).rejects.toThrow("Intenta de nuevo en unos minutos");
+  });
 });

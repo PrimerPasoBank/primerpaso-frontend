@@ -7,18 +7,20 @@ import { usePathname, useRouter } from "next/navigation";
 import Logo from "@/components/comun/Logo";
 import { pedirApi } from "@/lib/comun/url-api";
 import { olvidarConsultas } from "@/lib/comun/consulta";
+import { SECCIONES as S } from "@/lib/negocio/textos";
 
 type Seccion = { href: string; txt: string; d: string };
 
+// Nombres y rutas salen del glosario; aquí solo se agrega el ícono.
 const SECCIONES: Seccion[] = [
-  { href: "/app", txt: "Inicio", d: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" },
-  { href: "/app/enviar", txt: "Enviar", d: "M5 12h14M13 6l6 6-6 6" },
-  { href: "/app/recibir", txt: "Recibir", d: "M19 12H5M11 6l-6 6 6 6" },
-  { href: "/app/cobrar", txt: "Cobrar", d: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2v2h-2zM18 14h2v2h-2z" },
-  { href: "/app/familia", txt: "Familia", d: "M9 11a3 3 0 100-6 3 3 0 000 6zM17 11a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM3 20a6 6 0 0112 0M14 20a5 5 0 017-4.6" },
-  { href: "/app/movimientos", txt: "Movimientos", d: "M4 6h16M4 12h16M4 18h10" },
-  { href: "/app/credito", txt: "Crédito", d: "M4 18h5v-5h5V8h6" },
-  { href: "/app/perfil", txt: "Perfil", d: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0" },
+  { href: S.inicio.href, txt: S.inicio.nombre, d: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" },
+  { href: S.enviar.href, txt: S.enviar.nombre, d: "M5 12h14M13 6l6 6-6 6" },
+  { href: S.recibir.href, txt: S.recibir.nombre, d: "M19 12H5M11 6l-6 6 6 6" },
+  { href: S.cobrar.href, txt: S.cobrar.nombre, d: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2v2h-2zM18 14h2v2h-2z" },
+  { href: S.familia.href, txt: S.familia.nombre, d: "M9 11a3 3 0 100-6 3 3 0 000 6zM17 11a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM3 20a6 6 0 0112 0M14 20a5 5 0 017-4.6" },
+  { href: S.movimientos.href, txt: S.movimientos.nombre, d: "M4 6h16M4 12h16M4 18h10" },
+  { href: S.credito.href, txt: S.credito.nombre, d: "M4 18h5v-5h5V8h6" },
+  { href: S.perfil.href, txt: S.perfil.nombre, d: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0" },
 ];
 
 const activa = (ruta: string, href: string) => (href === "/app" ? ruta === "/app" : ruta.startsWith(href));
@@ -45,7 +47,7 @@ export default function Navegacion() {
     <>
       {/* Escritorio */}
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r border-line bg-white px-4 py-6 lg:flex">
-        <Link href="/app" className="px-2" aria-label="Inicio">
+        <Link href="/app" className="px-2" aria-label="PrimerPaso, ir a Inicio">
           <Logo />
         </Link>
         <nav aria-label="Principal" className="mt-10 flex-1">
@@ -82,7 +84,7 @@ export default function Navegacion() {
       {/* Pantallas angostas */}
       <header className="sticky top-0 z-20 border-b border-line bg-white lg:hidden">
         <div className="flex items-center justify-between px-4 py-3">
-          <Link href="/app" aria-label="Inicio">
+          <Link href="/app" aria-label="PrimerPaso, ir a Inicio">
             <Logo />
           </Link>
           <button type="button" onClick={() => void salir()} className="min-h-11 px-2 text-sm font-semibold text-ink/60">

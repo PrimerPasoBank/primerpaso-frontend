@@ -20,9 +20,9 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "PrimerPaso — Tu ahorro abre tu primer crédito",
+  title: "PrimerPaso: tu cuenta en dólares y tu primer crédito",
   description:
-    "Créditos para estudiantes universitarios en Bolivia respaldados por tu ahorro en USDC. Bloquea tu garantía, recibe tu préstamo y construye tu historial crediticio en Stellar.",
+    "Envía, recibe y cobra en dólares al instante desde Bolivia. Con tu ahorro como garantía, pide tu primer crédito y construye tu historial.",
 };
 
 export default function RootLayout({
