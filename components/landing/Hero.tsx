@@ -12,7 +12,7 @@ export default function Hero() {
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1 text-xs font-bold text-ink nb-shadow-sm">
             <span className="h-2 w-2 rounded-full bg-lime" />
-            Respaldado por tu ahorro en USDC · Stellar
+            Tu ahorro en dólares es tu respaldo
           </span>
 
           <h1 className="mt-5 text-4xl font-bold leading-[1.1] text-ink sm:text-5xl">
@@ -82,7 +82,7 @@ export default function Hero() {
               </span>
             </div>
             <p className="mt-1 text-3xl font-bold text-ink">
-              1.250 <span className="text-lg font-bold text-ink/40">USDC</span>
+              <span className="text-lg font-bold text-ink/40">$</span> 1.250
             </p>
 
             <div className="my-5 flex items-center justify-center">
@@ -102,19 +102,19 @@ export default function Hero() {
 
             <div className="rounded-xl bg-brand p-5 text-white">
               <p className="text-sm font-semibold text-white/90">Préstamo disponible</p>
-              <p className="mt-1 text-3xl font-bold">1.000 USDC</p>
+              <p className="mt-1 text-3xl font-bold">$ 1.000</p>
               <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-white/25">
                 <div className="h-full w-1/3 rounded-full bg-white" />
               </div>
               <p className="mt-2 text-xs font-medium text-white/90">
-                Cada cuota te devuelve 125 USDC · recuperas todo al terminar
+                Cada cuota te devuelve $ 125 y al terminar recuperas todo
               </p>
             </div>
 
             <div className="mt-5 grid grid-cols-2 gap-3 text-center">
               <div className="rounded-xl bg-cream p-3">
                 <p className="text-xs font-semibold text-ink/60">1ª de 10 cuotas</p>
-                <p className="text-lg font-bold text-ink">106,67 USDC</p>
+                <p className="text-lg font-bold text-ink">$ 106,67</p>
               </div>
               <div className="rounded-xl bg-cream p-3">
                 <p className="text-xs font-semibold text-ink/60">Puntaje</p>
