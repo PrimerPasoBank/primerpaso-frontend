@@ -8,6 +8,8 @@ import DetallePrestamo from "@/components/panel/DetallePrestamo";
 import AvisoKycRechazado from "@/components/panel/AvisoKyc";
 import ConseguirUsdc from "@/components/panel/ConseguirUsdc";
 import { ActivarCredito, pasoCredito } from "@/components/credito/Verificacion";
+import ElegirGarante from "@/components/credito/ElegirGarante";
+import { garanteParaEnviar, garantePorDefecto, type EleccionGarante, type GarantePosible } from "@/lib/creditos/garante";
 import CaminoEstudiante from "@/components/panel/CaminoEstudiante";
 import { PARAMETROS_BASE, simular } from "@/lib/creditos/calculos";
 import { relacionSolicitud } from "@/lib/creditos/relacion";
@@ -182,10 +184,22 @@ function NuevaSolicitud({
   onCreada: () => void;
 }) {
   const [elegido, setElegido] = useState<{ monto: number; cuotas: number } | null>(null);
+  const [garantes, setGarantes] = useState<GarantePosible[]>([]);
+  const [garante, setGarante] = useState<EleccionGarante | null>(null);
   const [purpose, setPurpose] = useState("tuition");
   const [detalle, setDetalle] = useState("");
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
+
+  // Familiares que pueden respaldar. Si falla, queda la invitación con código.
+  useEffect(() => {
+    if (!listo) return;
+    api<{ garantes: GarantePosible[] }>("/api/familia/garantes").then(
+      (r) => setGarantes(r.garantes),
+      () => {},
+    );
+  }, [listo]);
+  const eleccion = garante ?? garantePorDefecto(garantes);
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
@@ -198,6 +212,7 @@ function NuevaSolicitud({
         installments: elegido.cuotas,
         purpose,
         purposeDetail: detalle || undefined,
+        garanteId: garanteParaEnviar(eleccion, garantes),
       });
       onCreada();
     } catch (err) {
@@ -238,6 +253,7 @@ function NuevaSolicitud({
             <Campo label="Detalle (opcional)" htmlFor="detalle">
               <input id="detalle" className={inputClase} value={detalle} onChange={(e) => setDetalle(e.target.value)} maxLength={300} />
             </Campo>
+            <ElegirGarante garantes={garantes} valor={eleccion} onCambio={setGarante} />
             {error && (
               <div className="sm:col-span-2">
                 <Alerta tipo="error">{error}</Alerta>
