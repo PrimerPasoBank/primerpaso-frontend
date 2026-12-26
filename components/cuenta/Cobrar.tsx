@@ -6,6 +6,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui";
 import { BotonCopiar, Encabezado } from "@/components/cuenta/piezas";
 import { api } from "@/lib/comun/cliente";
+import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
 import {
   DURACIONES,
@@ -23,12 +24,12 @@ const enlace = (codigo: string) => enlaceDeCobro(window.location.origin, codigo)
 
 export default function Cobrar({ perfilId }: { perfilId: string }) {
   const [creado, setCreado] = useState<Cobro | null>(null);
-  const [lista, setLista] = useState<CobroPropio[] | null>(null);
+  const [lista, setLista] = useState<CobroPropio[] | null>(() => enCache<{ cobros: CobroPropio[] }>("/api/cobros")?.cobros ?? null);
   const [errorLista, setErrorLista] = useState("");
 
   const cargar = useCallback(
     () =>
-      api<{ cobros: CobroPropio[] }>("/api/cobros").then(
+      consultar<{ cobros: CobroPropio[] }>("/api/cobros").then(
         (r) => {
           setLista(r.cobros);
           setErrorLista("");
