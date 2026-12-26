@@ -81,7 +81,7 @@ export default function TarjetaCredito({ credito, wallet }: { credito: Credito |
                 <p className="mt-1 text-xs text-ink/60">
                   {p.credencial.prestamosPagados} préstamo(s) pagado(s) · emitida {fecha(p.credencial.emitida)}
                 </p>
-                <p className="mt-1 text-[11px] text-ink/50">No transferible: queda ligada a tu wallet.</p>
+                <p className="mt-1 text-[11px] text-ink/50">No se puede transferir: queda ligada a tu cuenta.</p>
               </div>
             ) : (
               <div className="rounded-xl border border-dashed border-line p-4 text-xs text-ink/60">

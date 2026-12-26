@@ -164,7 +164,7 @@ export default function DetallePrestamo({
         <div className="grid gap-5 sm:grid-cols-4">
           <Dato label="Monto" valor={dolares(p.principal)} sub={`Recibiste ${dolares(Number(p.principal) - Number(p.origination_fee))}`} />
           <Dato label="Saldo de capital" valor={dolares(p.outstanding)} sub={`${p.installments} cuotas · ${p.rate_bps / 100}% anual`} />
-          <Dato label="Garantía bloqueada" valor={dolares(p.collateral_locked)} sub={`de ${dolares(p.collateral_initial)}`} />
+          <Dato label="Garantía apartada" valor={dolares(p.collateral_locked)} sub={`de ${dolares(p.collateral_initial)}`} />
           <Dato label="Interés pagado" valor={dolares(p.interest_paid)} />
         </div>
 

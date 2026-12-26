@@ -52,7 +52,7 @@ export default function PanelGarante({ user }: { user: Usuario }) {
       <div>
         <h1 className="text-2xl font-bold text-ink">Hola, {user.fullName?.split(" ")[0] ?? `@${user.handle}`}</h1>
         <p className="mt-1 text-sm text-ink/60">
-          Respaldas a estudiantes bloqueando USDC. Tu garantía vuelve a ti a medida que pagan.
+          Respaldas a estudiantes apartando dólares como garantía. Te vuelven a medida que pagan.
         </p>
       </div>
 
