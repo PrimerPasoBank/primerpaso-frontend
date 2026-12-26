@@ -177,6 +177,9 @@ function Compartir({ cobro, onOtro }: { cobro: Cobro; onOtro: () => void }) {
       <p className="mt-1 text-ink/70">
         {cobro.concepto} · <strong className="text-ink">{montoDeCobro(cobro)}</strong>
       </p>
+      <p className="mt-2 text-sm text-ink/60">
+        Muestra el QR para que lo escaneen con la cámara, o envía el enlace por WhatsApp. Te avisamos cuando te paguen.
+      </p>
       <div className="mt-6 grid place-items-center rounded-2xl bg-cream p-6">
         <QRCodeSVG value={url} size={200} marginSize={2} title={`QR para pagar: ${cobro.concepto}`} className="rounded-xl bg-white" />
       </div>
@@ -185,7 +188,7 @@ function Compartir({ cobro, onOtro }: { cobro: Cobro; onOtro: () => void }) {
         <BotonCopiar texto={url}>Copiar enlace</BotonCopiar>
         {puedeCompartir && (
           <Boton type="button" variant="secondary" className="min-h-11" onClick={() => void compartir()}>
-            {compartido ? "Compartido" : "Compartir"}
+            {compartido ? "Enlace compartido" : "Compartir enlace"}
           </Boton>
         )}
       </div>
