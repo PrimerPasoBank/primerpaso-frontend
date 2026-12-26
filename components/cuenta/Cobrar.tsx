@@ -4,7 +4,7 @@
 import { useCallback, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui";
-import { BotonCopiar, Encabezado } from "@/components/cuenta/piezas";
+import { BotonCopiar, Encabezado, Vacio } from "@/components/cuenta/piezas";
 import { api } from "@/lib/comun/cliente";
 import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
@@ -67,7 +67,9 @@ export default function Cobrar({ perfilId }: { perfilId: string }) {
             </div>
           )}
           {lista === null && !errorLista && <Spinner className="mt-6 h-6 w-6 text-ink/40" />}
-          {lista?.length === 0 && <p className="mt-4 text-ink/60">Todavía no creaste ninguno. Los que crees aparecen aquí con su estado.</p>}
+          {lista?.length === 0 && (
+            <Vacio titulo="Todavía no creaste cobros" texto="Crea uno con el formulario y comparte el link o el QR. Aquí verás si ya te pagaron." />
+          )}
           {lista && lista.length > 0 && <ListaCobros lista={lista} onCambio={cargar} />}
         </section>
       </div>
