@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useState } from "react";
 import { Alerta, Boton, Spinner } from "@/components/comun/ui";
-import { Encabezado, EsqueletoPantalla, ListaMovimientos } from "@/components/cuenta/piezas";
+import { Encabezado, EsqueletoPantalla, ListaMovimientos, Vacio } from "@/components/cuenta/piezas";
 import { api } from "@/lib/comun/cliente";
 import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
@@ -47,7 +47,7 @@ export default function Movimientos({ perfilId }: { perfilId: string }) {
       {!lista && !error && <EsqueletoPantalla />}
       {lista && (
         <div className="nb-card px-4 py-1">
-          {lista.length ? <ListaMovimientos lista={lista} /> : <p className="py-4 text-sm text-ink/60">Aquí verás lo que envías y recibes.</p>}
+          {lista.length ? <ListaMovimientos lista={lista} /> : <Vacio titulo="Todavía no tienes movimientos" texto="Aquí verás cada envío, cobro y cuota, con su fecha y su comprobante." accion={{ href: "/app/recibir", txt: "Recibir dinero" }} />}
         </div>
       )}
       {error && <div className="mt-4"><Alerta tipo="error">{error}</Alerta></div>}

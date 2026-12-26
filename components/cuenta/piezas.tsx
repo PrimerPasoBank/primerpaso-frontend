@@ -82,6 +82,24 @@ export function ListaMovimientos({ lista }: { lista: Movimiento[] }) {
   );
 }
 
+/**
+ * Lista vacía: dice qué va a aparecer aquí y ofrece el primer paso, en vez
+ * de dejar la pantalla en blanco.
+ */
+export function Vacio({ titulo, texto, accion }: { titulo: string; texto: string; accion?: { href: string; txt: string } }) {
+  return (
+    <div className="py-6 text-center">
+      <p className="font-semibold text-ink">{titulo}</p>
+      <p className="mx-auto mt-1 max-w-sm text-sm text-ink/60">{texto}</p>
+      {accion && (
+        <Link href={accion.href} className="mt-3 inline-flex min-h-11 items-center font-semibold text-brandink underline underline-offset-2">
+          {accion.txt}
+        </Link>
+      )}
+    </div>
+  );
+}
+
 export function EsqueletoPantalla() {
   return (
     <div className="animate-pulse space-y-6" role="status" aria-label="Cargando tu cuenta">

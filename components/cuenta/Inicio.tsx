@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 import Notificaciones from "@/components/panel/Notificaciones";
 import { Alerta, Boton } from "@/components/comun/ui";
-import { Accion, ListaMovimientos } from "@/components/cuenta/piezas";
+import { Accion, ListaMovimientos, Vacio } from "@/components/cuenta/piezas";
 import PedidosRecibidos from "@/components/familia/PedidosRecibidos";
 import ProximaCuota from "@/components/credito/ProximaCuota";
 import { consultar, enCache } from "@/lib/comun/consulta";
@@ -122,7 +122,11 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
             ) : datos.movimientos.length ? (
               <ListaMovimientos lista={datos.movimientos} />
             ) : (
-              <p className="py-3 text-sm text-ink/60">Aquí verás lo que envías y recibes.</p>
+              <Vacio
+                titulo="Todavía no tienes movimientos"
+                texto="Comparte tu usuario para que te envíen dinero. Cada envío y cobro aparecerá aquí."
+                accion={{ href: "/app/recibir", txt: "Ver cómo recibir" }}
+              />
             )}
           </section>
         </div>
