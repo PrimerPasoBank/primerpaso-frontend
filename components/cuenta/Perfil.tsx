@@ -89,7 +89,7 @@ export default function Perfil({ user }: { user: Usuario }) {
           {ES_TESTNET && conPasskey && (
             <section className="nb-card p-8">
               <h2 className="font-display text-lg font-bold text-ink">Dinero de prueba</h2>
-              <p className="mt-2 text-sm text-ink/60">Recibe 1.500 USDC de prueba, sin valor real, para probar envíos y crédito.</p>
+              <p className="mt-2 text-sm text-ink/60">Te damos $ 1.500 de prueba, sin valor real, para que pruebes enviar, cobrar y pedir un crédito.</p>
               <Boton
                 variant="secondary"
                 className="mt-5 min-h-12 w-full sm:w-auto"
@@ -97,7 +97,7 @@ export default function Perfil({ user }: { user: Usuario }) {
                 onClick={() =>
                   hacer("fondeo", async () => {
                     await api("/api/faucet", { action: "usdc" });
-                    setAviso({ tipo: "success", t: "Listo. Ya tienes dinero de prueba en tu cuenta." });
+                    setAviso({ tipo: "success", t: "Listo. Te llegaron $ 1.500 de prueba. Míralos en Inicio." });
                   })
                 }
               >
