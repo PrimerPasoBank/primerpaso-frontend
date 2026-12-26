@@ -4,12 +4,12 @@ import { textoAviso } from "@/lib/creditos/avisos";
 describe("textos de los avisos", () => {
   it("cada aviso dice qué pasó y qué hacer", () => {
     expect(textoAviso({ type: "kyc_approved", payload: {} })).toMatch(/aprobada.*pedir tu préstamo/);
-    expect(textoAviso({ type: "application_approved", payload: {} })).toMatch(/bloquea la garantía/);
+    expect(textoAviso({ type: "application_approved", payload: {} })).toMatch(/Aparta la garantía en Crédito/);
   });
 
   it("los rechazos muestran el motivo que escribió el operador", () => {
     expect(textoAviso({ type: "kyc_rejected", payload: { reason: "foto borrosa" } })).toBe(
-      "No pudimos verificar tu identidad. Motivo: foto borrosa. Vuelve a enviarla desde tu panel.",
+      "No pudimos verificar tu identidad. Motivo: foto borrosa. Vuelve a enviarla desde Crédito.",
     );
     expect(textoAviso({ type: "application_rejected", payload: null })).toBe(
       "Tu solicitud fue rechazada. Puedes enviar una nueva.",
@@ -17,11 +17,11 @@ describe("textos de los avisos", () => {
   });
 
   it("la liquidación nombra el préstamo", () => {
-    expect(textoAviso({ type: "loan_liquidated", payload: { loan_id: 4 } })).toMatch(/préstamo #4/);
+    expect(textoAviso({ type: "loan_liquidated", payload: { loan_id: 4 } })).toMatch(/crédito #4/);
   });
 
   it("un envío recibido dice quién y cuánto", () => {
-    expect(textoAviso({ type: "transfer_received", payload: { de: "Ana Rojas", stroops: "205000000" } })).toBe("Ana Rojas te envió 20,50 USDC.");
+    expect(textoAviso({ type: "transfer_received", payload: { de: "Ana Rojas", stroops: "205000000" } })).toBe("Ana Rojas te envió $ 20,50.");
   });
 
   it("avisa al congelar y al descongelar la cuenta, sin asustar sobre el dinero", () => {
@@ -30,7 +30,7 @@ describe("textos de los avisos", () => {
   });
 
   it("un tipo desconocido no rompe la campana", () => {
-    expect(textoAviso({ type: "otro", payload: null })).toBe("Tienes una novedad en tu panel.");
+    expect(textoAviso({ type: "otro", payload: null })).toBe("Tienes una novedad. Revísala en Inicio.");
   });
 
   it("avisa lo que pasa en la familia y los pedidos de dinero", () => {
@@ -40,14 +40,14 @@ describe("textos de los avisos", () => {
     expect(textoAviso({ type: "family_joined", payload: { quien: "carlos" } })).toBe("@carlos se unió a tu familia.");
     expect(textoAviso({ type: "family_left", payload: {} })).toBe("Alguien salió de tu familia.");
     expect(textoAviso({ type: "money_requested", payload: { por: "carlos", stroops: "500000000", concepto: "Pasaje" } })).toBe(
-      "@carlos te pidió 50,00 USDC: Pasaje. Págalo o recházalo desde Inicio.",
+      "@carlos te pidió $ 50,00: Pasaje. Págalo o recházalo desde Inicio.",
     );
     expect(textoAviso({ type: "money_request_declined", payload: { por: "ana", concepto: "Pasaje" } })).toBe("@ana rechazó tu pedido: Pasaje.");
   });
 
   it("avisa al familiar elegido como garante, con el monto y dónde verlo", () => {
     expect(textoAviso({ type: "guarantor_chosen", payload: { por: "carlos", monto: 900 } })).toBe(
-      "@carlos te eligió como garante de su crédito de 900,00 USDC. Míralo en Crédito, en Respaldos.",
+      "@carlos te eligió como garante de su crédito de $ 900,00. Míralo en Crédito, en Respaldos.",
     );
   });
 });
