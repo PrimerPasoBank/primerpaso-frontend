@@ -4,7 +4,7 @@ const pasos = [
     color: "bg-sun",
     titulo: "Depositas tu ahorro",
     texto:
-      "Bloqueas USDC como garantía en un contrato público en la red Stellar. Tú o un familiar garante pueden aportarlo. Nadie puede usarlo mientras pagas a tiempo.",
+      "Apartas dólares de tu cuenta como garantía. Tú o un familiar pueden ponerlos. Nadie los puede tocar mientras pagas a tiempo, ni siquiera nosotros.",
     icono: (
       <path
         d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"
@@ -20,7 +20,7 @@ const pasos = [
     color: "bg-azure",
     titulo: "Recibes tu préstamo",
     texto:
-      "Cuando aprobamos tu solicitud, recibes un crédito de hasta el 80% de tu garantía, directo en tu wallet. Sin historial previo.",
+      "Cuando aprobamos tu solicitud, recibes hasta el 80% de tu garantía directo en tu cuenta. No necesitas historial previo.",
     icono: (
       <path
         d="M3 8h18v10H3zM3 8l3-4h12l3 4M8 13h.01M12 13h4"
