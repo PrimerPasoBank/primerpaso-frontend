@@ -81,7 +81,7 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
               <span className="text-5xl sm:text-6xl">$ {enteros}</span>
               {centavos && <span className="text-2xl text-white/60 sm:text-3xl">,{centavos}</span>}
             </p>
-            <p className="mt-2 text-sm text-white/60">Dólares digitales (USDC) en la red Stellar</p>
+            <p className="mt-2 text-sm text-white/60">En dólares, listo para enviar al instante</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/app/enviar" className="inline-flex min-h-11 items-center rounded-xl bg-brand px-6 font-semibold text-white hover:bg-brandink">
                 Enviar
