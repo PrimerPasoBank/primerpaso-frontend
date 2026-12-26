@@ -55,7 +55,7 @@ export default function Perfil({ user }: { user: Usuario }) {
 
         <div className="space-y-6">
           <section className="nb-card p-8">
-            <h2 className="font-display text-lg font-bold text-ink">Tu cuenta de dinero</h2>
+            <h2 className="font-display text-lg font-bold text-ink">Seguridad</h2>
             {conPasskey ? (
               <p className="mt-2 text-sm text-ink/70">
                 Protegida con tu passkey: cada envío lo apruebas con tu huella, tu rostro o el PIN de tu equipo. Nadie más puede mover tu dinero.
@@ -76,7 +76,7 @@ export default function Perfil({ user }: { user: Usuario }) {
                       } catch (e) {
                         throw new Error(mensajeDePasskey(e));
                       }
-                      setAviso({ tipo: "success", t: "Listo. Tu cuenta de dinero está creada." });
+                      setAviso({ tipo: "success", t: "Listo. Tu cuenta está protegida con tu passkey." });
                       router.refresh();
                     })
                   }
