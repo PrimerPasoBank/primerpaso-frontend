@@ -3,21 +3,25 @@ import { useCallback, useState } from "react";
 import { Alerta, Boton, Spinner } from "@/components/comun/ui";
 import { Encabezado, EsqueletoPantalla, ListaMovimientos } from "@/components/cuenta/piezas";
 import { api } from "@/lib/comun/cliente";
+import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
 import type { Movimiento } from "@/lib/pagos/describir";
 import { juntar } from "@/lib/pagos/lista";
 
 type Pagina = { movimientos: Movimiento[]; hayMas: boolean };
 
+const PRIMERA = "/api/movimientos";
+
 export default function Movimientos({ perfilId }: { perfilId: string }) {
-  const [lista, setLista] = useState<Movimiento[] | null>(null);
-  const [hayMas, setHayMas] = useState(false);
+  // La primera página vista queda a mano: al volver se muestra al instante.
+  const [lista, setLista] = useState<Movimiento[] | null>(() => enCache<Pagina>(PRIMERA)?.movimientos ?? null);
+  const [hayMas, setHayMas] = useState(() => enCache<Pagina>(PRIMERA)?.hayMas ?? false);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
 
   const pedir = useCallback(
     (antesDe?: string) =>
-      api<Pagina>(`/api/movimientos${antesDe ? `?antesDe=${antesDe}` : ""}`).then(
+      (antesDe ? api<Pagina>(`${PRIMERA}?antesDe=${antesDe}`) : consultar<Pagina>(PRIMERA)).then(
         (p) => {
           setLista((l) => (antesDe ? [...(l ?? []), ...p.movimientos] : juntar(p.movimientos, l)));
           // Al refrescar la primera página no se pierde el "Ver más" de lo ya cargado.
