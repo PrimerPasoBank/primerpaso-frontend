@@ -4,6 +4,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { PARAMETROS_BASE, fmt, simular, type Parametros } from "@/lib/creditos/calculos";
+
+/** Monto en dólares como lo ve el cliente: "$ 1.250". */
+const usd = (n: number) => `$ ${fmt(n)}`;
 import { pedirApi } from "@/lib/comun/url-api";
 
 /** Lee los parámetros vigentes (públicos) una sola vez. */
@@ -53,7 +56,7 @@ export default function SimuladorPrestamo({
       <div className="min-w-0 lg:col-span-2">
         <div className="nb-card p-6">
           <label htmlFor="sim-monto" className="block text-sm font-bold text-ink">
-            ¿Cuánto necesitas? (USDC)
+            ¿Cuánto necesitas? (en dólares)
           </label>
           <input
             id="sim-monto"
@@ -76,12 +79,12 @@ export default function SimuladorPrestamo({
             className="mt-4 w-full accent-brand"
           />
           <div className="mt-1 flex justify-between text-xs text-ink/50">
-            <span>{fmt(p.min_amount_usd)}</span>
-            <span>{fmt(p.max_amount_usd)}</span>
+            <span>{usd(p.min_amount_usd)}</span>
+            <span>{usd(p.max_amount_usd)}</span>
           </div>
           {fueraDeRango && (
             <p className="mt-1 text-xs text-ink">
-              El monto va de {fmt(p.min_amount_usd)} a {fmt(p.max_amount_usd)} USDC.
+              Puedes pedir desde {usd(p.min_amount_usd)} hasta {usd(p.max_amount_usd)}.
             </p>
           )}
 
@@ -99,27 +102,26 @@ export default function SimuladorPrestamo({
           />
 
           <dl className="mt-6 space-y-2.5 border-t border-line pt-5 text-sm">
-            <Fila t={`Garantía a bloquear (${p.max_ltv_bps / 100}% LTV)`} v={`${fmt(s.garantia)} USDC`} />
-            <Fila t={`Comisión de apertura (${p.origination_fee_bps / 100}%)`} v={`− ${fmt(s.comision)} USDC`} />
-            <Fila t="Recibes en tu wallet" v={`${fmt(s.recibes)} USDC`} fuerte />
-            <Fila t={`Interés total (${p.rate_bps / 100}% anual sobre saldo)`} v={`${fmt(s.interesTotal)} USDC`} />
+            <Fila t="Garantía que apartas" v={usd(s.garantia)} />
+            <Fila t={`Comisión de apertura (${p.origination_fee_bps / 100}%)`} v={`− ${usd(s.comision)}`} />
+            <Fila t="Recibes en tu cuenta" v={usd(s.recibes)} fuerte />
+            <Fila t={`Interés total (${p.rate_bps / 100}% al año sobre lo que debes)`} v={usd(s.interesTotal)} />
           </dl>
 
           <div className="mt-5 grid grid-cols-2 gap-3">
             <div className="rounded-xl bg-cream p-3">
-              <p className="text-xs font-semibold text-ink/60">Costo bruto</p>
-              <p className="text-lg font-bold text-ink">{fmt(s.totalPagado)}</p>
-              <p className="text-[11px] text-ink/50">capital + interés que pagas</p>
+              <p className="text-xs font-semibold text-ink/60">Pagas en total</p>
+              <p className="text-lg font-bold text-ink">{usd(s.totalPagado)}</p>
+              <p className="text-[11px] text-ink/50">lo que pediste más el interés</p>
             </div>
             <div className="rounded-xl bg-brand/15 p-3">
-              <p className="text-xs font-semibold text-brandink">Costo neto</p>
-              <p className="text-lg font-bold text-brandink">{fmt(s.costoNeto)}</p>
-              <p className="text-[11px] text-brandink/70">interés + comisión · {fmt(s.costoNetoPct)}%</p>
+              <p className="text-xs font-semibold text-brandink">Lo que te cuesta</p>
+              <p className="text-lg font-bold text-brandink">{usd(s.costoNeto)}</p>
+              <p className="text-[11px] text-brandink/70">interés y comisión: {fmt(s.costoNetoPct)}% de lo que pides</p>
             </div>
           </div>
           <p className="mt-3 text-xs text-ink/50">
-            Al terminar recuperas el 100% de tu garantía ({fmt(s.garantia)} USDC). Montos exactos del contrato, pagando a
-            tiempo.
+            Al terminar recuperas toda tu garantía ({usd(s.garantia)}). Son los montos exactos si pagas a tiempo.
           </p>
 
           {onUsar && (
