@@ -6,7 +6,7 @@ import { Alerta, Boton } from "@/components/comun/ui";
 import { Accion, ListaMovimientos } from "@/components/cuenta/piezas";
 import PedidosRecibidos from "@/components/familia/PedidosRecibidos";
 import ProximaCuota from "@/components/credito/ProximaCuota";
-import { api } from "@/lib/comun/cliente";
+import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
 import { partirMonto, stroopsATexto } from "@/lib/pagos/montos";
 import type { Movimiento } from "@/lib/pagos/describir";
@@ -15,13 +15,17 @@ import type { ProximaCuota as TProximaCuota } from "@/lib/creditos/cuota";
 
 type Resumen = { activa: boolean; saldo: string; movimientos: Movimiento[]; proximaCuota?: TProximaCuota | null };
 
+const RESUMEN = "/api/cuenta/resumen";
+const PEDIDOS = "/api/familia/pedidos";
+
 export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId: string }) {
-  const [datos, setDatos] = useState<Resumen | null>(null);
+  // Al volver al Inicio se ve al instante el último saldo y se actualiza por detrás.
+  const [datos, setDatos] = useState<Resumen | null>(() => enCache<Resumen>(RESUMEN) ?? null);
   const [error, setError] = useState("");
 
   const cargar = useCallback(
     () =>
-      api<Resumen>("/api/cuenta/resumen").then(
+      consultar<Resumen>(RESUMEN).then(
         (d) => {
           setDatos(d);
           setError("");
@@ -35,10 +39,10 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
   useEnVivo(perfilId, ["account_movements", "transfers"], cargar);
 
   // Pedidos de dinero de la familia. Si fallan, el Inicio sigue: no es lo principal.
-  const [pedidos, setPedidos] = useState<MisPedidos["recibidos"]>([]);
+  const [pedidos, setPedidos] = useState<MisPedidos["recibidos"]>(() => enCache<MisPedidos>(PEDIDOS)?.recibidos ?? []);
   const cargarPedidos = useCallback(
     () =>
-      api<MisPedidos>("/api/familia/pedidos").then(
+      consultar<MisPedidos>(PEDIDOS).then(
         (p) => setPedidos(p.recibidos),
         () => {},
       ),
