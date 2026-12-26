@@ -8,6 +8,8 @@ import DetallePrestamo from "@/components/panel/DetallePrestamo";
 import AvisoKycRechazado from "@/components/panel/AvisoKyc";
 import ConseguirUsdc from "@/components/panel/ConseguirUsdc";
 import { ActivarCredito, pasoCredito } from "@/components/credito/Verificacion";
+import ElegirGarante from "@/components/credito/ElegirGarante";
+import { garanteParaEnviar, garantePorDefecto, origenDelGarante, type EleccionGarante, type GarantePosible } from "@/lib/creditos/garante";
 import CaminoEstudiante from "@/components/panel/CaminoEstudiante";
 import { PARAMETROS_BASE, simular } from "@/lib/creditos/calculos";
 import { relacionSolicitud } from "@/lib/creditos/relacion";
@@ -21,6 +23,8 @@ export type Solicitud = {
   id: string;
   student_id: string;
   guarantor_id: string | null;
+  /** De dónde salió el garante: "family" o "invitation". */
+  guarantor_source?: string | null;
   purpose: string;
   purpose_detail: string | null;
   amount_usd: number;
@@ -182,10 +186,22 @@ function NuevaSolicitud({
   onCreada: () => void;
 }) {
   const [elegido, setElegido] = useState<{ monto: number; cuotas: number } | null>(null);
+  const [garantes, setGarantes] = useState<GarantePosible[]>([]);
+  const [garante, setGarante] = useState<EleccionGarante | null>(null);
   const [purpose, setPurpose] = useState("tuition");
   const [detalle, setDetalle] = useState("");
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
+
+  // Familiares que pueden respaldar. Si falla, queda la invitación con código.
+  useEffect(() => {
+    if (!listo) return;
+    api<{ garantes: GarantePosible[] }>("/api/familia/garantes").then(
+      (r) => setGarantes(r.garantes),
+      () => {},
+    );
+  }, [listo]);
+  const eleccion = garante ?? garantePorDefecto(garantes);
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
@@ -198,6 +214,7 @@ function NuevaSolicitud({
         installments: elegido.cuotas,
         purpose,
         purposeDetail: detalle || undefined,
+        garanteId: garanteParaEnviar(eleccion, garantes),
       });
       onCreada();
     } catch (err) {
@@ -238,6 +255,7 @@ function NuevaSolicitud({
             <Campo label="Detalle (opcional)" htmlFor="detalle">
               <input id="detalle" className={inputClase} value={detalle} onChange={(e) => setDetalle(e.target.value)} maxLength={300} />
             </Campo>
+            <ElegirGarante garantes={garantes} valor={eleccion} onCambio={setGarante} />
             {error && (
               <div className="sm:col-span-2">
                 <Alerta tipo="error">{error}</Alerta>
@@ -307,7 +325,9 @@ export function SolicitudEnCurso({
             {soloDeposito
               ? `prepara ${usdc(s.collateral_amount)} en tu wallet para bloquear la garantía cuando la aprueben.`
               : s.guarantor?.full_name
-                ? `junta ${usdc(s.collateral_amount)} de garantía, o pídele a ${s.guarantor.full_name} (tu garante) que la ponga.`
+                ? `junta ${usdc(s.collateral_amount)} de garantía, o pídele a ${s.guarantor.full_name} (tu garante${
+                    origenDelGarante(s.guarantor_source) ? ` ${origenDelGarante(s.guarantor_source)}` : ""
+                  }) que la ponga.`
                 : `junta ${usdc(s.collateral_amount)} de garantía o invita a un garante para que la ponga por ti.`}
           </p>
         </div>

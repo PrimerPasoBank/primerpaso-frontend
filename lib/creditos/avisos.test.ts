@@ -44,4 +44,10 @@ describe("textos de los avisos", () => {
     );
     expect(textoAviso({ type: "money_request_declined", payload: { por: "ana", concepto: "Pasaje" } })).toBe("@ana rechazó tu pedido: Pasaje.");
   });
+
+  it("avisa al familiar elegido como garante, con el monto y dónde verlo", () => {
+    expect(textoAviso({ type: "guarantor_chosen", payload: { por: "carlos", monto: 900 } })).toBe(
+      "@carlos te eligió como garante de su crédito de 900,00 USDC. Míralo en Crédito, en Respaldos.",
+    );
+  });
 });

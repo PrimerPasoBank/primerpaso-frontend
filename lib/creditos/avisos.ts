@@ -39,6 +39,8 @@ export function textoAviso(n: Aviso): string {
       return `${quien(n.payload?.por)} te pidió ${stroopsATexto(BigInt(String(n.payload?.stroops ?? 0)))} USDC: ${String(n.payload?.concepto ?? "")}. Págalo o recházalo desde Inicio.`;
     case "money_request_declined":
       return `${quien(n.payload?.por)} rechazó tu pedido: ${String(n.payload?.concepto ?? "")}.`;
+    case "guarantor_chosen":
+      return `${quien(n.payload?.por)} te eligió como garante de su crédito de ${new Intl.NumberFormat("es-BO", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(n.payload?.monto ?? 0))} USDC. Míralo en Crédito, en Respaldos.`;
     default:
       return "Tienes una novedad en tu panel.";
   }

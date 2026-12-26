@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui";
 import { Accion, Encabezado } from "@/components/cuenta/piezas";
 import { api } from "@/lib/comun/cliente";
+import { consultar } from "@/lib/comun/consulta";
 import { normalizarHandle, validarHandle } from "@/lib/cuenta/usuario";
 import { stroopsATexto, textoAStroops } from "@/lib/pagos/montos";
 import { pagarConPasskey, useSeguirEnvio, type Envio, type EnvioPreparado } from "@/lib/pagos/pagar";
@@ -25,7 +26,8 @@ export default function Enviar() {
   const clave = useRef("");
 
   useEffect(() => {
-    api<{ saldo: string }>("/api/cuenta/resumen").then((r) => setSaldo(BigInt(r.saldo)), () => {});
+    // Si se acaba de ver el Inicio, el saldo ya está: no se vuelve a pedir.
+    consultar<{ saldo: string }>("/api/cuenta/resumen", { frescoMs: 10_000 }).then((r) => setSaldo(BigInt(r.saldo)), () => {});
   }, []);
 
   function cerrar(e: Envio) {

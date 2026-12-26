@@ -5,21 +5,27 @@ import Notificaciones from "@/components/panel/Notificaciones";
 import { Alerta, Boton } from "@/components/comun/ui";
 import { Accion, ListaMovimientos } from "@/components/cuenta/piezas";
 import PedidosRecibidos from "@/components/familia/PedidosRecibidos";
-import { api } from "@/lib/comun/cliente";
+import ProximaCuota from "@/components/credito/ProximaCuota";
+import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
 import { partirMonto, stroopsATexto } from "@/lib/pagos/montos";
 import type { Movimiento } from "@/lib/pagos/describir";
 import type { MisPedidos } from "@/lib/familia/familia";
+import type { ProximaCuota as TProximaCuota } from "@/lib/creditos/cuota";
 
-type Resumen = { activa: boolean; saldo: string; movimientos: Movimiento[] };
+type Resumen = { activa: boolean; saldo: string; movimientos: Movimiento[]; proximaCuota?: TProximaCuota | null };
+
+const RESUMEN = "/api/cuenta/resumen";
+const PEDIDOS = "/api/familia/pedidos";
 
 export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId: string }) {
-  const [datos, setDatos] = useState<Resumen | null>(null);
+  // Al volver al Inicio se ve al instante el último saldo y se actualiza por detrás.
+  const [datos, setDatos] = useState<Resumen | null>(() => enCache<Resumen>(RESUMEN) ?? null);
   const [error, setError] = useState("");
 
   const cargar = useCallback(
     () =>
-      api<Resumen>("/api/cuenta/resumen").then(
+      consultar<Resumen>(RESUMEN).then(
         (d) => {
           setDatos(d);
           setError("");
@@ -33,10 +39,10 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
   useEnVivo(perfilId, ["account_movements", "transfers"], cargar);
 
   // Pedidos de dinero de la familia. Si fallan, el Inicio sigue: no es lo principal.
-  const [pedidos, setPedidos] = useState<MisPedidos["recibidos"]>([]);
+  const [pedidos, setPedidos] = useState<MisPedidos["recibidos"]>(() => enCache<MisPedidos>(PEDIDOS)?.recibidos ?? []);
   const cargarPedidos = useCallback(
     () =>
-      api<MisPedidos>("/api/familia/pedidos").then(
+      consultar<MisPedidos>(PEDIDOS).then(
         (p) => setPedidos(p.recibidos),
         () => {},
       ),
@@ -122,15 +128,7 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
         </div>
 
         <aside className="space-y-6">
-          <section className="nb-card p-6">
-            <h2 className="font-display text-lg font-bold text-ink">Tu crédito</h2>
-            <p className="mt-2 text-sm text-ink/70">
-              Pide un préstamo para tus estudios con tu saldo como garantía y sigue tus pagos.
-            </p>
-            <Link href="/app/credito" className="mt-4 inline-flex min-h-11 items-center font-semibold text-brandink">
-              Ir a Crédito
-            </Link>
-          </section>
+          <ProximaCuota cuota={datos?.proximaCuota ?? null} />
           <section className="nb-card p-6">
             <h2 className="font-display text-lg font-bold text-ink">Para tener a mano</h2>
             <ul className="mt-2 divide-y divide-line text-sm">
