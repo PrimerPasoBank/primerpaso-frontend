@@ -5,13 +5,15 @@ import Notificaciones from "@/components/panel/Notificaciones";
 import { Alerta, Boton } from "@/components/comun/ui";
 import { Accion, ListaMovimientos } from "@/components/cuenta/piezas";
 import PedidosRecibidos from "@/components/familia/PedidosRecibidos";
+import ProximaCuota from "@/components/credito/ProximaCuota";
 import { api } from "@/lib/comun/cliente";
 import { useEnVivo } from "@/lib/comun/en-vivo";
 import { partirMonto, stroopsATexto } from "@/lib/pagos/montos";
 import type { Movimiento } from "@/lib/pagos/describir";
 import type { MisPedidos } from "@/lib/familia/familia";
+import type { ProximaCuota as TProximaCuota } from "@/lib/creditos/cuota";
 
-type Resumen = { activa: boolean; saldo: string; movimientos: Movimiento[] };
+type Resumen = { activa: boolean; saldo: string; movimientos: Movimiento[]; proximaCuota?: TProximaCuota | null };
 
 export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId: string }) {
   const [datos, setDatos] = useState<Resumen | null>(null);
@@ -122,15 +124,7 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
         </div>
 
         <aside className="space-y-6">
-          <section className="nb-card p-6">
-            <h2 className="font-display text-lg font-bold text-ink">Tu crédito</h2>
-            <p className="mt-2 text-sm text-ink/70">
-              Pide un préstamo para tus estudios con tu saldo como garantía y sigue tus pagos.
-            </p>
-            <Link href="/app/credito" className="mt-4 inline-flex min-h-11 items-center font-semibold text-brandink">
-              Ir a Crédito
-            </Link>
-          </section>
+          <ProximaCuota cuota={datos?.proximaCuota ?? null} />
           <section className="nb-card p-6">
             <h2 className="font-display text-lg font-bold text-ink">Para tener a mano</h2>
             <ul className="mt-2 divide-y divide-line text-sm">
