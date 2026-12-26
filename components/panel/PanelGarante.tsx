@@ -7,7 +7,7 @@ import { Alerta, Boton, Spinner, inputClase } from "@/components/comun/ui";
 import { ActivarCredito } from "@/components/credito/Verificacion";
 import DetallePrestamo from "@/components/panel/DetallePrestamo";
 import { SolicitudEnCurso, type Solicitud } from "@/components/panel/PanelEstudiante";
-import { Estado, EsqueletoPanel, PROPOSITOS, SaldoHero, Tarjeta, Vacio, usdc } from "@/components/panel/comunes";
+import { Estado, EsqueletoPanel, PROPOSITOS, SaldoHero, Tarjeta, Vacio, dolares } from "@/components/panel/comunes";
 import type { Usuario } from "@/lib/sesion/usuario";
 import AvisoKycRechazado from "@/components/panel/AvisoKyc";
 
@@ -72,7 +72,7 @@ export default function PanelGarante({ user }: { user: Usuario }) {
             {enRevision.map((s) => (
               <li key={s.id} className="flex items-center justify-between gap-3 py-2.5">
                 <span className="text-ink/80">
-                  {s.student?.full_name} · {usdc(s.amount_usd)} · {PROPOSITOS[s.purpose]} · garantía {usdc(s.collateral_amount)}
+                  {s.student?.full_name} · {dolares(s.amount_usd)} · {PROPOSITOS[s.purpose]} · garantía {dolares(s.collateral_amount)}
                 </span>
                 <Estado status={s.status} />
               </li>
@@ -95,7 +95,7 @@ export default function PanelGarante({ user }: { user: Usuario }) {
             {cerrados.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-3 py-2.5">
                 <span className="text-ink/80">
-                  Préstamo #{p.onchain_loan_id} · {usdc(p.principal)}
+                  Préstamo #{p.onchain_loan_id} · {dolares(p.principal)}
                 </span>
                 <Estado status={p.status} />
               </li>

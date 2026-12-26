@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, firmarYEnviar, useRecargarTrasIndexar } from "@/lib/comun/cliente";
 import { Alerta, Boton, Spinner } from "@/components/comun/ui";
-import { Barra, Dato, Estado, IconoMovimiento, LinkTx, Tarjeta, fecha, usdc } from "@/components/panel/comunes";
+import { Barra, Dato, Estado, IconoMovimiento, LinkTx, Tarjeta, fecha, dolares } from "@/components/panel/comunes";
 import { restante } from "@/lib/comun/tiempo";
 
 type Cotizacion = {
@@ -162,10 +162,10 @@ export default function DetallePrestamo({
         accion={<Estado status={q?.enMora ? "mora" : p.status} />}
       >
         <div className="grid gap-5 sm:grid-cols-4">
-          <Dato label="Monto" valor={usdc(p.principal)} sub={`Recibiste ${usdc(Number(p.principal) - Number(p.origination_fee))}`} />
-          <Dato label="Saldo de capital" valor={usdc(p.outstanding)} sub={`${p.installments} cuotas · ${p.rate_bps / 100}% anual`} />
-          <Dato label="Garantía bloqueada" valor={usdc(p.collateral_locked)} sub={`de ${usdc(p.collateral_initial)}`} />
-          <Dato label="Interés pagado" valor={usdc(p.interest_paid)} />
+          <Dato label="Monto" valor={dolares(p.principal)} sub={`Recibiste ${dolares(Number(p.principal) - Number(p.origination_fee))}`} />
+          <Dato label="Saldo de capital" valor={dolares(p.outstanding)} sub={`${p.installments} cuotas · ${p.rate_bps / 100}% anual`} />
+          <Dato label="Garantía bloqueada" valor={dolares(p.collateral_locked)} sub={`de ${dolares(p.collateral_initial)}`} />
+          <Dato label="Interés pagado" valor={dolares(p.interest_paid)} />
         </div>
 
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
@@ -178,7 +178,7 @@ export default function DetallePrestamo({
           </div>
           <div>
             <div className="mb-1.5 flex justify-between text-xs text-ink/60">
-              <span>Garantía devuelta o pendiente · {usdc(garantiaLiberada)}</span>
+              <span>Garantía devuelta o pendiente · {dolares(garantiaLiberada)}</span>
               <span className="font-semibold text-brandink">{pctGarantia.toFixed(0)}%</span>
             </div>
             <Barra pct={pctGarantia} />
@@ -192,10 +192,10 @@ export default function DetallePrestamo({
                 <p className={`text-sm font-medium ${q.enMora ? "text-rose-700" : "text-brandink"}`}>
                   {q.enMora ? "Cuota vencida" : "Próxima cuota"} · vence {fecha(q.vence)}
                 </p>
-                <p className="mt-1 text-2xl font-bold text-ink">{usdc(q.totalProximaCuota)}</p>
+                <p className="mt-1 text-2xl font-bold text-ink">{dolares(q.totalProximaCuota)}</p>
                 <p className="text-xs text-ink/60">
-                  Capital {usdc(q.capitalProximaCuota)} + interés {usdc(q.interes)} · libera{" "}
-                  {usdc((q.capitalProximaCuota / Number(p.principal)) * Number(p.collateral_initial))} de garantía
+                  Capital {dolares(q.capitalProximaCuota)} + interés {dolares(q.interes)} · libera{" "}
+                  {dolares((q.capitalProximaCuota / Number(p.principal)) * Number(p.collateral_initial))} de garantía
                 </p>
                 {q.enMora && (
                   <p className="mt-1 text-sm font-semibold text-rose-700">
@@ -244,11 +244,11 @@ export default function DetallePrestamo({
                   <IconoMovimiento tipo={claim.status === "pending" ? "alerta" : "entra"} />
                   <div className="min-w-48 flex-1">
                     <p className="font-medium text-ink">
-                      {claim.status === "pending" ? "Pendiente" : "Rescatado"} · base {usdc(claim.basis_usd)}
+                      {claim.status === "pending" ? "Pendiente" : "Rescatado"} · base {dolares(claim.basis_usd)}
                     </p>
                     <p className="text-xs text-ink/60">
                       {claim.status === "paid" && claim.depositor_share_usd !== null
-                        ? `Recibiste ${usdc(claim.depositor_share_usd)} · `
+                        ? `Recibiste ${dolares(claim.depositor_share_usd)} · `
                         : ""}
                       {fecha(claim.settled_at ?? claim.created_at)}
                     </p>
@@ -285,8 +285,8 @@ export default function DetallePrestamo({
                 <tr key={c.id} className="text-ink/80">
                   <td className="py-2 font-medium">{c.number}</td>
                   <td className="py-2">{fecha(c.due_at)}</td>
-                  <td className="py-2">{usdc(c.principal_due)}</td>
-                  <td className="py-2">{usdc(c.interest_due)}</td>
+                  <td className="py-2">{dolares(c.principal_due)}</td>
+                  <td className="py-2">{dolares(c.interest_due)}</td>
                   <td className="py-2">
                     <Estado status={c.status === "pending" && new Date(c.due_at) < new Date() && p.status === "active" ? "mora" : c.status} />
                   </td>
@@ -308,9 +308,9 @@ export default function DetallePrestamo({
                   <IconoMovimiento tipo="sale" />
                   <div className="flex-1">
                     <p className="font-medium text-ink">
-                      {usdc(Number(x.principal) + Number(x.interest))}{" "}
+                      {dolares(Number(x.principal) + Number(x.interest))}{" "}
                       <span className="text-xs font-normal text-ink/50">
-                        (capital {usdc(x.principal)} + interés {usdc(x.interest)})
+                        (capital {dolares(x.principal)} + interés {dolares(x.interest)})
                       </span>
                     </p>
                     <p className="text-xs text-ink/60">
@@ -331,7 +331,7 @@ export default function DetallePrestamo({
                 <IconoMovimiento tipo={ICONO_GARANTIA[g.type] ?? "sale"} />
                 <div className="flex-1">
                   <p className="font-medium text-ink">
-                    {TIPO_GARANTIA[g.type] ?? g.type} · {usdc(g.amount)}
+                    {TIPO_GARANTIA[g.type] ?? g.type} · {dolares(g.amount)}
                   </p>
                   <p className="text-xs text-ink/60">{fecha(g.created_at)}</p>
                 </div>
