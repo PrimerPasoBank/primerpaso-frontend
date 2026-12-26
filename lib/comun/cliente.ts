@@ -5,16 +5,25 @@ import { useCallback, useState } from "react";
 import { pedirApi } from "@/lib/comun/url-api";
 import { firmarConPasskey, mensajeDePasskey, type PedidoDeFirma } from "@/lib/cuenta/passkey";
 
+export const SIN_CONEXION = "No hay conexión. Revisa tu internet e intenta de nuevo";
+const SERVIDOR_CAIDO = "Estamos teniendo un problema. Intenta de nuevo en unos minutos";
+
 export async function api<T = Record<string, unknown>>(url: string, body?: unknown, method?: string): Promise<T> {
   // Con archivos, el navegador pone el Content-Type (incluye el separador).
   const archivos = body instanceof FormData;
-  const res = await pedirApi(url, {
-    method: method ?? (body ? "POST" : "GET"),
-    headers: body && !archivos ? { "Content-Type": "application/json" } : undefined,
-    body: archivos ? body : body ? JSON.stringify(body) : undefined,
-  });
+  let res: Response;
+  try {
+    res = await pedirApi(url, {
+      method: method ?? (body ? "POST" : "GET"),
+      headers: body && !archivos ? { "Content-Type": "application/json" } : undefined,
+      body: archivos ? body : body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    // fetch solo falla así sin conexión (o si el servidor no contesta).
+    throw new Error(SIN_CONEXION);
+  }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error ?? "Ocurrió un error");
+  if (!res.ok) throw new Error(data.error ?? (res.status >= 500 ? SERVIDOR_CAIDO : "No pudimos hacer esto. Intenta de nuevo"));
   return data as T;
 }
 
