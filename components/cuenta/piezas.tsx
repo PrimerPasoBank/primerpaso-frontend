@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { copiar } from "@/lib/comun/cliente";
-import { stroopsATexto } from "@/lib/pagos/montos";
+import { dinero } from "@/lib/pagos/montos";
+import { cuandoFue } from "@/lib/comun/tiempo";
 import type { Movimiento } from "@/lib/pagos/describir";
 
 /** Título de una sección de la cuenta. La navegación está en la barra lateral. */
@@ -43,9 +44,6 @@ export function BotonCopiar({ texto, children }: { texto: string; children: stri
   );
 }
 
-const cuando = (iso: string) =>
-  new Intl.DateTimeFormat("es-BO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
-
 export function ListaMovimientos({ lista }: { lista: Movimiento[] }) {
   return (
     <ul className="divide-y divide-line">
@@ -57,15 +55,16 @@ export function ListaMovimientos({ lista }: { lista: Movimiento[] }) {
               <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 py-3 [&::-webkit-details-marker]:hidden">
                 <span className="min-w-0">
                   <span className="block truncate font-semibold text-ink">{m.titulo}</span>
-                  <span className="block truncate text-sm text-ink/60">{m.nota || cuando(m.fecha)}</span>
+                  <span className="block truncate text-sm text-ink/60">{m.nota || cuandoFue(m.fecha)}</span>
                 </span>
                 <span className={`shrink-0 font-bold tabular-nums ${n > 0n ? "text-brandink" : "text-ink"}`}>
-                  {n > 0n ? "+ " : "− "}
-                  {stroopsATexto(n < 0n ? -n : n)}
+                  <span className="sr-only">{n > 0n ? "Entraron " : "Salieron "}</span>
+                  <span aria-hidden="true">{n > 0n ? "+ " : "− "}</span>
+                  {dinero(n < 0n ? -n : n)}
                 </span>
               </summary>
               <p className="pb-4 text-sm text-ink/70">
-                {cuando(m.fecha)}
+                {cuandoFue(m.fecha)}
                 {m.link && (
                   <>
                     {" · "}
@@ -85,7 +84,7 @@ export function ListaMovimientos({ lista }: { lista: Movimiento[] }) {
 
 export function EsqueletoPantalla() {
   return (
-    <div className="animate-pulse space-y-6" role="status" aria-label="Cargando">
+    <div className="animate-pulse space-y-6" role="status" aria-label="Cargando tu cuenta">
       <div className="h-9 w-56 rounded-lg bg-ink/10" />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="h-48 rounded-3xl bg-ink/10" />
