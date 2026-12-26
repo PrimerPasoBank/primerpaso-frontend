@@ -66,7 +66,12 @@ export default function Cobrar({ perfilId }: { perfilId: string }) {
               <Alerta tipo="error">{errorLista}</Alerta>
             </div>
           )}
-          {lista === null && !errorLista && <Spinner className="mt-6 h-6 w-6 text-ink/40" />}
+          {lista === null && !errorLista && (
+            <div role="status">
+              <Spinner className="mt-6 h-6 w-6 text-ink/40" />
+              <span className="sr-only">Cargando tus cobros</span>
+            </div>
+          )}
           {lista?.length === 0 && (
             <Vacio titulo="Todavía no creaste cobros" texto="Crea uno con el formulario y comparte el link o el QR. Aquí verás si ya te pagaron." />
           )}

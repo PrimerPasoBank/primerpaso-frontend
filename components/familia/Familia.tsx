@@ -66,7 +66,12 @@ export default function Familia({ perfilId }: { perfilId: string }) {
           </Alerta>
         </div>
       )}
-      {datos === null && !error && <Spinner className="h-6 w-6 text-ink/40" />}
+      {datos === null && !error && (
+        <div role="status">
+          <Spinner className="h-6 w-6 text-ink/40" />
+          <span className="sr-only">Cargando tu familia</span>
+        </div>
+      )}
       {datos &&
         (datos.familia ? (
           <ConFamilia familia={datos.familia} pedidos={pedidos} alCambiar={setDatos} recargar={cargar} />

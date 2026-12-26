@@ -115,7 +115,7 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
               )}
             </div>
             {!datos ? (
-              <div className="animate-pulse space-y-3 py-3" role="status" aria-label="Cargando">
+              <div className="animate-pulse space-y-3 py-3" role="status" aria-label="Cargando tus movimientos">
                 <div className="h-10 rounded-lg bg-ink/5" />
                 <div className="h-10 rounded-lg bg-ink/5" />
               </div>
