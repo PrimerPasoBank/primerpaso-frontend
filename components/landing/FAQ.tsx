@@ -1,5 +1,17 @@
 const preguntas = [
   {
+    q: "¿Es seguro?",
+    a: "Cada envío y cada pago lo apruebas tú con tu huella, tu rostro o el PIN de tu celular. Sin eso, nadie puede mover tu dinero, ni siquiera nosotros. Y cada movimiento tiene su comprobante.",
+  },
+  {
+    q: "¿Cuánto cuesta?",
+    a: "Abrir tu cuenta, enviar, recibir y cobrar no cuesta nada. Si pides un crédito, pagas una comisión de apertura del 1% y un interés del 8% al año sobre lo que debes. Antes de pedirlo ves el total.",
+  },
+  {
+    q: "¿Qué pasa si pierdo mi celular?",
+    a: "Tu dinero no está en el celular, así que no se pierde con él. Tu passkey se guarda en tu cuenta de Google o de Apple y vuelve contigo en un celular nuevo. Por eso, al crearla, guárdala ahí.",
+  },
+  {
     q: "¿Qué es la garantía y por qué la bloqueo?",
     a: "Es un ahorro en dólares que apartas mientras dura el crédito. Sirve como respaldo: nadie lo toca mientras pagas a tiempo y lo recuperas completo al terminar. Sigue siendo tuyo: si no pagas, solo se cobra lo que debes.",
   },
