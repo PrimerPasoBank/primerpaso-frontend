@@ -53,7 +53,7 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setAbierto((v) => !v)}
-          className="grid h-11 w-11 place-items-center rounded-lg border border-line bg-white text-ink nb-shadow-sm md:hidden"
+          className="grid h-10 w-10 place-items-center rounded-lg border border-line bg-white text-ink nb-shadow-sm md:hidden"
           aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
           aria-expanded={abierto}
         >

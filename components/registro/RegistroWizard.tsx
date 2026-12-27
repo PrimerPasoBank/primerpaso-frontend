@@ -57,7 +57,7 @@ export default function RegistroWizard() {
   }
 
   return (
-    <div className="min-h-screen bg-cream px-4 py-10">
+    <div className="min-h-screen bg-gradient-to-b from-teal-50/60 to-white px-4 py-8">
       <div className="mx-auto max-w-xl">
         <Link href="/" className="inline-block">
           <Logo />
@@ -65,7 +65,7 @@ export default function RegistroWizard() {
 
         <Stepper etapas={ETAPAS} paso={paso} />
 
-        <div className="mt-6 rounded-3xl bg-white p-6 nb-shadow sm:p-10">
+        <div className="mt-6 rounded-3xl bg-white p-6 nb-shadow sm:p-8">
           {paso === "cuenta" && <PasoCuenta onNext={retomar} />}
           {paso === "usuario" && <PasoUsuario nombre={nombre} onNext={() => setPaso("llave")} />}
           {paso === "llave" && <PasoLlave onDone={() => router.replace("/app")} />}
