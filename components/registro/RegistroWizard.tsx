@@ -57,15 +57,20 @@ export default function RegistroWizard() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-brand/5 to-white px-4 py-8">
-      <div className="mx-auto max-w-xl">
+    <div className="tema-oscuro min-h-screen p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/" className="inline-block">
-          <Logo />
+          <Logo claro />
         </Link>
+        <Link href="/ingresar" className="px-3 py-3 font-semibold">
+          Ya tengo cuenta
+        </Link>
+      </div>
+      <div className="mx-auto max-w-[420px] py-6">
 
         <Stepper etapas={ETAPAS} paso={paso} />
 
-        <div className="mt-6 rounded-3xl bg-white p-6 nb-shadow sm:p-8">
+        <div className="mt-8">
           {paso === "cuenta" && <PasoCuenta onNext={retomar} />}
           {paso === "usuario" && <PasoUsuario nombre={nombre} onNext={() => setPaso("llave")} />}
           {paso === "llave" && <PasoLlave onDone={() => router.replace("/app")} />}
@@ -83,7 +88,7 @@ function Stepper({ etapas, paso }: { etapas: typeof ETAPAS; paso: Paso }) {
       <div className="flex items-start gap-2">
       {etapas.map((e, i) => (
         <div key={e.id} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
-          <div className={`h-1.5 w-full rounded-full ${i <= actual ? "bg-brand" : "bg-ink/15"}`} />
+          <div className={`h-1.5 w-full rounded-full ${i <= actual ? "bg-brand" : "bg-cream"}`} />
           <span className={`hidden text-[11px] font-medium sm:block ${i <= actual ? "text-brandink" : "text-ink/50"}`}>
             {e.txt}
           </span>
@@ -273,7 +278,7 @@ function PasoLlave({ onDone }: { onDone: () => void }) {
       </p>
       {!disponible && <Alerta tipo="error">Este navegador no admite passkeys. Usa Chrome, Edge o Safari actualizados.</Alerta>}
       {error && <Alerta tipo="error">{error}</Alerta>}
-      <Boton onClick={() => void crear()} disabled={cargando || !disponible} className="w-full">
+      <Boton onClick={() => void crear()} disabled={cargando || !disponible} className="boton-principal w-full">
         {cargando && <Spinner />} {cargando ? "Creando tu cuenta…" : "Crear mi passkey"}
       </Boton>
     </div>
