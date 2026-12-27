@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aCentavosBs, aproximadoBs, textoBs } from "@/lib/negocio/cotizacion";
+import { aCentavosBs, aproximadoBs, tasaTexto, textoBs } from "@/lib/negocio/cotizacion";
 
 const USD = 10_000_000n;
 
@@ -28,5 +28,13 @@ describe("textoBs y aproximadoBs", () => {
     expect(textoBs(123_450n)).toBe("Bs 1.234,50");
     expect(textoBs(5n)).toBe("Bs 0,05");
     expect(aproximadoBs(1000n * USD, { bobPorUsd: "6.9600" })).toBe("≈ Bs 6.960,00");
+  });
+});
+
+describe("tasaTexto", () => {
+  it("quita los ceros sobrantes y usa coma", () => {
+    expect(tasaTexto("6.9600")).toBe("6,96");
+    expect(tasaTexto("10.0000")).toBe("10");
+    expect(tasaTexto("9.8550")).toBe("9,855");
   });
 });

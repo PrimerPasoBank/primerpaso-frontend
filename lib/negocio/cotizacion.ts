@@ -32,3 +32,6 @@ export function textoBs(centavos: bigint): string {
 
 /** "≈ Bs 6.960,00": el saldo en dólares contado en bolivianos. */
 export const aproximadoBs = (stroops: bigint, c: Pick<Cotizacion, "bobPorUsd">) => `≈ ${textoBs(aCentavosBs(stroops, c.bobPorUsd))}`;
+
+/** "6.9600" → "6,96": la tasa sin ceros de más, con coma decimal. */
+export const tasaTexto = (bobPorUsd: string) => bobPorUsd.replace(/\.?0+$/, "").replace(".", ",");
