@@ -21,7 +21,7 @@ describe("juntar", () => {
 });
 
 describe("agruparPorDia", () => {
-  const en = (id: string, ...f: [number, number, number, number]) => ({ id, fecha: new Date(2026, 11, ...f).toISOString() }) as Movimiento;
+  const en = (id: string, dia: number, h: number, min: number) => ({ id, fecha: new Date(2026, 11, dia, h, min).toISOString() }) as Movimiento;
   const titular = (iso: string) => String(new Date(iso).getDate());
 
   it("junta los del mismo día local y respeta el orden", () => {

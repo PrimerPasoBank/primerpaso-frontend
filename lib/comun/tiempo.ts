@@ -61,3 +61,6 @@ export function tituloDeDia(iso: string, ahora = new Date()): string {
   }).format(d);
   return texto.charAt(0).toUpperCase() + texto.slice(1).replace(",", "");
 }
+
+/** Solo la hora, "14:05": para las filas de un día que ya tiene su título. */
+export const horaDe = (iso: string) => hora(new Date(iso));

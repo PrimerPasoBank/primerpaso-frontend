@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { copiar } from "@/lib/comun/cliente";
 import { dinero } from "@/lib/pagos/montos";
-import { cuandoFue } from "@/lib/comun/tiempo";
+import { cuandoFue, horaDe, tituloDeDia } from "@/lib/comun/tiempo";
+import { agruparPorDia } from "@/lib/pagos/lista";
 import type { Movimiento } from "@/lib/pagos/describir";
 
 /** Título de una sección de la cuenta. La navegación está en la barra lateral. */
@@ -44,41 +45,55 @@ export function BotonCopiar({ texto, children }: { texto: string; children: stri
   );
 }
 
-export function ListaMovimientos({ lista }: { lista: Movimiento[] }) {
+function FilaMovimiento({ m }: { m: Movimiento }) {
+  const n = BigInt(m.stroops);
+  // Dentro de un día agrupado, la fecha ya está en el título: basta la hora.
   return (
-    <ul className="divide-y divide-line">
-      {lista.map((m) => {
-        const n = BigInt(m.stroops);
-        return (
-          <li key={m.id}>
-            <details className="group">
-              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 py-3 [&::-webkit-details-marker]:hidden">
-                <span className="min-w-0">
-                  <span className="block truncate font-semibold text-ink">{m.titulo}</span>
-                  <span className="block truncate text-sm text-ink/60">{m.nota || cuandoFue(m.fecha)}</span>
-                </span>
-                <span className={`shrink-0 font-bold tabular-nums ${n > 0n ? "text-brandink" : "text-ink"}`}>
-                  <span className="sr-only">{n > 0n ? "Entraron " : "Salieron "}</span>
-                  <span aria-hidden="true">{n > 0n ? "+ " : "− "}</span>
-                  {dinero(n < 0n ? -n : n)}
-                </span>
-              </summary>
-              <p className="pb-4 text-sm text-ink/70">
-                {cuandoFue(m.fecha)}
-                {m.link && (
-                  <>
-                    {" · "}
-                    <a href={m.link} target="_blank" rel="noreferrer" className="font-semibold text-brandink underline underline-offset-2">
-                      Ver comprobante
-                    </a>
-                  </>
-                )}
-              </p>
-            </details>
-          </li>
-        );
-      })}
-    </ul>
+    <li>
+      <details className="group">
+        <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 py-3 [&::-webkit-details-marker]:hidden">
+          <span className="min-w-0">
+            <span className="block truncate font-semibold text-ink">{m.titulo}</span>
+            <span className="block truncate text-sm text-ink/60">{m.nota || horaDe(m.fecha)}</span>
+          </span>
+          <span className={`shrink-0 font-bold tabular-nums ${n > 0n ? "text-brandink" : "text-ink"}`}>
+            <span className="sr-only">{n > 0n ? "Entraron " : "Salieron "}</span>
+            <span aria-hidden="true">{n > 0n ? "+ " : "− "}</span>
+            {dinero(n < 0n ? -n : n)}
+          </span>
+        </summary>
+        <p className="pb-4 text-sm text-ink/70">
+          {cuandoFue(m.fecha)}
+          {m.link && (
+            <>
+              {" · "}
+              <a href={m.link} target="_blank" rel="noreferrer" className="font-semibold text-brandink underline underline-offset-2">
+                Ver comprobante
+              </a>
+            </>
+          )}
+        </p>
+      </details>
+    </li>
+  );
+}
+
+/** Movimientos agrupados por día ("Hoy", "Ayer", "Lunes 22 de diciembre"), como un extracto. */
+export function ListaMovimientos({ lista }: { lista: Movimiento[] }) {
+  const grupos = agruparPorDia(lista, (iso) => tituloDeDia(iso));
+  return (
+    <div className="space-y-2">
+      {grupos.map((g) => (
+        <section key={g.dia} aria-label={g.titulo}>
+          <h3 className="pt-3 text-xs font-semibold text-ink/50">{g.titulo}</h3>
+          <ul className="divide-y divide-line">
+            {g.movimientos.map((m) => (
+              <FilaMovimiento key={m.id} m={m} />
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
   );
 }
 
