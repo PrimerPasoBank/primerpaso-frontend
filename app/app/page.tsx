@@ -12,7 +12,7 @@ export default async function Pagina() {
   return (
     <>
       {user.congelada && <AvisoCongelada />}
-      <Inicio nombre={user.fullName?.split(" ")[0] || `@${user.handle}`} perfilId={user.id} />
+      <Inicio nombre={user.fullName?.split(" ")[0] || `@${user.handle}`} />
     </>
   );
 }

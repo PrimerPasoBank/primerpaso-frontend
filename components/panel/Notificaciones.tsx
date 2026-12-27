@@ -14,8 +14,7 @@ type Notificacion = {
   created_at: string;
 };
 
-/** Con `perfilId`, los avisos llegan al instante; sin él, se revisan cada minuto. */
-export default function Notificaciones({ perfilId }: { perfilId?: string }) {
+export default function Notificaciones() {
   const [lista, setLista] = useState<Notificacion[]>([]);
   const [abierto, setAbierto] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
@@ -27,7 +26,7 @@ export default function Notificaciones({ perfilId }: { perfilId?: string }) {
     );
   }, []);
 
-  useEnVivo(perfilId, ["notifications"], cargar);
+  useEnVivo(cargar);
 
   // Cerrar al hacer clic fuera.
   useEffect(() => {

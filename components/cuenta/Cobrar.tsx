@@ -23,7 +23,7 @@ const TONOS = { brand: "bg-brand/10 text-brandink", lime: "bg-lime/15 text-lime"
 
 const enlace = (codigo: string) => enlaceDeCobro(window.location.origin, codigo);
 
-export default function Cobrar({ perfilId }: { perfilId: string }) {
+export default function Cobrar() {
   const [creado, setCreado] = useState<Cobro | null>(null);
   const [lista, setLista] = useState<CobroPropio[] | null>(() => enCache<{ cobros: CobroPropio[] }>("/api/cobros")?.cobros ?? null);
   const [errorLista, setErrorLista] = useState("");
@@ -39,7 +39,7 @@ export default function Cobrar({ perfilId }: { perfilId: string }) {
       ),
     [],
   );
-  useEnVivo(perfilId, ["payment_requests"], cargar);
+  useEnVivo(cargar);
 
   return (
     <>

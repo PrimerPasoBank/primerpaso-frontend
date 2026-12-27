@@ -18,7 +18,7 @@ type Resumen = { activa: boolean; saldo: string; movimientos: Movimiento[]; prox
 const RESUMEN = "/api/cuenta/resumen";
 const PEDIDOS = "/api/familia/pedidos";
 
-export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId: string }) {
+export default function Inicio({ nombre }: { nombre: string }) {
   // Al volver al Inicio se ve al instante el último saldo y se actualiza por detrás.
   const [datos, setDatos] = useState<Resumen | null>(() => enCache<Resumen>(RESUMEN) ?? null);
   const [error, setError] = useState("");
@@ -36,7 +36,7 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
   );
 
   // Se actualiza sola: al instante cuando llega o sale dinero.
-  useEnVivo(perfilId, ["account_movements", "transfers"], cargar);
+  useEnVivo(cargar);
 
   // Pedidos de dinero de la familia. Si fallan, el Inicio sigue: no es lo principal.
   const [pedidos, setPedidos] = useState<MisPedidos["recibidos"]>(() => enCache<MisPedidos>(PEDIDOS)?.recibidos ?? []);
@@ -48,7 +48,7 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
       ),
     [],
   );
-  useEnVivo(perfilId, ["payment_requests"], cargarPedidos);
+  useEnVivo(cargarPedidos);
 
   const [enteros, centavos] = datos ? partirMonto(stroopsATexto(BigInt(datos.saldo))) : ["", ""];
 
@@ -59,7 +59,7 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
           <h1 className="truncate font-display text-3xl font-bold tracking-tight text-ink">Hola, {nombre}</h1>
           <p className="mt-1 text-ink/60">Este es el estado de tu cuenta.</p>
         </div>
-        <Notificaciones perfilId={perfilId} />
+        <Notificaciones />
       </header>
 
       {error && (

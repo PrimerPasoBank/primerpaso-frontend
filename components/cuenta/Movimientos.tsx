@@ -13,7 +13,7 @@ type Pagina = { movimientos: Movimiento[]; hayMas: boolean };
 
 const PRIMERA = "/api/movimientos";
 
-export default function Movimientos({ perfilId }: { perfilId: string }) {
+export default function Movimientos() {
   // La primera página vista queda a mano: al volver se muestra al instante.
   const [lista, setLista] = useState<Movimiento[] | null>(() => enCache<Pagina>(PRIMERA)?.movimientos ?? null);
   const [hayMas, setHayMas] = useState(() => enCache<Pagina>(PRIMERA)?.hayMas ?? false);
@@ -34,7 +34,7 @@ export default function Movimientos({ perfilId }: { perfilId: string }) {
     [],
   );
   // Al instante cuando llega o sale dinero (y un respaldo cada minuto).
-  useEnVivo(perfilId, ["account_movements"], pedir);
+  useEnVivo(pedir);
 
   async function cargar(antesDe?: string) {
     setCargando(true);

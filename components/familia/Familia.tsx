@@ -31,7 +31,7 @@ const TONOS = {
   coral: "bg-coral/10 text-coral",
 } as const;
 
-export default function Familia({ perfilId }: { perfilId: string }) {
+export default function Familia() {
   // Lo último visto aparece al instante; los pedidos se comparten con el Inicio.
   const [datos, setDatos] = useState<MiFamilia | null>(() => enCache<MiFamilia>("/api/familia") ?? null);
   const [pedidos, setPedidos] = useState<MisPedidos | null>(() => enCache<MisPedidos>("/api/familia/pedidos") ?? null);
@@ -49,7 +49,7 @@ export default function Familia({ perfilId }: { perfilId: string }) {
       ),
     [],
   );
-  useEnVivo(perfilId, ["family_members", "payment_requests", "notifications"], cargar);
+  useEnVivo(cargar);
 
   return (
     <>
