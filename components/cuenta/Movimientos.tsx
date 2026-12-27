@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Alerta, Boton, Spinner } from "@/components/comun/ui";
 import { Encabezado, EsqueletoPantalla, ListaMovimientos, Vacio } from "@/components/cuenta/piezas";
 import { SECCIONES } from "@/lib/negocio/textos";
@@ -8,15 +8,19 @@ import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
 import type { Movimiento } from "@/lib/pagos/describir";
 import { juntar } from "@/lib/pagos/lista";
+import { crearRecuerdo } from "@/lib/comun/recuerdo";
 
 type Pagina = { movimientos: Movimiento[]; hayMas: boolean };
 
 const PRIMERA = "/api/movimientos";
 
+/** Lo cargado con "Ver más" y el scroll: al abrir un comprobante y volver, se sigue en el mismo lugar. */
+const recuerdo = crearRecuerdo<{ lista: Movimiento[]; hayMas: boolean; y: number }>(10 * 60_000);
+
 export default function Movimientos({ perfilId }: { perfilId: string }) {
-  // La primera página vista queda a mano: al volver se muestra al instante.
-  const [lista, setLista] = useState<Movimiento[] | null>(() => enCache<Pagina>(PRIMERA)?.movimientos ?? null);
-  const [hayMas, setHayMas] = useState(() => enCache<Pagina>(PRIMERA)?.hayMas ?? false);
+  // Al volver se muestra al instante lo que se veía (todas las páginas), o al menos la primera.
+  const [lista, setLista] = useState<Movimiento[] | null>(() => recuerdo.leer()?.lista ?? enCache<Pagina>(PRIMERA)?.movimientos ?? null);
+  const [hayMas, setHayMas] = useState(() => recuerdo.leer()?.hayMas ?? enCache<Pagina>(PRIMERA)?.hayMas ?? false);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
 
@@ -33,6 +37,20 @@ export default function Movimientos({ perfilId }: { perfilId: string }) {
       ),
     [],
   );
+  // Al salir se anota lo visto y la altura; al entrar se vuelve a esa altura.
+  const actual = useRef({ lista, hayMas });
+  useEffect(() => {
+    actual.current = { lista, hayMas };
+  }, [lista, hayMas]);
+  useEffect(() => {
+    const y = recuerdo.leer()?.y;
+    if (y) window.scrollTo({ top: y });
+    return () => {
+      const { lista: l, hayMas: h } = actual.current;
+      if (l) recuerdo.guardar({ lista: l, hayMas: h, y: window.scrollY });
+    };
+  }, []);
+
   // Al instante cuando llega o sale dinero (y un respaldo cada minuto).
   useEnVivo(perfilId, ["account_movements"], pedir);
 

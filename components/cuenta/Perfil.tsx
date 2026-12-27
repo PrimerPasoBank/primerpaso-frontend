@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Alerta, Boton, Spinner } from "@/components/comun/ui";
 import { BotonCopiar, Encabezado } from "@/components/cuenta/piezas";
 import { SECCIONES } from "@/lib/negocio/textos";
@@ -33,8 +34,11 @@ export default function Perfil({ user }: { user: Usuario }) {
     <>
       <Encabezado titulo={SECCIONES.perfil.nombre} detalle={SECCIONES.perfil.detalle} />
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <section className="nb-card p-8">
-          <h2 className="break-words font-display text-2xl font-bold text-ink">{user.fullName || `@${user.handle}`}</h2>
+        <section aria-labelledby="tus-datos" className="nb-card p-8">
+          <p id="tus-datos" className="text-sm font-semibold text-ink/50">
+            Tus datos
+          </p>
+          <h2 className="mt-1 break-words font-display text-2xl font-bold text-ink">{user.fullName || `@${user.handle}`}</h2>
           <p className="mt-1 break-all text-ink/60">@{user.handle}</p>
           <dl className="mt-6 divide-y divide-line border-y border-line text-sm">
             <div className="flex items-center justify-between gap-3 py-3">
@@ -106,6 +110,14 @@ export default function Perfil({ user }: { user: Usuario }) {
               </Boton>
             </section>
           )}
+
+          <section className="nb-card p-8">
+            <h2 className="font-display text-lg font-bold text-ink">{SECCIONES.ayuda.nombre}</h2>
+            <p className="mt-2 text-sm text-ink/70">{SECCIONES.ayuda.detalle}</p>
+            <Link href={SECCIONES.ayuda.href} className="mt-3 inline-flex min-h-11 items-center font-semibold text-brandink underline underline-offset-2">
+              Ir a Ayuda
+            </Link>
+          </section>
         </div>
       </div>
       {aviso && (
