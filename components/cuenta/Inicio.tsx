@@ -6,6 +6,7 @@ import Notificaciones from "@/components/panel/Notificaciones";
 import { Alerta, Boton } from "@/components/comun/ui";
 import { Accion, BotonCopiar, ListaMovimientos, Vacio } from "@/components/cuenta/piezas";
 import PedidosRecibidos from "@/components/familia/PedidosRecibidos";
+import Pendientes from "@/components/cuenta/Pendientes";
 import ProximaCuota from "@/components/credito/ProximaCuota";
 import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
@@ -126,6 +127,7 @@ export default function Inicio({ nombre, handle, perfilId }: { nombre: string; h
       )}
 
       <PedidosRecibidos lista={datos?.pendientes?.pedidos ?? []} alCambiar={cargar} />
+      {datos?.pendientes && <Pendientes pendientes={datos.pendientes} />}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-6">
