@@ -10,6 +10,7 @@ import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
 import { partirMonto, stroopsATexto } from "@/lib/pagos/montos";
 import { aproximadoBs, tasaTexto, type Cotizacion } from "@/lib/negocio/cotizacion";
+import { useSaldoOculto } from "@/lib/cuenta/privacidad";
 import type { Movimiento } from "@/lib/pagos/describir";
 import type { MisPedidos } from "@/lib/familia/familia";
 import type { ProximaCuota as TProximaCuota } from "@/lib/creditos/cuota";
@@ -66,6 +67,7 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
 
   const [enteros, centavos] = datos ? partirMonto(stroopsATexto(BigInt(datos.saldo))) : ["", ""];
   const cotizacion = useCotizacion();
+  const [oculto, alternarOculto] = useSaldoOculto();
 
   return (
     <div className="space-y-8">
@@ -91,8 +93,28 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-6">
           <section aria-label="Tu saldo" className="rounded-3xl bg-ink p-6 text-white sm:p-8">
-            <p className="text-sm text-white/60">Saldo disponible</p>
-            {datos ? (
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm text-white/60">Saldo disponible</p>
+              <button
+                type="button"
+                onClick={alternarOculto}
+                aria-pressed={oculto}
+                aria-label={oculto ? "Mostrar saldo" : "Ocultar saldo"}
+                className="grid h-11 w-11 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+                  <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" />
+                  {oculto && <path d="M4 4l16 16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />}
+                </svg>
+              </button>
+            </div>
+            {datos && oculto ? (
+              <p className="mt-2 font-display text-5xl font-bold tracking-widest sm:text-6xl">
+                <span aria-hidden="true">$ ••••</span>
+                <span className="sr-only">Saldo oculto</span>
+              </p>
+            ) : datos ? (
               <p className="mt-2 whitespace-nowrap font-display font-bold tracking-tight tabular-nums">
                 <span className="text-5xl sm:text-6xl">$ {enteros}</span>
                 {centavos && <span className="text-2xl text-white/60 sm:text-3xl">,{centavos}</span>}
@@ -103,7 +125,7 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
                 <span className="sr-only">Buscando tu saldo…</span>
               </p>
             )}
-            {datos && cotizacion ? (
+            {datos && cotizacion && !oculto ? (
               <p className="mt-2 text-sm text-white/70">
                 <span className="font-semibold tabular-nums">{aproximadoBs(BigInt(datos.saldo), cotizacion)}</span>{" "}
                 <span className="text-white/50" title={cotizacion.fuente}>
