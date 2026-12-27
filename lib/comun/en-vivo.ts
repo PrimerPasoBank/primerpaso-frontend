@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 
 const INTERVALO_MS = 60_000;
 
-/** Consulta la API al montar, cada minuto visible y al volver a la pestaña. */
+/** Consulta la API al montar, cada minuto visible, al volver a la pestaña y al recuperar internet. */
 export function useEnVivo(recargar: () => unknown) {
   const ultima = useRef(recargar);
   useEffect(() => {
@@ -28,12 +28,15 @@ export function useEnVivo(recargar: () => unknown) {
     const alVolver = () => {
       if (document.visibilityState === "visible") void ciclo();
     };
+    const alReconectar = () => void ciclo();
     void ciclo();
     document.addEventListener("visibilitychange", alVolver);
+    window.addEventListener("online", alReconectar);
     return () => {
       cancelado = true;
       clearTimeout(t);
       document.removeEventListener("visibilitychange", alVolver);
+      window.removeEventListener("online", alReconectar);
     };
   }, []);
 }

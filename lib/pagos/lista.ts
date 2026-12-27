@@ -11,3 +11,21 @@ export function juntar(nueva: Movimiento[], previa: Movimiento[] | null): Movimi
   const ids = new Set(nueva.map((m) => m.id));
   return [...nueva, ...previa.filter((m) => !ids.has(m.id) && m.id < corte)];
 }
+
+export type GrupoDeDia = { dia: string; titulo: string; movimientos: Movimiento[] };
+
+/**
+ * Agrupa por día local, en el orden en que llegan (del más nuevo al más
+ * viejo), como en el extracto de un banco. `titular` pone el nombre del día.
+ */
+export function agruparPorDia(lista: Movimiento[], titular: (iso: string) => string): GrupoDeDia[] {
+  const grupos: GrupoDeDia[] = [];
+  for (const m of lista) {
+    const f = new Date(m.fecha);
+    const dia = `${f.getFullYear()}-${f.getMonth() + 1}-${f.getDate()}`;
+    const ultimo = grupos.at(-1);
+    if (ultimo?.dia === dia) ultimo.movimientos.push(m);
+    else grupos.push({ dia, titulo: titular(m.fecha), movimientos: [m] });
+  }
+  return grupos;
+}

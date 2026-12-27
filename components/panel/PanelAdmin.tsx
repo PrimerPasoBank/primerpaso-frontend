@@ -7,6 +7,7 @@ import { Alerta, Boton, Campo, Spinner, inputClase } from "@/components/comun/ui
 import { RevisionKyc, RevisionSolicitudes } from "@/components/panel/PanelOperador";
 import { Dato, Estado, LinkTx, Tarjeta, Vacio, fecha, usdc } from "@/components/panel/comunes";
 import Clientes from "@/components/panel/admin/Clientes";
+import Cotizacion from "@/components/panel/admin/Cotizacion";
 import Metricas from "@/components/panel/admin/Metricas";
 import Operacion from "@/components/panel/admin/Operacion";
 
@@ -51,7 +52,12 @@ export default function PanelAdmin({ nombre, adminId }: { nombre: string; adminI
       {tab === "resumen" && <Resumen />}
       {tab === "rendimiento" && <Rendimiento />}
       {tab === "mora" && <Mora />}
-      {tab === "parametros" && <Parametros />}
+      {tab === "parametros" && (
+        <div className="space-y-6">
+          <Parametros />
+          <Cotizacion />
+        </div>
+      )}
       {tab === "kyc" && <RevisionKyc />}
       {tab === "solicitudes" && <RevisionSolicitudes />}
       {tab === "equipo" && <Equipo adminId={adminId} />}

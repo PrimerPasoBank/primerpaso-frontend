@@ -26,6 +26,7 @@ export const SECCIONES = {
     detalle: "Préstamos para tus estudios con tu saldo como garantía, y los créditos que respaldas.",
   },
   perfil: { href: "/app/perfil", nombre: "Perfil", detalle: "Tus datos y el estado de tu cuenta." },
+  ayuda: { href: "/app/ayuda", nombre: "Ayuda", detalle: "Respuestas rápidas y cómo hablar con nosotros." },
 } as const satisfies Record<string, Seccion>;
 
 /**

@@ -1,24 +1,77 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { saludo } from "@/lib/comun/tiempo";
 import Notificaciones from "@/components/panel/Notificaciones";
 import { Alerta, Boton } from "@/components/comun/ui";
-import { Accion, ListaMovimientos, Vacio } from "@/components/cuenta/piezas";
+import { Accion, BotonCopiar, ListaMovimientos, Vacio } from "@/components/cuenta/piezas";
 import PedidosRecibidos from "@/components/familia/PedidosRecibidos";
+import Pendientes from "@/components/cuenta/Pendientes";
+import Bienvenida from "@/components/cuenta/Bienvenida";
 import ProximaCuota from "@/components/credito/ProximaCuota";
 import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
 import { partirMonto, stroopsATexto } from "@/lib/pagos/montos";
+import { aproximadoBs, tasaTexto, type Cotizacion } from "@/lib/negocio/cotizacion";
+import { useSaldoOculto } from "@/lib/cuenta/privacidad";
+import { SECCIONES } from "@/lib/negocio/textos";
 import type { Movimiento } from "@/lib/pagos/describir";
-import type { MisPedidos } from "@/lib/familia/familia";
+import type { Pedido } from "@/lib/familia/familia";
 import type { ProximaCuota as TProximaCuota } from "@/lib/creditos/cuota";
 
-type Resumen = { activa: boolean; saldo: string; movimientos: Movimiento[]; proximaCuota?: TProximaCuota | null };
+/** Lo que la persona tiene que hacer; llega con el resumen, en el mismo pedido. */
+export type Pendientes = { pedidos: Pedido[]; identidad: "rechazada" | "en_revision" | null; sinPasskey: boolean };
+type Resumen = { activa: boolean; saldo: string; movimientos: Movimiento[]; proximaCuota?: TProximaCuota | null; pendientes?: Pendientes };
 
 const RESUMEN = "/api/cuenta/resumen";
-const PEDIDOS = "/api/familia/pedidos";
+const COTIZACION = "/api/cotizacion";
 
-export default function Inicio({ nombre }: { nombre: string }) {
+/** Cotización USD→Bs: cambia pocas veces, se pide una vez cada 5 minutos. Si falla, no se muestra. */
+function useCotizacion() {
+  const [c, setC] = useState<Cotizacion | null>(() => enCache<{ cotizacion: Cotizacion }>(COTIZACION)?.cotizacion ?? null);
+  useEffect(() => {
+    consultar<{ cotizacion: Cotizacion }>(COTIZACION, { frescoMs: 5 * 60_000 }).then(
+      (r) => setC(r.cotizacion),
+      () => {},
+    );
+  }, []);
+  return c;
+}
+
+/** Lo que más se usa, en ese orden. Pedir lleva a Familia, donde se pide dinero. */
+const ACCESOS = [
+  { href: SECCIONES.enviar.href, txt: "Enviar", d: "M5 12h14M13 6l6 6-6 6", principal: true },
+  { href: SECCIONES.recibir.href, txt: "Recibir", d: "M19 12H5M11 6l-6 6 6 6" },
+  { href: SECCIONES.cobrar.href, txt: "Cobrar", d: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" },
+  { href: `${SECCIONES.familia.href}#pedir`, txt: "Pedir", d: "M12 5v14M5 12h14" },
+];
+
+function AccesosRapidos() {
+  return (
+    <nav aria-label="Accesos rápidos" className="mt-8 grid grid-cols-4 gap-2 sm:max-w-md sm:gap-3">
+      {ACCESOS.map((a) => (
+        <Link
+          key={a.txt}
+          href={a.href}
+          className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
+            a.principal ? "bg-accent !text-ink hover:opacity-90" : "bg-white/15 hover:bg-white/25"
+          }`}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d={a.d} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          {a.txt}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+const sinSuscripcion = () => () => {};
+/** "Buenos días" con la hora del navegador; en el servidor, "Hola" (no conoce la hora local). */
+const useSaludo = () => useSyncExternalStore(sinSuscripcion, () => saludo(), () => "Hola");
+
+export default function Inicio({ nombre, handle }: { nombre: string; handle: string | null }) {
   // Al volver al Inicio se ve al instante el último saldo y se actualiza por detrás.
   const [datos, setDatos] = useState<Resumen | null>(() => enCache<Resumen>(RESUMEN) ?? null);
   const [error, setError] = useState("");
@@ -35,29 +88,32 @@ export default function Inicio({ nombre }: { nombre: string }) {
     [],
   );
 
-  // Se actualiza sola: al instante cuando llega o sale dinero.
+  // Se actualiza sola: cada minuto y al volver a la pantalla. Los pedidos por
+  // pagar vienen en el resumen.
   useEnVivo(cargar);
 
-  // Pedidos de dinero de la familia. Si fallan, el Inicio sigue: no es lo principal.
-  const [pedidos, setPedidos] = useState<MisPedidos["recibidos"]>(() => enCache<MisPedidos>(PEDIDOS)?.recibidos ?? []);
-  const cargarPedidos = useCallback(
-    () =>
-      consultar<MisPedidos>(PEDIDOS).then(
-        (p) => setPedidos(p.recibidos),
-        () => {},
-      ),
-    [],
-  );
-  useEnVivo(cargarPedidos);
-
   const [enteros, centavos] = datos ? partirMonto(stroopsATexto(BigInt(datos.saldo))) : ["", ""];
+  const cotizacion = useCotizacion();
+  const hola = useSaludo();
+  const [oculto, alternarOculto] = useSaldoOculto();
 
   return (
     <div className="space-y-8">
       <header className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="truncate font-display text-3xl font-bold tracking-tight text-ink">Hola, {nombre}</h1>
-          <p className="mt-1 text-ink/60">Este es el estado de tu cuenta.</p>
+          <h1 className="break-words font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            {hola}, {nombre}
+          </h1>
+          {handle ? (
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-ink/60">
+              <span>
+                Tu usuario es <strong className="text-ink">@{handle}</strong>
+              </span>
+              <BotonCopiar texto={`@${handle}`}>Copiar</BotonCopiar>
+            </div>
+          ) : (
+            <p className="mt-1 text-ink/60">{SECCIONES.inicio.detalle}</p>
+          )}
         </div>
         <Notificaciones />
       </header>
@@ -71,13 +127,33 @@ export default function Inicio({ nombre }: { nombre: string }) {
         </Alerta>
       )}
 
-      <PedidosRecibidos lista={pedidos} alCambiar={cargarPedidos} />
+      <Bienvenida />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-6">
           <section aria-label="Tu saldo" className="rounded-[1.75rem] bg-brand p-6 text-white sm:p-8">
-            <p className="text-sm text-white/85">Saldo disponible</p>
-            {datos ? (
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-sm text-white/85">Saldo disponible</p>
+              <button
+                type="button"
+                onClick={alternarOculto}
+                aria-pressed={oculto}
+                aria-label={oculto ? "Mostrar saldo" : "Ocultar saldo"}
+                className="grid h-11 w-11 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+                  <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" />
+                  {oculto && <path d="M4 4l16 16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />}
+                </svg>
+              </button>
+            </div>
+            {datos && oculto ? (
+              <p className="mt-2 font-display text-5xl font-bold tracking-widest sm:text-6xl">
+                <span aria-hidden="true">$ ••••</span>
+                <span className="sr-only">Saldo oculto</span>
+              </p>
+            ) : datos ? (
               <p className="mt-2 whitespace-nowrap font-display font-bold tracking-tight tabular-nums">
                 <span className="text-5xl sm:text-6xl">$ {enteros}</span>
                 {centavos && <span className="text-2xl text-white/85 sm:text-3xl">,{centavos}</span>}
@@ -88,19 +164,22 @@ export default function Inicio({ nombre }: { nombre: string }) {
                 <span className="sr-only">Buscando tu saldo…</span>
               </p>
             )}
-            <p className="mt-2 text-sm text-white/85">En dólares, listo para enviar al instante</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/app/enviar" className="inline-flex min-h-12 items-center rounded-full bg-accent px-6 font-bold text-ink hover:opacity-90">
-                Enviar
-              </Link>
-              <Link href="/app/recibir" className="inline-flex min-h-12 items-center rounded-full bg-cream px-6 font-bold text-ink hover:opacity-90">
-                Recibir
-              </Link>
-              <Link href="/app/cobrar" className="inline-flex min-h-12 items-center rounded-full bg-cream px-6 font-bold text-ink hover:opacity-90">
-                Cobrar
-              </Link>
-            </div>
+            {datos && cotizacion && !oculto ? (
+              <p className="mt-2 text-sm text-white/85">
+                <span className="font-semibold tabular-nums">{aproximadoBs(BigInt(datos.saldo), cotizacion)}</span>{" "}
+                <span className="text-white/85" title={cotizacion.fuente}>
+                  a Bs {tasaTexto(cotizacion.bobPorUsd)} por dólar
+                </span>
+              </p>
+            ) : (
+              <p className="mt-2 text-sm text-white/85">En dólares, listo para enviar al instante</p>
+            )}
+            <AccesosRapidos />
           </section>
+
+          {/* Lo que hay que hacer va justo después del saldo: el saldo sigue siendo lo primero que se ve. */}
+          <PedidosRecibidos lista={datos?.pendientes?.pedidos ?? []} alCambiar={cargar} />
+          {datos?.pendientes && <Pendientes pendientes={datos.pendientes} />}
 
           {datos && !datos.activa && (
             <div className="rounded-2xl bg-sun/15 p-5 text-ink">
