@@ -8,6 +8,8 @@ import Logo from "@/components/comun/Logo";
 import { pedirApi } from "@/lib/comun/url-api";
 import { olvidarConsultas } from "@/lib/comun/consulta";
 import { SECCIONES as S } from "@/lib/negocio/textos";
+import { ATAJOS, esCampo, siguiente } from "@/lib/comun/atajos";
+import { useEffect, useRef } from "react";
 
 type Seccion = { href: string; txt: string; d: string };
 
@@ -28,6 +30,26 @@ const PRINCIPALES_HREF: string[] = [S.inicio.href, S.enviar.href, S.cobrar.href,
 const PRINCIPALES = SECCIONES.filter((s) => PRINCIPALES_HREF.includes(s.href));
 const MAS = SECCIONES.filter((s) => !PRINCIPALES_HREF.includes(s.href));
 
+const teclaDe = (href: string) => ATAJOS.find((a) => a.href === href)?.tecla;
+
+/** "g" y una letra lleva a cada sección, salvo mientras se escribe en un campo. */
+function useAtajos(ir: (href: string) => void) {
+  const estado = useRef<{ g: number | null }>({ g: null });
+  useEffect(() => {
+    const alPulsar = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || esCampo(e.target)) return;
+      const r = siguiente(estado.current, e.key, e.timeStamp);
+      estado.current = { g: r.g };
+      if (r.destino) {
+        e.preventDefault();
+        ir(r.destino);
+      }
+    };
+    window.addEventListener("keydown", alPulsar);
+    return () => window.removeEventListener("keydown", alPulsar);
+  }, [ir]);
+}
+
 const activa = (ruta: string, href: string) => (href === "/app" ? ruta === "/app" : ruta.startsWith(href));
 
 function Icono({ d }: { d: string }) {
@@ -41,6 +63,7 @@ function Icono({ d }: { d: string }) {
 export default function Navegacion() {
   const ruta = usePathname();
   const router = useRouter();
+  useAtajos(router.push);
   const enMas = [...MAS.map((s) => s.href), S.ayuda.href].some((h) => activa(ruta, h));
 
   async function salir() {
@@ -65,6 +88,8 @@ export default function Navegacion() {
                   <Link
                     href={s.href}
                     aria-current={es ? "page" : undefined}
+                    aria-keyshortcuts={teclaDe(s.href) ? `g ${teclaDe(s.href)}` : undefined}
+                    title={teclaDe(s.href) ? `Atajo: g y luego ${teclaDe(s.href)}` : undefined}
                     className={`relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
                       es
                         ? "bg-brand/10 text-brandink before:absolute before:inset-y-2 before:-left-4 before:w-1 before:rounded-r-full before:bg-brand"
