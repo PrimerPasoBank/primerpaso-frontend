@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Notificaciones from "@/components/panel/Notificaciones";
 import { Alerta, Boton } from "@/components/comun/ui";
 import { Accion, ListaMovimientos, Vacio } from "@/components/cuenta/piezas";
@@ -9,6 +9,7 @@ import ProximaCuota from "@/components/credito/ProximaCuota";
 import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
 import { partirMonto, stroopsATexto } from "@/lib/pagos/montos";
+import { aproximadoBs, tasaTexto, type Cotizacion } from "@/lib/negocio/cotizacion";
 import type { Movimiento } from "@/lib/pagos/describir";
 import type { MisPedidos } from "@/lib/familia/familia";
 import type { ProximaCuota as TProximaCuota } from "@/lib/creditos/cuota";
@@ -17,6 +18,19 @@ type Resumen = { activa: boolean; saldo: string; movimientos: Movimiento[]; prox
 
 const RESUMEN = "/api/cuenta/resumen";
 const PEDIDOS = "/api/familia/pedidos";
+const COTIZACION = "/api/cotizacion";
+
+/** Cotización USD→Bs: cambia pocas veces, se pide una vez cada 5 minutos. Si falla, no se muestra. */
+function useCotizacion() {
+  const [c, setC] = useState<Cotizacion | null>(() => enCache<{ cotizacion: Cotizacion }>(COTIZACION)?.cotizacion ?? null);
+  useEffect(() => {
+    consultar<{ cotizacion: Cotizacion }>(COTIZACION, { frescoMs: 5 * 60_000 }).then(
+      (r) => setC(r.cotizacion),
+      () => {},
+    );
+  }, []);
+  return c;
+}
 
 export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId: string }) {
   // Al volver al Inicio se ve al instante el último saldo y se actualiza por detrás.
@@ -51,6 +65,7 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
   useEnVivo(perfilId, ["payment_requests"], cargarPedidos);
 
   const [enteros, centavos] = datos ? partirMonto(stroopsATexto(BigInt(datos.saldo))) : ["", ""];
+  const cotizacion = useCotizacion();
 
   return (
     <div className="space-y-8">
@@ -88,7 +103,16 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
                 <span className="sr-only">Buscando tu saldo…</span>
               </p>
             )}
-            <p className="mt-2 text-sm text-white/60">En dólares, listo para enviar al instante</p>
+            {datos && cotizacion ? (
+              <p className="mt-2 text-sm text-white/70">
+                <span className="font-semibold tabular-nums">{aproximadoBs(BigInt(datos.saldo), cotizacion)}</span>{" "}
+                <span className="text-white/50" title={cotizacion.fuente}>
+                  a Bs {tasaTexto(cotizacion.bobPorUsd)} por dólar
+                </span>
+              </p>
+            ) : (
+              <p className="mt-2 text-sm text-white/60">En dólares, listo para enviar al instante</p>
+            )}
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/app/enviar" className="inline-flex min-h-11 items-center rounded-xl bg-brand px-6 font-semibold text-white hover:bg-brandink">
                 Enviar
