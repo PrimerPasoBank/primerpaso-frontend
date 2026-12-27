@@ -1,6 +1,7 @@
 "use client";
-// Ingreso o registro con Google (solo estudiantes y garantes). Se muestra
-// únicamente si Google está configurado en Supabase.
+// Ingreso o registro con Google (solo estudiantes y garantes). El botón se ve
+// siempre; mientras Google no esté configurado en Supabase, avisa y no sale de
+// la página.
 import { useState } from "react";
 import { api } from "@/lib/comun/cliente";
 import { Alerta, Boton, Spinner } from "@/components/comun/ui";
@@ -10,10 +11,12 @@ export const GOOGLE_HABILITADO = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED ===
 export default function BotonGoogle({ texto = "Continuar con Google" }: { texto?: string }) {
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
-  if (!GOOGLE_HABILITADO) return null;
-
   async function entrar() {
     setError("");
+    if (!GOOGLE_HABILITADO) {
+      setError("Google todavía no está disponible. Usa tu correo.");
+      return;
+    }
     setCargando(true);
     try {
       const { url } = await api<{ url: string }>("/api/auth/google", undefined, "POST");
@@ -41,7 +44,7 @@ export default function BotonGoogle({ texto = "Continuar con Google" }: { texto?
       </Boton>
       {error && <Alerta tipo="error">{error}</Alerta>}
       <div className="flex items-center gap-3 text-xs font-semibold uppercase text-ink/40">
-        <span className="h-px flex-1 bg-ink/15" /> o con tu email <span className="h-px flex-1 bg-ink/15" />
+        <span className="h-px flex-1 bg-ink/15" /> o con tu correo <span className="h-px flex-1 bg-ink/15" />
       </div>
     </div>
   );

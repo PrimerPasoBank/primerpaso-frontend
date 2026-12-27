@@ -48,10 +48,11 @@ test("ingreso muestra un error comprensible y permite volver a intentar", async 
   await page.route("**/api/auth/login", (route) => route.fulfill({ status: 503, json: { error: "No se pudo conectar. Intenta de nuevo." } }));
   await page.goto("/ingresar");
   // Esperar una interacción de React evita escribir antes de la hidratación.
-  await page.getByRole("button", { name: "Con código", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Continuar con Google" })).toBeVisible();
+  await page.getByRole("button", { name: "Entrar sin contraseña, con un código a mi correo" }).click();
   await expect(page.getByLabel("Contraseña", { exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "Con contraseña", exact: true }).click();
-  await page.getByLabel("Email", { exact: true }).fill("prueba@example.test");
+  await page.getByRole("button", { name: "Entrar con mi contraseña", exact: true }).click();
+  await page.getByLabel("Correo", { exact: true }).fill("prueba@example.test");
   await page.getByLabel("Contraseña", { exact: true }).fill("SoloPrueba2026!");
   await page.getByRole("button", { name: "Ingresar", exact: true }).click();
   await expect(page.getByText("No se pudo conectar. Intenta de nuevo.", { exact: true })).toBeVisible();

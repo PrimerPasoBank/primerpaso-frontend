@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Logo from "@/components/comun/Logo";
 import BotonGoogle from "@/components/auth/BotonGoogle";
+import CampoClave from "@/components/auth/CampoClave";
 import Turnstile, { CAPTCHA_ACTIVO } from "@/components/auth/Turnstile";
 import { Campo, inputClase, Boton, Alerta, Spinner } from "@/components/comun/ui";
 import { api } from "@/lib/comun/cliente";
@@ -148,10 +149,8 @@ function PasoCuenta({ onNext }: { onNext: () => Promise<void> }) {
             <input id="reg-email" type="email" className={inputClase} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
           </Campo>
           <Campo label="Contraseña" htmlFor="reg-password" hint="Al menos 8 caracteres.">
-            <input
+            <CampoClave
               id="reg-password"
-              type="password"
-              className={inputClase}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"

@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Logo from "@/components/comun/Logo";
 import BotonGoogle from "@/components/auth/BotonGoogle";
+import CampoClave from "@/components/auth/CampoClave";
 import Turnstile, { CAPTCHA_ACTIVO } from "@/components/auth/Turnstile";
 import { Campo, inputClase, Boton, Alerta, Spinner } from "@/components/comun/ui";
 import { pedirApi } from "@/lib/comun/url-api";
@@ -86,26 +87,13 @@ export default function LoginForm({ errorInicial, volver }: { errorInicial?: str
 
           <BotonGoogle />
 
-          <div className="grid grid-cols-2 rounded-full bg-cream p-1 text-sm font-semibold">
-            {(["password", "codigo"] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => cambiarModo(m)}
-                className={`rounded-full py-1.5 transition ${modo === m ? "bg-brand text-white" : "text-ink/70"}`}
-              >
-                {m === "password" ? "Con contraseña" : "Con código"}
-              </button>
-            ))}
-          </div>
-
-          <Campo label="Email" htmlFor="email">
-            <input id="email" type="email" className={inputClase} value={email} onChange={(e) => setEmail(e.target.value)} required disabled={codigoEnviado} />
+          <Campo label="Correo" htmlFor="email">
+            <input id="email" type="email" autoComplete="email" placeholder="tu@correo.com" className={inputClase} value={email} onChange={(e) => setEmail(e.target.value)} required disabled={codigoEnviado} />
           </Campo>
 
           {modo === "password" && (
             <Campo label="Contraseña" htmlFor="password">
-              <input id="password" type="password" className={inputClase} value={password} onChange={(e) => setPassword(e.target.value)} required />
+              <CampoClave id="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
             </Campo>
           )}
 
@@ -135,6 +123,13 @@ export default function LoginForm({ errorInicial, volver }: { errorInicial?: str
             {cargando && <Spinner />}{" "}
             {modo === "password" ? "Ingresar" : codigoEnviado ? "Verificar e ingresar" : "Enviarme un código"}
           </Boton>
+          <button
+            type="button"
+            onClick={() => cambiarModo(modo === "password" ? "codigo" : "password")}
+            className="min-h-11 w-full text-sm font-semibold text-brandink"
+          >
+            {modo === "password" ? "Entrar sin contraseña, con un código a mi correo" : "Entrar con mi contraseña"}
+          </button>
           <p className="text-center text-sm text-ink/60">
             ¿No tienes cuenta?{" "}
             <Link href="/registro" className="font-semibold text-brandink">
