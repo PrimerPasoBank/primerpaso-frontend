@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { saludo } from "@/lib/comun/tiempo";
 import Notificaciones from "@/components/panel/Notificaciones";
 import { Alerta, Boton } from "@/components/comun/ui";
-import { Accion, ListaMovimientos, Vacio } from "@/components/cuenta/piezas";
+import { Accion, BotonCopiar, ListaMovimientos, Vacio } from "@/components/cuenta/piezas";
 import PedidosRecibidos from "@/components/familia/PedidosRecibidos";
 import ProximaCuota from "@/components/credito/ProximaCuota";
 import { consultar, enCache } from "@/lib/comun/consulta";
@@ -11,6 +12,7 @@ import { useEnVivo } from "@/lib/comun/en-vivo";
 import { partirMonto, stroopsATexto } from "@/lib/pagos/montos";
 import { aproximadoBs, tasaTexto, type Cotizacion } from "@/lib/negocio/cotizacion";
 import { useSaldoOculto } from "@/lib/cuenta/privacidad";
+import { SECCIONES } from "@/lib/negocio/textos";
 import type { Movimiento } from "@/lib/pagos/describir";
 import type { MisPedidos } from "@/lib/familia/familia";
 import type { ProximaCuota as TProximaCuota } from "@/lib/creditos/cuota";
@@ -33,7 +35,11 @@ function useCotizacion() {
   return c;
 }
 
-export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId: string }) {
+const sinSuscripcion = () => () => {};
+/** "Buenos días" con la hora del navegador; en el servidor, "Hola" (no conoce la hora local). */
+const useSaludo = () => useSyncExternalStore(sinSuscripcion, () => saludo(), () => "Hola");
+
+export default function Inicio({ nombre, handle, perfilId }: { nombre: string; handle: string | null; perfilId: string }) {
   // Al volver al Inicio se ve al instante el último saldo y se actualiza por detrás.
   const [datos, setDatos] = useState<Resumen | null>(() => enCache<Resumen>(RESUMEN) ?? null);
   const [error, setError] = useState("");
@@ -67,14 +73,26 @@ export default function Inicio({ nombre, perfilId }: { nombre: string; perfilId:
 
   const [enteros, centavos] = datos ? partirMonto(stroopsATexto(BigInt(datos.saldo))) : ["", ""];
   const cotizacion = useCotizacion();
+  const hola = useSaludo();
   const [oculto, alternarOculto] = useSaldoOculto();
 
   return (
     <div className="space-y-8">
       <header className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="truncate font-display text-3xl font-bold tracking-tight text-ink">Hola, {nombre}</h1>
-          <p className="mt-1 text-ink/60">Este es el estado de tu cuenta.</p>
+          <h1 className="truncate font-display text-3xl font-bold tracking-tight text-ink">
+            {hola}, {nombre}
+          </h1>
+          {handle ? (
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-ink/60">
+              <span>
+                Tu usuario es <strong className="text-ink">@{handle}</strong>
+              </span>
+              <BotonCopiar texto={`@${handle}`}>Copiar</BotonCopiar>
+            </div>
+          ) : (
+            <p className="mt-1 text-ink/60">{SECCIONES.inicio.detalle}</p>
+          )}
         </div>
         <Notificaciones perfilId={perfilId} />
       </header>
