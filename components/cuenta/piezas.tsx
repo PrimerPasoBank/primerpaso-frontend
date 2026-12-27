@@ -127,3 +127,25 @@ export function EsqueletoPantalla() {
     </div>
   );
 }
+
+/** Migas de pan: dónde estás y cómo volver ("Inicio › Ayuda"). La última es la página actual. */
+export function Migas({ camino }: { camino: { href?: string; txt: string }[] }) {
+  return (
+    <nav aria-label="Estás en" className="mb-3 text-sm text-ink/60">
+      <ol className="flex flex-wrap items-center gap-1">
+        {camino.map((p, i) => (
+          <li key={p.txt} className="flex items-center gap-1">
+            {i > 0 && <span aria-hidden="true">›</span>}
+            {p.href ? (
+              <Link href={p.href} className="rounded font-semibold text-brandink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+                {p.txt}
+              </Link>
+            ) : (
+              <span aria-current="page">{p.txt}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
