@@ -1,53 +1,53 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+
+const DESTINOS = [
+  { nombre: "Matrícula", etiqueta: "Para tu matrícula", ejemplo: "$ 1.000", foto: "/landing/aula.jpg", alt: "Estudiantes conversando en un aula", foco: "object-[50%_60%]" },
+  { nombre: "Equipo", etiqueta: "Para tu laptop", ejemplo: "$ 600", foto: "/landing/equipo.jpg", alt: "Grupo de jóvenes riendo frente a sus laptops", foco: "object-[50%_60%]" },
+  { nombre: "Emprender", etiqueta: "Para tu proyecto", ejemplo: "$ 800", foto: "/landing/emprender.jpg", alt: "Persona sonriendo mientras mira su celular", foco: "object-[50%_30%]" },
+];
 
 export default function Hero() {
+  const [i, setI] = useState(0);
+  const d = DESTINOS[i];
   return (
-    <section className="mx-auto grid max-w-7xl gap-8 px-5 pb-12 pt-8 sm:px-8 sm:pb-16 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-12 lg:pb-20 lg:pt-10">
-      <div className="min-w-0 py-4 sm:py-10">
-        <p className="mb-5 flex items-center gap-2 text-sm font-semibold text-[#454c6b]">
-          <span aria-hidden="true" className="size-2 rounded-full bg-[#ff6458]" />
-          Versión de prueba · Sin dinero real
-        </p>
-        <h1 className="text-[clamp(2.85rem,7vw,6.25rem)] font-bold leading-[0.98] tracking-[-0.075em] text-[#0a1030]">
-          Tu dinero.
-          <br />
-          Tu primer <span className="text-[#2449f0]">crédito.</span>
+    <section className="relative isolate flex min-h-[800px] flex-col items-center justify-between gap-10 overflow-hidden bg-ink px-6 pb-10 pt-14 text-center text-white">
+      <Image src={d.foto} alt={d.alt} fill preload={i === 0} sizes="100vw" className={`-z-20 object-cover ${d.foco}`} />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[#060c34]/60" />
+
+      <div className="max-w-5xl">
+        <h1 className="text-[clamp(2.5rem,5.4vw,4.75rem)] font-bold leading-[1.05] tracking-[-0.035em]">
+          Tu ahorro abre tu primer crédito
         </h1>
-        <p className="mt-6 max-w-md text-lg leading-relaxed text-[#454c6b] sm:text-xl">
-          Envía y cobra en dólares. Cuando llegue el momento, usa tu ahorro como respaldo para pedir tu primer crédito.
+        <p className="mx-auto mt-5 max-w-xl text-xl font-semibold leading-snug">
+          Recibe hasta el 80% de tu garantía en dólares, con 8% anual sobre saldo.
         </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link
-            href="/registro"
-            className="inline-flex min-h-12 items-center gap-3 rounded-full bg-[#ff6458] px-6 font-bold text-[#0a1030] transition hover:bg-[#ff7d73]"
-          >
-            Abrir mi cuenta <span aria-hidden="true">↗</span>
-          </Link>
-          <a
-            href="#simulador"
-            className="inline-flex min-h-12 items-center rounded-full border border-[#c3cae8] px-6 font-bold text-[#0a1030] transition hover:bg-[#e8ebfb]"
-          >
-            Probar el simulador
-          </a>
-        </div>
+        <p className="mt-2.5 text-[13px]">Versión de prueba. Dinero de prueba, sin valor real.</p>
+        <a href="#simulador" className="mt-6 inline-block rounded-full bg-white px-8 py-4 font-semibold text-ink">
+          Calcular mi préstamo
+        </a>
       </div>
 
-      <div className="relative isolate aspect-[5/4] overflow-hidden rounded-[1.75rem] bg-[#1a35b8] sm:rounded-[2.75rem] lg:aspect-[7/8]">
-        <Image
-          src="/primerpaso-la-paz.webp"
-          alt="Una joven usa su celular al aire libre en La Paz, Bolivia"
-          fill
-          preload
-          sizes="(min-width: 1280px) 584px, (min-width: 1024px) 48vw, 95vw"
-          className="object-cover object-[50%_42%]"
-        />
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#070c26]/85 to-transparent px-5 pb-5 pt-14 sm:px-8 sm:pb-8">
-          <p className="flex items-center gap-2 text-sm font-semibold text-white">
-            <span aria-hidden="true" className="size-2 rounded-full bg-[#ff6458]" />
-            Hecho en Bolivia
-          </p>
-        </div>
+      <div className="w-48 rounded-[10px] border border-white/45 bg-[#060c34]/45 px-4 py-6 backdrop-blur">
+        <p className="text-xs">{d.etiqueta}</p>
+        <p className="mt-1 font-display text-3xl font-bold">{d.ejemplo}</p>
+        <p className="mt-2 inline-block rounded-full bg-white px-3.5 py-1 text-xs font-bold text-ink">Ejemplo</p>
+      </div>
+
+      <div className="flex flex-wrap justify-center gap-3">
+        {DESTINOS.map((x, n) => (
+          <button
+            key={x.nombre}
+            type="button"
+            onClick={() => setI(n)}
+            aria-pressed={i === n}
+            className={`min-h-11 rounded-full border-2 border-white px-6 text-[15px] font-bold ${i === n ? "bg-white text-ink" : "text-white"}`}
+          >
+            {x.nombre}
+          </button>
+        ))}
       </div>
     </section>
   );

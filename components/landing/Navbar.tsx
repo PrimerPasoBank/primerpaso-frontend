@@ -4,108 +4,52 @@ import { useState } from "react";
 import Link from "next/link";
 import Logo from "@/components/comun/Logo";
 
-const enlaces = [
-  { href: "#cuenta", label: "Cuenta" },
-  { href: "#simulador", label: "Crédito" },
-  { href: "#beneficios", label: "Familia" },
-  { href: "#faq", label: "Preguntas" },
-];
+const MENU = [
+  { titulo: "Crédito", enlaces: [["#como-funciona", "Cómo funciona"], ["#simulador", "Simulador"], ["#avance", "Tu avance"]] },
+  { titulo: "Personas", enlaces: [["#roles", "Estudiantes"], ["#roles", "Garantes"], ["#roles", "Verificadores"]] },
+  { titulo: "Confianza", enlaces: [["#cuenta", "Verificar un historial"], ["#beneficios", "Historial verificable"], ["#faq", "Preguntas frecuentes"]] },
+  { titulo: "Cuenta", enlaces: [["#cuenta", "Cuenta en dólares"], ["/ingresar", "Ingresar"], ["/registro", "Crear cuenta"]] },
+] as const;
 
 export default function Navbar() {
   const [abierto, setAbierto] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#dde2f5] bg-[#f7f8fe]/95 backdrop-blur">
-      <nav aria-label="Navegación principal" className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 sm:px-8">
+    <header className="relative z-40 bg-[#d3d8ef]">
+      <nav aria-label="Navegación principal" className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-3 px-5 py-3.5">
         <Link href="/" aria-label="PrimerPaso, inicio">
           <Logo />
         </Link>
-
-        {/* Enlaces de escritorio */}
-        <div className="hidden items-center gap-7 md:flex">
-          {enlaces.map((e) => (
-            <a
-              key={e.href}
-              href={e.href}
-              className="text-sm font-semibold text-[#454c6b] transition hover:text-[#0a1030]"
-            >
-              {e.label}
-            </a>
-          ))}
-        </div>
-
-        <div className="hidden items-center gap-3 md:flex">
-          <Link
-            href="/ingresar"
-            className="rounded-full px-3 py-2 text-sm font-semibold text-[#454c6b] transition hover:bg-[#e8ebfb]"
+        <div className="order-last flex w-full flex-wrap items-center justify-center gap-1.5 text-[15px] font-semibold md:order-none md:w-auto">
+          <button
+            type="button"
+            onClick={() => setAbierto((v) => !v)}
+            aria-expanded={abierto}
+            className="min-h-11 rounded-full bg-[#c0c6e2] px-5"
           >
-            Ingresar
-          </Link>
-          <Link
-            href="/registro"
-            className="rounded-full bg-[#2449f0] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#1c39c9]"
-          >
-            Abrir cuenta
-          </Link>
+            Productos
+          </button>
+          <a href="#simulador" className="px-4 py-3">Simulador</a>
+          <a href="#roles" className="px-4 py-3">Para quién</a>
         </div>
-
-        {/* Botón móvil */}
-        <button
-          type="button"
-          onClick={() => setAbierto((v) => !v)}
-          className="grid size-11 place-items-center rounded-full border border-[#dde2f5] bg-white text-[#2449f0] md:hidden"
-          aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
-          aria-expanded={abierto}
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            {abierto ? (
-              <path
-                d="M6 6l12 12M18 6L6 18"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-            ) : (
-              <path
-                d="M4 7h16M4 12h16M4 17h16"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-            )}
-          </svg>
-        </button>
+        <div className="flex items-center gap-2 text-[15px]">
+          <Link href="/ingresar" className="px-3 py-3 font-semibold">Ingresar</Link>
+          <Link href="/registro" className="rounded-full bg-[#111a45] px-5 py-3 font-bold text-white">Crear cuenta</Link>
+        </div>
       </nav>
 
-      {/* Menú móvil desplegable */}
       {abierto && (
-        <div className="border-t border-[#dde2f5] bg-[#f7f8fe] md:hidden">
-          <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-3 sm:px-6">
-            {enlaces.map((e) => (
-              <a
-                key={e.href}
-                href={e.href}
-                onClick={() => setAbierto(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-bold text-[#2449f0] hover:bg-white"
-              >
-                {e.label}
-              </a>
-            ))}
-            <div className="mt-2 flex gap-2">
-              <Link
-                href="/ingresar"
-                className="flex-1 rounded-full border border-[#dde2f5] bg-white px-4 py-2.5 text-center text-sm font-bold text-[#2449f0]"
-              >
-                Ingresar
-              </Link>
-              <Link
-                href="/registro"
-                className="flex-1 rounded-full bg-[#2449f0] px-4 py-2.5 text-center text-sm font-bold text-white"
-              >
-                Abrir cuenta
-              </Link>
+        <div className="absolute inset-x-4 top-full mx-auto grid max-w-[1050px] gap-6 rounded-3xl bg-[#070c26] p-8 text-white shadow-2xl sm:grid-cols-2 lg:grid-cols-4">
+          {MENU.map((grupo) => (
+            <div key={grupo.titulo}>
+              <p className="mb-1.5 text-xs font-bold text-[#8a91b0]">{grupo.titulo}</p>
+              {grupo.enlaces.map(([href, texto]) => (
+                <Link key={texto} href={href} onClick={() => setAbierto(false)} className="block py-2 font-semibold">
+                  {texto}
+                </Link>
+              ))}
             </div>
-          </div>
+          ))}
         </div>
       )}
     </header>

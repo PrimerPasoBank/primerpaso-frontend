@@ -13,7 +13,7 @@ test("landing y simulador sin desbordamiento horizontal", async ({ page }, info)
   page.on("pageerror", (error) => errores.push(error.message));
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("primer crédito");
-  await page.getByRole("link", { name: "Probar el simulador" }).click();
+  await page.getByRole("link", { name: "Calcular mi préstamo" }).click();
   await expect(page.locator("#simulador")).toBeInViewport();
   await expect(page.locator("#sim-monto")).toHaveValue("1000");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);

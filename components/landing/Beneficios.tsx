@@ -1,112 +1,31 @@
-const estudiantes = [
-  "Tu primer crédito sin historial previo ni aval bancario.",
-  "Cada cuota que pagas te devuelve una parte de tu ahorro.",
-  "Construyes un puntaje crediticio real y portable.",
-  "Credencial de buen pagador que cualquiera puede verificar.",
-];
-
-const familias = [
-  "Respaldas a tu estudiante sin regalar el dinero: sigue siendo tuyo.",
-  "La garantía solo se usa si hay incumplimiento, y solo lo adeudado.",
-  "Ves desde tu panel cómo va el préstamo que respaldas.",
-  "Recuperas el ahorro completo cuando el préstamo se paga.",
-];
-
-function Check() {
-  return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      className="mt-0.5 shrink-0"
-    >
-      <circle cx="12" cy="12" r="10" className="fill-lime" stroke="#0a1030" strokeWidth="2" />
-      <path
-        d="M8 12l2.5 2.5L16 9"
-        stroke="#0a1030"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+const BARRAS = ["h-[18%] bg-[#8ea0ff]", "h-[28%] bg-[#8ea0ff]", "h-[38%] bg-[#8ea0ff]", "h-1/2 bg-white", "h-[64%] bg-white", "h-4/5 bg-white", "h-full bg-accent"];
 
 export default function Beneficios() {
   return (
-    <section id="beneficios" className="scroll-mt-20 py-14 sm:py-20">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="max-w-2xl">
-          <h2 className="text-4xl font-bold leading-none tracking-[-0.05em] text-[#0a1030] sm:text-5xl">
-            Para ti y para tu familia
-          </h2>
-        </div>
-
-        <div className="mt-8 grid gap-4 sm:mt-12 lg:grid-cols-2">
-          {/* Estudiantes */}
-          <div className="rounded-[1.75rem] border border-[#dde2f5] bg-white p-6 sm:p-8">
-            <div className="flex items-center gap-3">
-              <span className="grid h-12 w-12 place-items-center rounded-xl bg-brand text-white">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                  <path
-                    d="M22 10L12 5 2 10l10 5 10-5zM6 12v5c0 1 2.7 3 6 3s6-2 6-3v-5"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
-              <div>
-                <h3 className="text-xl font-bold text-ink">Estudiantes</h3>
-                <p className="text-sm font-medium text-ink/60">
-                  Tu primer paso hacia el crédito
-                </p>
-              </div>
-            </div>
-            <ul className="mt-6 space-y-4">
-              {estudiantes.map((b) => (
-                <li key={b} className="flex gap-3 text-ink/80">
-                  <Check />
-                  <span className="text-sm font-medium leading-relaxed">{b}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Familias garantes */}
-          <div className="rounded-[1.75rem] bg-[#e8ebfb] p-6 sm:p-8">
-            <div className="flex items-center gap-3">
-              <span className="grid h-12 w-12 place-items-center rounded-xl bg-azure/15 text-azure">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                  <path
-                    d="M12 21s-7-4.3-7-9a4 4 0 017-2.6A4 4 0 0119 12c0 4.7-7 9-7 9z"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
-              <div>
-                <h3 className="text-xl font-bold text-ink">Familias garantes</h3>
-                <p className="text-sm font-medium text-ink/60">
-                  Apoyas sin perder tu ahorro
-                </p>
-              </div>
-            </div>
-            <ul className="mt-6 space-y-4">
-              {familias.map((b) => (
-                <li key={b} className="flex gap-3 text-ink/80">
-                  <Check />
-                  <span className="text-sm font-medium leading-relaxed">{b}</span>
-                </li>
-              ))}
-            </ul>
+    <>
+      <section id="beneficios" className="mx-auto grid max-w-[1240px] scroll-mt-10 gap-5 px-6 py-24 lg:grid-cols-[2fr_1fr] lg:py-32">
+        <div className="rounded-[2.25rem] bg-brand p-8 text-white sm:p-12">
+          <h2 className="text-[clamp(2.25rem,4.4vw,3.875rem)] font-bold leading-none tracking-[-0.035em]">Cada pago habla bien de ti.</h2>
+          <p className="mt-5 max-w-md text-lg leading-relaxed">
+            Tu historial queda en un registro público, sin datos personales. Cualquiera puede verificarlo con el enlace de tu cuenta.
+          </p>
+          <div aria-hidden="true" className="mt-10 flex h-44 items-end gap-2.5">
+            {BARRAS.map((b, i) => (
+              <div key={i} className={`flex-1 rounded-[10px] ${b}`} />
+            ))}
           </div>
         </div>
-      </div>
-    </section>
+        <div className="grid gap-5">
+          <div className="rounded-[2.25rem] bg-accent p-10">
+            <p className="font-display text-8xl font-bold leading-none tracking-tight">80%</p>
+            <p className="mt-3 text-lg font-semibold">de tu ahorro, como préstamo.</p>
+          </div>
+          <div className="rounded-[2.25rem] bg-[#f4f6fe] p-10">
+            <p className="font-display text-8xl font-bold leading-none tracking-tight text-brandink">&lt;24h</p>
+            <p className="mt-3 text-lg font-semibold">es lo que normalmente tarda la aprobación.</p>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
