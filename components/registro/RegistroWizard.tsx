@@ -1,6 +1,6 @@
 "use client";
 // Registro en tres pasos: abrir la cuenta (correo con código, o Google),
-// elegir el @usuario y crear la cuenta de dinero con passkey. Sin Pollar.
+// elegir el @usuario y crear la cuenta de dinero con passkey.
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
