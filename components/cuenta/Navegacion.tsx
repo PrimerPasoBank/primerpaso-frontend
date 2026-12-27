@@ -59,8 +59,10 @@ export default function Navegacion() {
                   <Link
                     href={s.href}
                     aria-current={es ? "page" : undefined}
-                    className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-brand ${
-                      es ? "bg-brand/10 text-brandink" : "text-ink/70 hover:bg-cream hover:text-ink"
+                    className={`relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+                      es
+                        ? "bg-brand/10 text-brandink before:absolute before:inset-y-2 before:-left-4 before:w-1 before:rounded-r-full before:bg-brand"
+                        : "text-ink/70 hover:bg-cream hover:text-ink"
                     }`}
                   >
                     <Icono d={s.d} />
@@ -71,10 +73,18 @@ export default function Navegacion() {
             })}
           </ul>
         </nav>
+        <Link
+          href={S.ayuda.href}
+          aria-current={activa(ruta, S.ayuda.href) ? "page" : undefined}
+          className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold text-ink/60 hover:bg-cream hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand aria-[current=page]:text-brandink"
+        >
+          <Icono d="M12 17h.01M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 4M12 21a9 9 0 100-18 9 9 0 000 18z" />
+          {S.ayuda.nombre}
+        </Link>
         <button
           type="button"
           onClick={() => void salir()}
-          className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold text-ink/60 hover:bg-cream hover:text-ink focus-visible:outline-2 focus-visible:outline-brand"
+          className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold text-ink/60 hover:bg-cream hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
           <Icono d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />
           Salir
