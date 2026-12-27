@@ -23,6 +23,11 @@ const SECCIONES: Seccion[] = [
   { href: S.perfil.href, txt: S.perfil.nombre, d: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0" },
 ];
 
+// En pantallas angostas caben 4 secciones abajo; el resto va en "Más".
+const PRINCIPALES_HREF: string[] = [S.inicio.href, S.enviar.href, S.cobrar.href, S.movimientos.href];
+const PRINCIPALES = SECCIONES.filter((s) => PRINCIPALES_HREF.includes(s.href));
+const MAS = SECCIONES.filter((s) => !PRINCIPALES_HREF.includes(s.href));
+
 const activa = (ruta: string, href: string) => (href === "/app" ? ruta === "/app" : ruta.startsWith(href));
 
 function Icono({ d }: { d: string }) {
@@ -36,6 +41,7 @@ function Icono({ d }: { d: string }) {
 export default function Navegacion() {
   const ruta = usePathname();
   const router = useRouter();
+  const enMas = [...MAS.map((s) => s.href), S.ayuda.href].some((h) => activa(ruta, h));
 
   async function salir() {
     await pedirApi("/api/auth/logout", { method: "POST" }).catch(() => {});
@@ -101,27 +107,56 @@ export default function Navegacion() {
             Salir
           </button>
         </div>
-        <nav aria-label="Principal" className="overflow-x-auto">
-          <ul className="flex gap-1 px-3 pb-2">
-            {SECCIONES.map((s) => {
-              const es = activa(ruta, s.href);
-              return (
-                <li key={s.href} className="shrink-0">
-                  <Link
-                    href={s.href}
-                    aria-current={es ? "page" : undefined}
-                    className={`flex min-h-10 items-center rounded-full px-3 text-sm font-semibold ${
-                      es ? "bg-ink text-white" : "text-ink/70 hover:bg-cream"
-                    }`}
-                  >
-                    {s.txt}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
       </header>
+
+      {/* Pantallas angostas: barra inferior con lo principal, al alcance del pulgar. */}
+      <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <ul className="grid grid-cols-5">
+          {PRINCIPALES.map((s) => {
+            const es = activa(ruta, s.href);
+            return (
+              <li key={s.href}>
+                <Link
+                  href={s.href}
+                  aria-current={es ? "page" : undefined}
+                  className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand ${
+                    es ? "text-brandink" : "text-ink/60"
+                  }`}
+                >
+                  <Icono d={s.d} />
+                  {s.txt}
+                </Link>
+              </li>
+            );
+          })}
+          <li>
+            {/* key={ruta}: al cambiar de sección el menú se cierra solo. */}
+            <details key={ruta} className="group h-full">
+              <summary
+                className={`flex min-h-16 cursor-pointer list-none flex-col items-center justify-center gap-1 text-xs font-semibold [&::-webkit-details-marker]:hidden ${
+                  enMas ? "text-brandink" : "text-ink/60"
+                }`}
+              >
+                <Icono d="M5 12h.01M12 12h.01M19 12h.01" />
+                Más
+              </summary>
+              <ul className="absolute bottom-full right-2 mb-2 w-56 rounded-2xl border border-line bg-white p-2 shadow-lg">
+                {[...MAS, { href: S.ayuda.href, txt: S.ayuda.nombre }].map((s) => (
+                  <li key={s.href}>
+                    <Link
+                      href={s.href}
+                      aria-current={activa(ruta, s.href) ? "page" : undefined}
+                      className="flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-ink/80 hover:bg-cream aria-[current=page]:text-brandink"
+                    >
+                      {s.txt}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </li>
+        </ul>
+      </nav>
     </>
   );
 }

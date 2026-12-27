@@ -10,7 +10,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <Suspense>
         <Navegacion />
       </Suspense>
-      <main className="px-4 py-6 sm:px-8 lg:ml-60 lg:px-10 lg:py-10">
+      {/* Abajo deja lugar a la barra inferior de las pantallas angostas. */}
+      <main className="px-4 pb-28 pt-6 sm:px-8 lg:ml-60 lg:px-10 lg:py-10">
         <div className="mx-auto w-full max-w-6xl">
           <Suspense fallback={<EsqueletoPantalla />}>
             {children}
