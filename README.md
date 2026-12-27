@@ -11,13 +11,13 @@ Next.js 16 · React 19 · Tailwind 4. Los datos y las operaciones los da
 - El navegador llama directo a la API (`NEXT_PUBLIC_API_URL`) con la cookie de
   sesión (`credentials: "include"`). Así el backend ve la IP real de cada
   persona para sus límites de intentos.
-- La cookie de Supabase se comparte entre la web y la API:
+- El backend administra la sesión y comparte su cookie con la web.
   - en local, `localhost` la comparte entre puertos;
   - en producción, con la web en `app.tudominio` y la API en `api.tudominio`,
-    `NEXT_PUBLIC_COOKIE_DOMAIN` y `COOKIE_DOMAIN` (backend) valen `.tudominio`.
-- `proxy.ts` renueva la sesión en cada pantalla y saca a `/ingresar` a quien
-  no tiene sesión. Las pantallas le piden el usuario al backend
-  (`GET /api/auth/me`) y redirigen según el rol y el registro pendiente.
+    `COOKIE_DOMAIN` en el backend vale `.tudominio`.
+- Antes de renderizar una pantalla privada, `proxy.ts` reenvía al navegador
+  las cookies que renueva el backend. Las pantallas piden el usuario a
+  `GET /api/auth/me` y redirigen según el rol y el registro pendiente.
 - El login con Google vuelve a `NEXT_PUBLIC_API_URL/auth/callback`: agregar esa
   dirección en Supabase → Authentication → URL Configuration.
 
@@ -27,7 +27,7 @@ Con el backend corriendo en `http://localhost:3100` (`npm run dev` allá, con
 `CORS_ORIGINS=http://localhost:3000` y `FRONTEND_URL=http://localhost:3000`):
 
 ```sh
-cp .env.example .env.local   # completar los valores (todos son públicos)
+cp .env.example .env.local   # si aún no existe
 npm ci
 npm run dev                  # http://localhost:3000
 ```

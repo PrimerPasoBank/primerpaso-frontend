@@ -16,12 +16,9 @@ export default defineConfig({
     url: "http://localhost:3200",
     reuseExistingServer: false,
     timeout: 120_000,
-    // Valores ficticios solo para pruebas locales sin cookies ni conexión a
-    // Supabase ni al backend: las respuestas de /api se simulan en cada prueba.
+    // La dirección es ficticia: las respuestas de la API se simulan en las pruebas.
     env: {
       NEXT_PUBLIC_API_URL: "http://127.0.0.1:9",
-      NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "clave-publica-de-pruebas",
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: "",
       NEXT_PUBLIC_GOOGLE_AUTH_ENABLED: "false",
     },

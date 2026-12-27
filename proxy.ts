@@ -1,48 +1,32 @@
-// Proxy (antes "middleware"): refresca la sesión de Supabase en cada
-// pantalla y protege las rutas privadas. Las pantallas después le piden el
-// usuario al backend con la cookie ya renovada.
+// El backend renueva la sesión. Next pasa las cookies nuevas al render y al navegador.
 import { NextResponse, type NextRequest } from "next/server";
-import { createServerClient } from "@supabase/ssr";
-import type { Database } from "@/lib/database.types";
-import { opcionesDeCookie } from "@/lib/supabase/cookies";
-
-const PRIVADAS = ["/panel", "/app"];
+import { API_URL } from "@/lib/comun/url-api";
 
 export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  const cookie = request.headers.get("cookie");
+  if (!cookie) return NextResponse.redirect(new URL("/ingresar", request.url));
+  if (!API_URL) return NextResponse.next();
 
-  const supabase = createServerClient<Database>(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    {
-      cookieOptions: opcionesDeCookie(),
-      cookies: {
-        getAll: () => request.cookies.getAll(),
-        setAll: (lista) => {
-          for (const { name, value } of lista) request.cookies.set(name, value);
-          response = NextResponse.next({ request });
-          for (const { name, value, options } of lista) response.cookies.set(name, value, options);
-        },
-      },
-    },
-  );
+  const renovacion = await fetch(`${API_URL}/api/auth/refresh`, {
+    headers: { cookie },
+    cache: "no-store",
+    redirect: "error",
+  });
+  const cookies = renovacion.headers.getSetCookie();
+  if (!cookies.length) return NextResponse.next();
 
-  // Renueva el token si venció y valida su firma en el servidor (ES256), sin
-  // consultar a Supabase Auth en cada pedido. La desactivación de cuentas del
-  // equipo se revisa en getSessionUser, que sí consulta a Supabase.
-  const { data } = await supabase.auth.getClaims();
-  const conSesion = !!data?.claims?.sub;
-
-  const ruta = request.nextUrl.pathname;
-  if (!conSesion && PRIVADAS.some((p) => ruta === p || ruta.startsWith(`${p}/`))) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/ingresar";
-    return NextResponse.redirect(url);
+  const respuestaBackend = new NextResponse(null, { headers: renovacion.headers });
+  for (const actualizada of respuestaBackend.cookies.getAll()) {
+    const vencida = actualizada.expires instanceof Date && actualizada.expires.getTime() <= Date.now();
+    if (!actualizada.value || (actualizada.maxAge ?? 1) <= 0 || vencida) {
+      request.cookies.delete(actualizada.name);
+    } else {
+      request.cookies.set(actualizada.name, actualizada.value);
+    }
   }
+  const response = NextResponse.next({ request });
+  for (const actualizada of cookies) response.headers.append("Set-Cookie", actualizada);
   return response;
 }
 
-export const config = {
-  // Todo salvo estáticos e imágenes.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
-};
+export const config = { matcher: ["/app/:path*", "/panel/:path*"] };
