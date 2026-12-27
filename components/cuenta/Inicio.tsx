@@ -101,7 +101,7 @@ export default function Inicio({ nombre, handle, perfilId }: { nombre: string; h
     <div className="space-y-8">
       <header className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="truncate font-display text-3xl font-bold tracking-tight text-ink">
+          <h1 className="break-words font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             {hola}, {nombre}
           </h1>
           {handle ? (
@@ -128,9 +128,6 @@ export default function Inicio({ nombre, handle, perfilId }: { nombre: string; h
       )}
 
       <Bienvenida />
-
-      <PedidosRecibidos lista={datos?.pendientes?.pedidos ?? []} alCambiar={cargar} />
-      {datos?.pendientes && <Pendientes pendientes={datos.pendientes} />}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-6">
@@ -179,6 +176,10 @@ export default function Inicio({ nombre, handle, perfilId }: { nombre: string; h
             )}
             <AccesosRapidos />
           </section>
+
+          {/* Lo que hay que hacer va justo después del saldo: el saldo sigue siendo lo primero que se ve. */}
+          <PedidosRecibidos lista={datos?.pendientes?.pedidos ?? []} alCambiar={cargar} />
+          {datos?.pendientes && <Pendientes pendientes={datos.pendientes} />}
 
           {datos && !datos.activa && (
             <div className="rounded-2xl bg-sun/15 p-5 text-ink">
