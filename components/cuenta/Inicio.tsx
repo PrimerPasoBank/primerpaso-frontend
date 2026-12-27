@@ -7,6 +7,7 @@ import { Alerta, Boton } from "@/components/comun/ui";
 import { Accion, BotonCopiar, ListaMovimientos, Vacio } from "@/components/cuenta/piezas";
 import PedidosRecibidos from "@/components/familia/PedidosRecibidos";
 import Pendientes from "@/components/cuenta/Pendientes";
+import Bienvenida from "@/components/cuenta/Bienvenida";
 import ProximaCuota from "@/components/credito/ProximaCuota";
 import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
@@ -125,6 +126,8 @@ export default function Inicio({ nombre, handle, perfilId }: { nombre: string; h
           </Boton>
         </Alerta>
       )}
+
+      <Bienvenida />
 
       <PedidosRecibidos lista={datos?.pendientes?.pedidos ?? []} alCambiar={cargar} />
       {datos?.pendientes && <Pendientes pendientes={datos.pendientes} />}
