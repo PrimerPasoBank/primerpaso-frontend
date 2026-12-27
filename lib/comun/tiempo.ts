@@ -38,3 +38,26 @@ export function cuandoFue(iso: string, ahora = new Date()): string {
     .replace(".", "");
   return mismoAnio ? `${fecha}, ${hora(d)}` : fecha;
 }
+
+/** "Buenos días" de 5 a 12, "Buenas tardes" hasta las 19 y "Buenas noches" el resto, en la hora local. */
+export function saludo(ahora = new Date()): string {
+  const h = ahora.getHours();
+  if (h >= 5 && h < 12) return "Buenos días";
+  if (h >= 12 && h < 19) return "Buenas tardes";
+  return "Buenas noches";
+}
+
+/** Título de un grupo de movimientos: "Hoy", "Ayer", "Martes 23 de diciembre" o con el año si es otro. */
+export function tituloDeDia(iso: string, ahora = new Date()): string {
+  const d = new Date(iso);
+  const dias = Math.round((diaDe(ahora) - diaDe(d)) / 86_400_000);
+  if (dias === 0) return "Hoy";
+  if (dias === 1) return "Ayer";
+  const texto = new Intl.DateTimeFormat("es-BO", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    ...(d.getFullYear() === ahora.getFullYear() ? {} : { year: "numeric" }),
+  }).format(d);
+  return texto.charAt(0).toUpperCase() + texto.slice(1).replace(",", "");
+}
