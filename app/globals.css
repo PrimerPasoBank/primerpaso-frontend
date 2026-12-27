@@ -7,20 +7,21 @@
    ============================================================ */
 
 :root {
-  --cream: #f7f8fb;
-  --ink: #1a2234;
-  --line: #e4e7ec;
+  --cream: #f0f2fc;
+  --ink: #0a1030;
+  --line: #dde2f5;
   --background: var(--cream);
   --foreground: var(--ink);
 }
 
 @theme {
   /* Colores de marca / acentos (suaves, sobre gris claro) */
-  --color-cream: #f7f8fb;
-  --color-ink: #1a2234;
-  --color-line: #e4e7ec;
-  --color-brand: #0ea5a0; /* teal (ahorro/crecimiento) */
-  --color-brandink: #0b7a72; /* teal oscuro para texto */
+  --color-cream: #f0f2fc;
+  --color-ink: #0a1030;
+  --color-line: #dde2f5;
+  --color-brand: #2449f0; /* azul del logo */
+  --color-brandink: #1c39c9; /* azul oscuro para texto */
+  --color-accent: #ff6458; /* coral del logo */
   --color-sun: #f2b84b; /* ámbar (pendiente/mora) */
   --color-coral: #f0685c; /* rojo suave (error/rechazo) */
   --color-azure: #4e9eef; /* celeste (info) */
