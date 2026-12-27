@@ -2,7 +2,7 @@ import Logo from "@/components/comun/Logo";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-[#dfe8dc] bg-[#eaf0e5]">
+    <footer className="border-t border-[#dde2f5] bg-[#e8ebfb]">
       <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
         <div className="grid gap-8 md:grid-cols-4">
           <div className="md:col-span-2">

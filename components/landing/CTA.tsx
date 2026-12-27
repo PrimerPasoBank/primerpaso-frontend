@@ -4,7 +4,7 @@ export default function CTA() {
   return (
     <section className="pb-14 sm:pb-20">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="relative overflow-hidden rounded-[1.75rem] bg-[#18372b] px-6 py-12 text-center sm:rounded-[2.5rem] sm:px-12 sm:py-16">
+        <div className="relative overflow-hidden rounded-[1.75rem] bg-[#2449f0] px-6 py-12 text-center sm:rounded-[2.5rem] sm:px-12 sm:py-16">
           <div className="relative">
             <h2 className="text-4xl font-bold leading-none tracking-[-0.05em] text-white sm:text-5xl">
               Da tu primer paso hoy
@@ -15,7 +15,7 @@ export default function CTA() {
             </p>
             <Link
               href="/registro"
-              className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#d7ef91] px-6 font-bold text-[#142e26] transition hover:bg-[#cae77c]"
+              className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#ff6458] px-6 font-bold text-[#0a1030] transition hover:bg-[#ff7d73]"
             >
               Comenzar gratis
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none">

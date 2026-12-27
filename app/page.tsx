@@ -10,7 +10,7 @@ import Footer from "@/components/landing/Footer";
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-[#f5f7f0]">
+    <div className="min-h-screen bg-[#f7f8fe]">
       <Navbar />
       <main className="flex-1">
         <Hero />

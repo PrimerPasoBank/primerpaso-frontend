@@ -75,7 +75,7 @@ export default function LoginForm({ errorInicial, volver }: { errorInicial?: str
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-gradient-to-b from-teal-50/60 to-white px-4">
+    <main className="grid min-h-screen place-items-center bg-gradient-to-b from-brand/5 to-white px-4">
       <div className="w-full max-w-md">
         <Link href="/" className="inline-block">
           <Logo />

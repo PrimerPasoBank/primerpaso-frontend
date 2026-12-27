@@ -21,10 +21,10 @@ function Check() {
       fill="none"
       className="mt-0.5 shrink-0"
     >
-      <circle cx="12" cy="12" r="10" className="fill-lime" stroke="#1a2234" strokeWidth="2" />
+      <circle cx="12" cy="12" r="10" className="fill-lime" stroke="#0a1030" strokeWidth="2" />
       <path
         d="M8 12l2.5 2.5L16 9"
-        stroke="#1a2234"
+        stroke="#0a1030"
         strokeWidth="2.4"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -38,14 +38,14 @@ export default function Beneficios() {
     <section id="beneficios" className="scroll-mt-20 py-14 sm:py-20">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="max-w-2xl">
-          <h2 className="text-4xl font-bold leading-none tracking-[-0.05em] text-[#142e26] sm:text-5xl">
+          <h2 className="text-4xl font-bold leading-none tracking-[-0.05em] text-[#0a1030] sm:text-5xl">
             Para ti y para tu familia
           </h2>
         </div>
 
         <div className="mt-8 grid gap-4 sm:mt-12 lg:grid-cols-2">
           {/* Estudiantes */}
-          <div className="rounded-[1.75rem] border border-[#dfe8dc] bg-white p-6 sm:p-8">
+          <div className="rounded-[1.75rem] border border-[#dde2f5] bg-white p-6 sm:p-8">
             <div className="flex items-center gap-3">
               <span className="grid h-12 w-12 place-items-center rounded-xl bg-brand text-white">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -76,7 +76,7 @@ export default function Beneficios() {
           </div>
 
           {/* Familias garantes */}
-          <div className="rounded-[1.75rem] bg-[#e4eddf] p-6 sm:p-8">
+          <div className="rounded-[1.75rem] bg-[#e8ebfb] p-6 sm:p-8">
             <div className="flex items-center gap-3">
               <span className="grid h-12 w-12 place-items-center rounded-xl bg-azure/15 text-azure">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none">

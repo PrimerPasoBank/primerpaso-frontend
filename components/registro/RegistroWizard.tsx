@@ -57,7 +57,7 @@ export default function RegistroWizard() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-teal-50/60 to-white px-4 py-8">
+    <div className="min-h-screen bg-gradient-to-b from-brand/5 to-white px-4 py-8">
       <div className="mx-auto max-w-xl">
         <Link href="/" className="inline-block">
           <Logo />

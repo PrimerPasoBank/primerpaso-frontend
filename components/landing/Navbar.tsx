@@ -15,7 +15,7 @@ export default function Navbar() {
   const [abierto, setAbierto] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#dfe8dc] bg-[#f5f7f0]/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-[#dde2f5] bg-[#f7f8fe]/95 backdrop-blur">
       <nav aria-label="Navegación principal" className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 sm:px-8">
         <Link href="/" aria-label="PrimerPaso, inicio">
           <Logo />
@@ -27,7 +27,7 @@ export default function Navbar() {
             <a
               key={e.href}
               href={e.href}
-              className="text-sm font-semibold text-[#43594f] transition hover:text-[#142e26]"
+              className="text-sm font-semibold text-[#454c6b] transition hover:text-[#0a1030]"
             >
               {e.label}
             </a>
@@ -37,13 +37,13 @@ export default function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           <Link
             href="/ingresar"
-            className="rounded-full px-3 py-2 text-sm font-semibold text-[#43594f] transition hover:bg-[#e5ede2]"
+            className="rounded-full px-3 py-2 text-sm font-semibold text-[#454c6b] transition hover:bg-[#e8ebfb]"
           >
             Ingresar
           </Link>
           <Link
             href="/registro"
-            className="rounded-full bg-[#18372b] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#285141]"
+            className="rounded-full bg-[#2449f0] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#1c39c9]"
           >
             Abrir cuenta
           </Link>
@@ -53,7 +53,7 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setAbierto((v) => !v)}
-          className="grid size-11 place-items-center rounded-full border border-[#d1ddd0] bg-white text-[#18372b] md:hidden"
+          className="grid size-11 place-items-center rounded-full border border-[#dde2f5] bg-white text-[#2449f0] md:hidden"
           aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
           aria-expanded={abierto}
         >
@@ -79,14 +79,14 @@ export default function Navbar() {
 
       {/* Menú móvil desplegable */}
       {abierto && (
-        <div className="border-t border-[#dfe8dc] bg-[#f5f7f0] md:hidden">
+        <div className="border-t border-[#dde2f5] bg-[#f7f8fe] md:hidden">
           <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-3 sm:px-6">
             {enlaces.map((e) => (
               <a
                 key={e.href}
                 href={e.href}
                 onClick={() => setAbierto(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-bold text-[#18372b] hover:bg-white"
+                className="rounded-lg px-3 py-2.5 text-sm font-bold text-[#2449f0] hover:bg-white"
               >
                 {e.label}
               </a>
@@ -94,13 +94,13 @@ export default function Navbar() {
             <div className="mt-2 flex gap-2">
               <Link
                 href="/ingresar"
-                className="flex-1 rounded-full border border-[#d1ddd0] bg-white px-4 py-2.5 text-center text-sm font-bold text-[#18372b]"
+                className="flex-1 rounded-full border border-[#dde2f5] bg-white px-4 py-2.5 text-center text-sm font-bold text-[#2449f0]"
               >
                 Ingresar
               </Link>
               <Link
                 href="/registro"
-                className="flex-1 rounded-full bg-[#18372b] px-4 py-2.5 text-center text-sm font-bold text-white"
+                className="flex-1 rounded-full bg-[#2449f0] px-4 py-2.5 text-center text-sm font-bold text-white"
               >
                 Abrir cuenta
               </Link>

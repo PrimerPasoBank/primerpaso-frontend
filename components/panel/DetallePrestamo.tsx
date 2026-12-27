@@ -174,7 +174,7 @@ export default function DetallePrestamo({
               <span>Capital pagado</span>
               <span className="font-semibold text-ink/80">{pctCapital.toFixed(0)}%</span>
             </div>
-            <Barra pct={pctCapital} color="from-sky-500 to-teal-500" />
+            <Barra pct={pctCapital} color="from-sky-500 to-brand" />
           </div>
           <div>
             <div className="mb-1.5 flex justify-between text-xs text-ink/60">

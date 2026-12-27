@@ -581,7 +581,7 @@ function ResumenFirma({
         recargo del 2% sobre lo vencido) de la garantía, y el resto vuelve a quien la depositó.
       </p>
       <label className="flex items-start gap-2 text-sm text-ink">
-        <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#0fb5a1]" checked={acepto} onChange={(e) => setAcepto(e.target.checked)} />
+        <input type="checkbox" className="mt-0.5 h-4 w-4 accent-brand" checked={acepto} onChange={(e) => setAcepto(e.target.checked)} />
         Entiendo y acepto estas condiciones.
       </label>
       <Boton onClick={onFirmar} disabled={!acepto || ocupado}>

@@ -30,7 +30,7 @@ export default async function VerificarPage({ params }: { params: Promise<{ addr
   const fecha = (iso: string) => new Date(iso).toLocaleDateString("es-BO", { dateStyle: "long" });
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-teal-50/60 to-white px-4 py-10">
+    <main className="min-h-screen bg-gradient-to-b from-brand/5 to-white px-4 py-10">
       <div className="mx-auto max-w-2xl">
         <Link href="/" className="inline-block">
           <Logo />

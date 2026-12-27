@@ -67,13 +67,13 @@ const pasos = [
 
 export default function ComoFunciona() {
   return (
-    <section id="como-funciona" className="scroll-mt-20 border-b border-[#dfe8dc] py-14 sm:py-20">
+    <section id="como-funciona" className="scroll-mt-20 border-b border-[#dde2f5] py-14 sm:py-20">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="max-w-2xl">
-          <h2 className="text-4xl font-bold leading-none tracking-[-0.05em] text-[#142e26] sm:text-5xl">
+          <h2 className="text-4xl font-bold leading-none tracking-[-0.05em] text-[#0a1030] sm:text-5xl">
             Cómo funciona el crédito
           </h2>
-          <p className="mt-4 text-lg leading-relaxed text-[#43594f]">
+          <p className="mt-4 text-lg leading-relaxed text-[#454c6b]">
             Tu ahorro vuelve a ti a medida que pagas. Si no pagas, solo se cobra
             lo que debes y el resto también vuelve a ti.
           </p>
@@ -83,7 +83,7 @@ export default function ComoFunciona() {
           {pasos.map((p) => (
             <li
               key={p.n}
-              className="h-full rounded-[1.5rem] border border-[#dfe8dc] bg-white p-6"
+              className="h-full rounded-[1.5rem] border border-[#dde2f5] bg-white p-6"
             >
               <div className="flex items-center justify-between">
                 <span
