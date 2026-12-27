@@ -35,13 +35,17 @@ test("escritorio: los atajos g + letra llevan a cada sección", async ({ page, c
   await preparar(page);
   await page.goto("/app");
   await expect(page.getByRole("region", { name: "Tu saldo" })).toBeVisible();
-  await page.keyboard.press("g");
-  await page.keyboard.press("a");
-  await expect(page).toHaveURL(/\/app\/ayuda$/);
+  // El HTML llega antes que el JS: con next dev (CI) los atajos se activan un poco después
+  // de que se ve la página, así que se reintenta hasta que la página responde.
+  const atajo = async (letra: string, destino: RegExp) =>
+    expect(async () => {
+      await page.keyboard.press("g");
+      await page.keyboard.press(letra);
+      await expect(page).toHaveURL(destino, { timeout: 1_000 });
+    }).toPass({ timeout: 20_000 });
+  await atajo("a", /\/app\/ayuda$/);
   await expect(page.getByRole("navigation", { name: /migas|estás en/i })).toBeVisible();
-  await page.keyboard.press("g");
-  await page.keyboard.press("i");
-  await expect(page).toHaveURL(/\/app$/);
+  await atajo("i", /\/app$/);
 });
 
 test("escritorio: Tab llega primero a la barra lateral, con foco visible", async ({ page, context }) => {
