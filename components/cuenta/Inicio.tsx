@@ -35,6 +35,35 @@ function useCotizacion() {
   return c;
 }
 
+/** Lo que más se usa, en ese orden. Pedir lleva a Familia, donde se pide dinero. */
+const ACCESOS = [
+  { href: SECCIONES.enviar.href, txt: "Enviar", d: "M5 12h14M13 6l6 6-6 6", principal: true },
+  { href: SECCIONES.recibir.href, txt: "Recibir", d: "M19 12H5M11 6l-6 6 6 6" },
+  { href: SECCIONES.cobrar.href, txt: "Cobrar", d: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" },
+  { href: `${SECCIONES.familia.href}#pedir`, txt: "Pedir", d: "M12 5v14M5 12h14" },
+];
+
+function AccesosRapidos() {
+  return (
+    <nav aria-label="Accesos rápidos" className="mt-8 grid grid-cols-4 gap-2 sm:max-w-md sm:gap-3">
+      {ACCESOS.map((a) => (
+        <Link
+          key={a.txt}
+          href={a.href}
+          className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
+            a.principal ? "bg-brand hover:bg-brandink" : "bg-white/10 hover:bg-white/20"
+          }`}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d={a.d} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          {a.txt}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 const sinSuscripcion = () => () => {};
 /** "Buenos días" con la hora del navegador; en el servidor, "Hola" (no conoce la hora local). */
 const useSaludo = () => useSyncExternalStore(sinSuscripcion, () => saludo(), () => "Hola");
@@ -153,17 +182,7 @@ export default function Inicio({ nombre, handle, perfilId }: { nombre: string; h
             ) : (
               <p className="mt-2 text-sm text-white/60">En dólares, listo para enviar al instante</p>
             )}
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/app/enviar" className="inline-flex min-h-11 items-center rounded-xl bg-brand px-6 font-semibold text-white hover:bg-brandink">
-                Enviar
-              </Link>
-              <Link href="/app/recibir" className="inline-flex min-h-11 items-center rounded-xl bg-white/10 px-6 font-semibold text-white hover:bg-white/20">
-                Recibir
-              </Link>
-              <Link href="/app/cobrar" className="inline-flex min-h-11 items-center rounded-xl bg-white/10 px-6 font-semibold text-white hover:bg-white/20">
-                Cobrar
-              </Link>
-            </div>
+            <AccesosRapidos />
           </section>
 
           {datos && !datos.activa && (
