@@ -3,7 +3,7 @@ const BARRAS = ["h-[18%] bg-[#8ea0ff]", "h-[28%] bg-[#8ea0ff]", "h-[38%] bg-[#8e
 export default function Beneficios() {
   return (
     <>
-      <section id="beneficios" className="mx-auto grid max-w-[1240px] scroll-mt-10 gap-5 px-6 py-24 lg:grid-cols-[2fr_1fr] lg:py-32">
+      <section id="beneficios" className="mx-auto grid max-w-[1240px] scroll-mt-10 gap-5 px-4 py-14 sm:px-6 sm:py-24 lg:grid-cols-[2fr_1fr] lg:py-32">
         <div className="rounded-[2.25rem] bg-brand p-8 text-white sm:p-12">
           <h2 className="text-[clamp(2.25rem,4.4vw,3.875rem)] font-bold leading-none tracking-[-0.035em]">Cada pago habla bien de ti.</h2>
           <p className="mt-5 max-w-md text-lg leading-relaxed">

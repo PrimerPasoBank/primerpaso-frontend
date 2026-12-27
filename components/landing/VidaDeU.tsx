@@ -4,7 +4,7 @@ const PALABRAS = "Ahorra · Aparta · Recibe · Paga · Recupera · Construye hi
 
 function Foto({ src, alt, foco, titulo, texto }: { src: string; alt: string; foco: string; titulo: string; texto: string }) {
   return (
-    <div className="relative h-[560px] overflow-hidden rounded-[2.25rem] bg-ink">
+    <div className="relative h-[440px] sm:h-[560px] overflow-hidden rounded-[2.25rem] bg-ink">
       <Image src={src} alt={alt} fill sizes="(min-width: 1024px) 33vw, 95vw" className={`object-cover ${foco}`} />
       <div className="absolute inset-x-5 bottom-5 rounded-3xl bg-white p-6">
         <h3 className="text-[28px] font-bold leading-tight">{titulo}</h3>
@@ -24,7 +24,7 @@ export default function VidaDeU() {
         </div>
       </div>
 
-      <section className="mx-auto max-w-[1240px] px-6 pt-24 lg:pt-32">
+      <section className="mx-auto max-w-[1240px] px-4 pt-14 sm:px-6 sm:pt-24 lg:pt-32">
         <h2 className="text-[clamp(2.75rem,6vw,5.5rem)] font-bold uppercase leading-[0.95] tracking-[-0.04em]">
           Hecho para
           <br />

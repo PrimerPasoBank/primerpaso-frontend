@@ -13,7 +13,7 @@ export default function Hero() {
   const [i, setI] = useState(0);
   const d = DESTINOS[i];
   return (
-    <section className="relative isolate flex min-h-[800px] flex-col items-center justify-between gap-10 overflow-hidden bg-ink px-6 pb-10 pt-14 text-center text-white">
+    <section className="relative isolate flex min-h-[680px] flex-col items-center justify-between gap-10 overflow-hidden bg-ink px-6 pb-10 pt-14 text-center text-white sm:min-h-[800px]">
       <Image src={d.foto} alt={d.alt} fill preload={i === 0} sizes="100vw" className={`-z-20 object-cover ${d.foco}`} />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[#060c34]/60" />
 

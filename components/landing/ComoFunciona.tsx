@@ -6,7 +6,7 @@ const PASOS = [
 
 export default function ComoFunciona() {
   return (
-    <section id="como-funciona" className="mx-auto max-w-[1240px] scroll-mt-10 px-6 py-24 lg:py-32">
+    <section id="como-funciona" className="mx-auto max-w-[1240px] scroll-mt-10 px-4 py-14 sm:px-6 sm:py-24 lg:py-32">
       <h2 className="text-[clamp(2.75rem,6vw,5.5rem)] font-bold uppercase leading-[0.95] tracking-[-0.04em]">
         Tu ahorro
         <br />
@@ -14,7 +14,7 @@ export default function ComoFunciona() {
       </h2>
       <ol className="mt-14 grid gap-5 lg:grid-cols-3">
         {PASOS.map((p) => (
-          <li key={p.n} className={`flex min-h-[340px] flex-col justify-between gap-6 rounded-[2rem] p-8 ${p.clase}`}>
+          <li key={p.n} className={`flex min-h-[220px] sm:min-h-[340px] flex-col justify-between gap-6 rounded-[2rem] p-8 ${p.clase}`}>
             <span className={`font-display text-8xl font-bold leading-none ${p.numero}`}>{p.n}</span>
             <div>
               <h3 className="text-[28px] font-bold">{p.titulo}</h3>

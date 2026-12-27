@@ -1,6 +1,6 @@
 "use client";
-// Navegación de la cuenta en la web: barra lateral fija en escritorio y una
-// fila desplazable arriba en pantallas angostas. La app del celular es aparte
+// Navegación de la cuenta en la web: barra lateral fija en escritorio y, en
+// pantallas angostas, las secciones arriba en filas compactas. La app del celular es aparte
 // (primerpaso-mobile).
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -82,8 +82,8 @@ export default function Navegacion() {
       </aside>
 
       {/* Pantallas angostas */}
-      <header className="sticky top-0 z-20 border-b border-line bg-white lg:hidden">
-        <div className="flex items-center justify-between px-4 py-3">
+      <header className="border-b-[3px] border-accent bg-white lg:hidden">
+        <div className="flex items-center justify-between px-3.5 py-2">
           <Link href="/app" aria-label="PrimerPaso, ir a Inicio">
             <Logo />
           </Link>
@@ -91,17 +91,17 @@ export default function Navegacion() {
             Salir
           </button>
         </div>
-        <nav aria-label="Principal" className="overflow-x-auto">
-          <ul className="flex gap-1 px-3 pb-2">
+        <nav aria-label="Principal">
+          <ul className="flex flex-wrap gap-0.5 px-3.5 pb-3">
             {SECCIONES.map((s) => {
               const es = activa(ruta, s.href);
               return (
-                <li key={s.href} className="shrink-0">
+                <li key={s.href} className="flex-[1_0_22%]">
                   <Link
                     href={s.href}
                     aria-current={es ? "page" : undefined}
-                    className={`flex min-h-10 items-center rounded-full px-3 text-sm font-semibold ${
-                      es ? "bg-ink text-white" : "text-ink/70 hover:bg-cream"
+                    className={`flex min-h-11 items-center justify-center rounded-xl px-1.5 text-sm font-semibold ${
+                      es ? "bg-brand/10 text-brandink shadow-[inset_0_-3px_0_var(--color-accent)]" : "text-ink/70 hover:bg-cream"
                     }`}
                   >
                     {s.txt}

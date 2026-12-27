@@ -16,25 +16,25 @@ export default function Navbar() {
 
   return (
     <header className="relative z-40 bg-[#d3d8ef]">
-      <nav aria-label="Navegación principal" className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+      <nav aria-label="Navegación principal" className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-1.5 px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3.5">
         <Link href="/" aria-label="PrimerPaso, inicio">
-          <Logo />
+          <Logo className="[&_img]:h-[22px] max-[360px]:[&_img]:h-[18px] sm:[&_img]:h-7" />
         </Link>
         <div className="order-last flex w-full flex-wrap items-center justify-center gap-1.5 text-[15px] font-semibold md:order-none md:w-auto">
           <button
             type="button"
             onClick={() => setAbierto((v) => !v)}
             aria-expanded={abierto}
-            className="min-h-11 rounded-full bg-[#c0c6e2] px-5"
+            className="min-h-11 rounded-full bg-[#c0c6e2] px-5 max-[360px]:px-3"
           >
             Productos
           </button>
-          <a href="#simulador" className="px-4 py-3">Simulador</a>
-          <a href="#roles" className="px-4 py-3">Para quién</a>
+          <a href="#simulador" className="px-4 py-3 max-[360px]:px-2">Simulador</a>
+          <a href="#roles" className="px-4 py-3 max-[360px]:px-2">Para quién</a>
         </div>
-        <div className="flex items-center gap-2 text-[15px]">
-          <Link href="/ingresar" className="px-3 py-3 font-semibold">Ingresar</Link>
-          <Link href="/registro" className="rounded-full bg-[#111a45] px-5 py-3 font-bold text-white">Crear cuenta</Link>
+        <div className="flex items-center gap-0.5 whitespace-nowrap text-sm sm:gap-2 sm:text-[15px]">
+          <Link href="/ingresar" className="px-2.5 py-3 font-semibold max-[360px]:px-1.5 sm:px-3">Ingresar</Link>
+          <Link href="/registro" className="rounded-full bg-[#111a45] px-3.5 py-3 font-bold text-white max-[360px]:px-2.5 sm:px-5">Crear cuenta</Link>
         </div>
       </nav>
 

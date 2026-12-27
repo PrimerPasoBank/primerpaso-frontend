@@ -21,7 +21,7 @@ export default function Simulador() {
   ] as const;
 
   return (
-    <section id="simulador" className="scroll-mt-10 bg-brand px-6 py-24 text-white lg:py-32">
+    <section id="simulador" className="scroll-mt-10 bg-brand px-4 py-14 text-white sm:px-6 sm:py-24 lg:py-32">
       <div className="mx-auto grid max-w-[1240px] items-center gap-14 lg:grid-cols-2">
         <div>
           <h2 className="text-[clamp(2.75rem,6vw,5.5rem)] font-bold uppercase leading-[0.95] tracking-[-0.04em]">

@@ -8,12 +8,12 @@ const ROLES = [
 
 export default function Roles() {
   return (
-    <section id="roles" className="scroll-mt-10 bg-[#0c1334] px-6 py-24 text-white lg:py-28">
+    <section id="roles" className="scroll-mt-10 bg-[#0c1334] px-4 py-14 text-white sm:px-6 sm:py-24 lg:py-28">
       <div className="mx-auto max-w-[1100px]">
         <h2 className="text-center text-[clamp(2.5rem,5vw,4.25rem)] font-bold leading-[1.05] tracking-[-0.035em]">Elige cómo participas</h2>
         <div className="mt-14 grid gap-6 lg:grid-cols-3">
           {ROLES.map((r) => (
-            <Link key={r.titulo} href={r.href} className="flex min-h-[260px] flex-col justify-between gap-6 rounded-3xl bg-[#050920] p-7">
+            <Link key={r.titulo} href={r.href} className="flex min-h-[170px] sm:min-h-[260px] flex-col justify-between gap-6 rounded-3xl bg-[#050920] p-7">
               <div>
                 <h3 className="text-[28px] font-bold">{r.titulo}</h3>
                 <p className="mt-2 font-bold">{r.lema}</p>
