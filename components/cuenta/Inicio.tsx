@@ -14,13 +14,14 @@ import { aproximadoBs, tasaTexto, type Cotizacion } from "@/lib/negocio/cotizaci
 import { useSaldoOculto } from "@/lib/cuenta/privacidad";
 import { SECCIONES } from "@/lib/negocio/textos";
 import type { Movimiento } from "@/lib/pagos/describir";
-import type { MisPedidos } from "@/lib/familia/familia";
+import type { Pedido } from "@/lib/familia/familia";
 import type { ProximaCuota as TProximaCuota } from "@/lib/creditos/cuota";
 
-type Resumen = { activa: boolean; saldo: string; movimientos: Movimiento[]; proximaCuota?: TProximaCuota | null };
+/** Lo que la persona tiene que hacer; llega con el resumen, en el mismo pedido. */
+export type Pendientes = { pedidos: Pedido[]; identidad: "rechazada" | "en_revision" | null; sinPasskey: boolean };
+type Resumen = { activa: boolean; saldo: string; movimientos: Movimiento[]; proximaCuota?: TProximaCuota | null; pendientes?: Pendientes };
 
 const RESUMEN = "/api/cuenta/resumen";
-const PEDIDOS = "/api/familia/pedidos";
 const COTIZACION = "/api/cotizacion";
 
 /** Cotización USD→Bs: cambia pocas veces, se pide una vez cada 5 minutos. Si falla, no se muestra. */
@@ -85,20 +86,9 @@ export default function Inicio({ nombre, handle, perfilId }: { nombre: string; h
     [],
   );
 
-  // Se actualiza sola: al instante cuando llega o sale dinero.
-  useEnVivo(perfilId, ["account_movements", "transfers"], cargar);
-
-  // Pedidos de dinero de la familia. Si fallan, el Inicio sigue: no es lo principal.
-  const [pedidos, setPedidos] = useState<MisPedidos["recibidos"]>(() => enCache<MisPedidos>(PEDIDOS)?.recibidos ?? []);
-  const cargarPedidos = useCallback(
-    () =>
-      consultar<MisPedidos>(PEDIDOS).then(
-        (p) => setPedidos(p.recibidos),
-        () => {},
-      ),
-    [],
-  );
-  useEnVivo(perfilId, ["payment_requests"], cargarPedidos);
+  // Se actualiza sola: al instante cuando llega o sale dinero, o cuando te piden.
+  // Los pedidos por pagar vienen en el resumen: ya no hay un segundo pedido.
+  useEnVivo(perfilId, ["account_movements", "transfers", "payment_requests"], cargar);
 
   const [enteros, centavos] = datos ? partirMonto(stroopsATexto(BigInt(datos.saldo))) : ["", ""];
   const cotizacion = useCotizacion();
@@ -135,7 +125,7 @@ export default function Inicio({ nombre, handle, perfilId }: { nombre: string; h
         </Alerta>
       )}
 
-      <PedidosRecibidos lista={pedidos} alCambiar={cargarPedidos} />
+      <PedidosRecibidos lista={datos?.pendientes?.pedidos ?? []} alCambiar={cargar} />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-6">
