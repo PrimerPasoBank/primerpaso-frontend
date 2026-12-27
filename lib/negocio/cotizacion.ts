@@ -35,3 +35,17 @@ export const aproximadoBs = (stroops: bigint, c: Pick<Cotizacion, "bobPorUsd">) 
 
 /** "6.9600" → "6,96": la tasa sin ceros de más, con coma decimal. */
 export const tasaTexto = (bobPorUsd: string) => bobPorUsd.replace(/\.?0+$/, "").replace(".", ",");
+
+/**
+ * Lo que escribe el admin ("6,96" o "6.96") → la tasa como texto con punto,
+ * lista para /api/cotizacion. Mismos límites que el backend: de 1 a 100 y
+ * hasta 4 decimales.
+ */
+export function leerTasa(texto: string): { ok: true; tasa: string } | { ok: false; error: string } {
+  const limpio = texto.trim().replace(",", ".");
+  const m = /^(\d{1,3})(?:\.(\d{1,4}))?$/.exec(limpio);
+  if (!m) return { ok: false, error: "Escribe la cotización como 6,96 (hasta 4 decimales)" };
+  const n = Number(limpio);
+  if (n < 1 || n > 100) return { ok: false, error: "La cotización va de 1 a 100 Bs por dólar" };
+  return { ok: true, tasa: limpio };
+}

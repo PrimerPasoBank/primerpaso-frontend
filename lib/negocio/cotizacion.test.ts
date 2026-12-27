@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aCentavosBs, aproximadoBs, tasaTexto, textoBs } from "@/lib/negocio/cotizacion";
+import { aCentavosBs, aproximadoBs, leerTasa, tasaTexto, textoBs } from "@/lib/negocio/cotizacion";
 
 const USD = 10_000_000n;
 
@@ -36,5 +36,22 @@ describe("tasaTexto", () => {
     expect(tasaTexto("6.9600")).toBe("6,96");
     expect(tasaTexto("10.0000")).toBe("10");
     expect(tasaTexto("9.8550")).toBe("9,855");
+  });
+});
+
+describe("leerTasa", () => {
+  it("acepta coma o punto y devuelve la tasa con punto", () => {
+    expect(leerTasa("6,96")).toEqual({ ok: true, tasa: "6.96" });
+    expect(leerTasa(" 6.9612 ")).toEqual({ ok: true, tasa: "6.9612" });
+    expect(leerTasa("7")).toEqual({ ok: true, tasa: "7" });
+  });
+
+  it("rechaza lo que el backend también rechazaría", () => {
+    expect(leerTasa("6,96123").ok).toBe(false);
+    expect(leerTasa("0,5").ok).toBe(false);
+    expect(leerTasa("101").ok).toBe(false);
+    expect(leerTasa("seis").ok).toBe(false);
+    expect(leerTasa("").ok).toBe(false);
+    expect(leerTasa("6,9,6").ok).toBe(false);
   });
 });
