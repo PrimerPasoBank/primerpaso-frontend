@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Navegacion from "@/components/cuenta/Navegacion";
+import SinConexion from "@/components/comun/SinConexion";
 import { EsqueletoPantalla } from "@/components/cuenta/piezas";
 
 // Área del cliente en la web: barra lateral y contenido ancho. La app del
@@ -7,6 +8,7 @@ import { EsqueletoPantalla } from "@/components/cuenta/piezas";
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-cream">
+      <SinConexion />
       <Suspense>
         <Navegacion />
       </Suspense>
