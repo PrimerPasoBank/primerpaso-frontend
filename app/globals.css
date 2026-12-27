@@ -35,7 +35,7 @@
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-space);
 
-  --radius-nb: 1.1rem;
+  --radius-nb: 1.75rem;
 }
 
 html {
@@ -83,12 +83,8 @@ h3 {
 
 /* Tarjeta base: borde sutil + sombra suave. */
 .nb-card {
-  border: 1px solid var(--line);
   border-radius: var(--radius-nb);
   background: #ffffff;
-  box-shadow:
-    0 1px 2px rgba(16, 24, 40, 0.06),
-    0 4px 10px rgba(16, 24, 40, 0.07);
 }
 
 /* Borde sutil reutilizable. */
@@ -105,4 +101,53 @@ h3 {
 .nb-press:active {
   transform: scale(0.98);
   opacity: 0.92;
+}
+
+/* ---- Portada: cinta de palabras y entrada del teléfono ---- */
+.cinta {
+  animation: corre 24s linear infinite;
+}
+.sube {
+  animation: sube 1s 0.15s ease both;
+}
+@keyframes corre {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes sube {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinta,
+  .sube {
+    animation: none;
+  }
+}
+
+/* ---- Ingreso y registro: fondo oscuro del diseño ---- */
+.tema-oscuro {
+  --color-ink: #ffffff;
+  --color-line: #454c6b;
+  --color-cream: #182150;
+  --color-brandink: #8ea0ff;
+  background: radial-gradient(circle at 50% 0%, #142470, #020611 60%);
+  color: #ffffff;
+}
+.tema-oscuro input:not([type="checkbox"]):not([type="radio"]) {
+  background: #182150;
+  border-color: #2b356b;
+  color: #ffffff;
+}
+.tema-oscuro button[type="submit"],
+.tema-oscuro .boton-principal {
+  background: #2449f0;
+  color: #ffffff;
+}
+/* Botones secundarios sobre el fondo oscuro (Google). */
+.tema-oscuro button.bg-white {
+  background: transparent;
 }

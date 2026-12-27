@@ -22,7 +22,7 @@ export function Accion({ href, children, secundaria }: { href: string; children:
   return (
     <Link
       href={href}
-      className={`flex min-h-12 flex-1 items-center justify-center rounded-2xl px-4 font-semibold transition ${
+      className={`flex min-h-12 flex-1 items-center justify-center rounded-full px-4 font-semibold transition ${
         secundaria ? "border border-line bg-white text-ink hover:bg-cream" : "bg-brandink text-white hover:opacity-90"
       }`}
     >
@@ -37,7 +37,7 @@ export function BotonCopiar({ texto, children }: { texto: string; children: stri
     <button
       type="button"
       onClick={async () => setEstado((await copiar(texto)) ? "ok" : "no")}
-      className="min-h-11 rounded-2xl border border-line bg-white px-4 text-sm font-semibold text-ink hover:bg-cream"
+      className="min-h-11 rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink hover:bg-cream"
     >
       <span aria-live="polite">{estado === "ok" ? "Copiado" : estado === "no" ? "No se pudo copiar" : children}</span>
     </button>

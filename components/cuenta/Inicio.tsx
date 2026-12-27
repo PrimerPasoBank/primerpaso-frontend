@@ -75,12 +75,12 @@ export default function Inicio({ nombre }: { nombre: string }) {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-6">
-          <section aria-label="Tu saldo" className="rounded-3xl bg-ink p-6 text-white sm:p-8">
-            <p className="text-sm text-white/60">Saldo disponible</p>
+          <section aria-label="Tu saldo" className="rounded-[1.75rem] bg-brand p-6 text-white sm:p-8">
+            <p className="text-sm text-white/85">Saldo disponible</p>
             {datos ? (
               <p className="mt-2 whitespace-nowrap font-display font-bold tracking-tight tabular-nums">
                 <span className="text-5xl sm:text-6xl">$ {enteros}</span>
-                {centavos && <span className="text-2xl text-white/60 sm:text-3xl">,{centavos}</span>}
+                {centavos && <span className="text-2xl text-white/85 sm:text-3xl">,{centavos}</span>}
               </p>
             ) : (
               <p className="mt-2" role="status">
@@ -88,15 +88,15 @@ export default function Inicio({ nombre }: { nombre: string }) {
                 <span className="sr-only">Buscando tu saldo…</span>
               </p>
             )}
-            <p className="mt-2 text-sm text-white/60">En dólares, listo para enviar al instante</p>
+            <p className="mt-2 text-sm text-white/85">En dólares, listo para enviar al instante</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/app/enviar" className="inline-flex min-h-11 items-center rounded-xl bg-brand px-6 font-semibold text-white hover:bg-brandink">
+              <Link href="/app/enviar" className="inline-flex min-h-12 items-center rounded-full bg-accent px-6 font-bold text-ink hover:opacity-90">
                 Enviar
               </Link>
-              <Link href="/app/recibir" className="inline-flex min-h-11 items-center rounded-xl bg-white/10 px-6 font-semibold text-white hover:bg-white/20">
+              <Link href="/app/recibir" className="inline-flex min-h-12 items-center rounded-full bg-cream px-6 font-bold text-ink hover:opacity-90">
                 Recibir
               </Link>
-              <Link href="/app/cobrar" className="inline-flex min-h-11 items-center rounded-xl bg-white/10 px-6 font-semibold text-white hover:bg-white/20">
+              <Link href="/app/cobrar" className="inline-flex min-h-12 items-center rounded-full bg-cream px-6 font-bold text-ink hover:opacity-90">
                 Cobrar
               </Link>
             </div>

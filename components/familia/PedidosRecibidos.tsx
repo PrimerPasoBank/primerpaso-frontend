@@ -46,7 +46,7 @@ export default function PedidosRecibidos({ lista, alCambiar }: { lista: Pedido[]
             <div className="flex gap-2">
               <Link
                 href={`/pagar/${p.codigo}`}
-                className="inline-flex min-h-11 items-center rounded-2xl bg-brandink px-5 text-sm font-semibold text-white hover:opacity-90"
+                className="inline-flex min-h-11 items-center rounded-full bg-brandink px-5 text-sm font-semibold text-white hover:opacity-90"
               >
                 Pagar
               </Link>

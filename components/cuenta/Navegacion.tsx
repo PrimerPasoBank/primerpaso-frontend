@@ -60,7 +60,7 @@ export default function Navegacion() {
                     href={s.href}
                     aria-current={es ? "page" : undefined}
                     className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-brand ${
-                      es ? "bg-brand/10 text-brandink" : "text-ink/70 hover:bg-cream hover:text-ink"
+                      es ? "bg-brand/10 text-brandink shadow-[inset_4px_0_0_var(--color-accent)]" : "text-ink/70 hover:bg-cream hover:text-ink"
                     }`}
                   >
                     <Icono d={s.d} />

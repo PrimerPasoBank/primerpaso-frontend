@@ -28,7 +28,7 @@ export default function TopBar({
   }
 
   return (
-    <header className="border-b border-line bg-white">
+    <header className="border-b-[3px] border-accent bg-white">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
         <Link href="/">
           <Logo />

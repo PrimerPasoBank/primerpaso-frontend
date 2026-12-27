@@ -76,7 +76,7 @@ function Accion({ cobro, codigo, sesion }: { cobro: Cobro; codigo: string; sesio
       <div className="space-y-3">
         <Link
           href={ingresarYVolver(`/pagar/${codigo}`)}
-          className="flex min-h-12 items-center justify-center rounded-2xl bg-brandink px-5 font-semibold text-white hover:opacity-90"
+          className="flex min-h-12 items-center justify-center rounded-full bg-brandink px-5 font-semibold text-white hover:opacity-90"
         >
           Ingresar para pagar
         </Link>
@@ -93,7 +93,7 @@ function Accion({ cobro, codigo, sesion }: { cobro: Cobro; codigo: string; sesio
   if (sesion.esStaff) return <Alerta>Las cuentas del equipo no pagan cobros. Ingresa con tu cuenta de cliente.</Alerta>;
   if (sesion.pasoPendiente) {
     return (
-      <Link href="/registro" className="flex min-h-12 items-center justify-center rounded-2xl bg-brandink px-5 font-semibold text-white">
+      <Link href="/registro" className="flex min-h-12 items-center justify-center rounded-full bg-brandink px-5 font-semibold text-white">
         Termina de abrir tu cuenta para pagar
       </Link>
     );
