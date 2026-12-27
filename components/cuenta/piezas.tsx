@@ -117,13 +117,31 @@ export function Vacio({ titulo, texto, accion }: { titulo: string; texto: string
 
 export function EsqueletoPantalla() {
   return (
-    <div className="animate-pulse space-y-6" role="status" aria-label="Cargando tu cuenta">
-      <div className="h-9 w-56 rounded-lg bg-ink/10" />
+    <div className="animate-pulse space-y-8" role="status" aria-label="Cargando tu cuenta">
+      {/* Misma forma que el Inicio: saludo, tarjeta del saldo con sus 4 accesos, movimientos y la columna de la derecha. */}
+      <div className="space-y-2">
+        <div className="h-9 w-56 rounded-lg bg-ink/10" />
+        <div className="h-5 w-40 rounded-lg bg-ink/10" />
+      </div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="h-48 rounded-3xl bg-ink/10" />
+        <div className="min-w-0 space-y-6">
+          <div className="rounded-3xl bg-ink/15 p-6 sm:p-8">
+            <div className="h-4 w-28 rounded bg-ink/10" />
+            <div className="mt-3 h-12 w-48 rounded-xl bg-ink/10 sm:h-14" />
+            <div className="mt-8 grid grid-cols-4 gap-2 sm:max-w-md sm:gap-3">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="h-16 rounded-2xl bg-ink/10" />
+              ))}
+            </div>
+          </div>
+          <div className="space-y-3 rounded-3xl bg-ink/5 p-6">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-12 rounded-lg bg-ink/10" />
+            ))}
+          </div>
+        </div>
         <div className="h-48 rounded-3xl bg-ink/10" />
       </div>
-      <div className="h-64 rounded-3xl bg-ink/10" />
     </div>
   );
 }
