@@ -2,9 +2,8 @@
 // Ingreso o registro con Google (solo estudiantes y garantes). Se muestra
 // únicamente si Google está configurado en Supabase.
 import { useState } from "react";
-import { supabaseNavegador } from "@/lib/supabase/client";
+import { api } from "@/lib/comun/cliente";
 import { Alerta, Boton, Spinner } from "@/components/comun/ui";
-import { urlApi } from "@/lib/comun/url-api";
 
 export const GOOGLE_HABILITADO = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
 
@@ -16,12 +15,10 @@ export default function BotonGoogle({ texto = "Continuar con Google" }: { texto?
   async function entrar() {
     setError("");
     setCargando(true);
-    const { error } = await supabaseNavegador().auth.signInWithOAuth({
-      provider: "google",
-      // El backend cambia el código por la sesión y vuelve a esta web.
-      options: { redirectTo: urlApi("/auth/callback") },
-    });
-    if (error) {
+    try {
+      const { url } = await api<{ url: string }>("/api/auth/google", undefined, "POST");
+      window.location.assign(url);
+    } catch {
       setError("No se pudo abrir Google. Intenta de nuevo.");
       setCargando(false);
     }

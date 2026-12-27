@@ -1,30 +1,40 @@
 "use client";
 // Enlaces de email que traen la sesión en el #hash (ej. la invitación de un
-// operador). El servidor no ve el hash: aquí se abre la sesión en el navegador.
-import { useEffect, useState } from "react";
+// operador). El navegador lee el fragmento y el backend abre la sesión.
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { supabaseNavegador } from "@/lib/supabase/client";
 import { Alerta, Spinner } from "@/components/comun/ui";
-import { pedirApi } from "@/lib/comun/url-api";
+import { api } from "@/lib/comun/cliente";
+import type { UsuarioDeSesion } from "@/lib/sesion/usuario";
 
 async function abrirSesionDelHash(): Promise<string | null> {
   const p = new URLSearchParams(window.location.hash.slice(1));
   const access_token = p.get("access_token");
   const refresh_token = p.get("refresh_token");
   if (!access_token || !refresh_token) return null;
-  const { error } = await supabaseNavegador().auth.setSession({ access_token, refresh_token });
-  if (error) return null;
-  const { user } = await (await pedirApi("/api/auth/me")).json();
-  return user?.pasoPendiente ? "/registro" : "/panel";
+  window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  await api("/api/auth/confirmar", { access_token, refresh_token });
+  const { user } = await api<{ user: UsuarioDeSesion | null }>("/api/auth/me");
+  if (!user) return null;
+  if (user.pasoPendiente) return "/registro";
+  return user.esStaff ? "/panel" : "/app";
 }
 
 export default function ConfirmarPage() {
   const router = useRouter();
   const [fallo, setFallo] = useState(false);
+  const confirmacion = useRef<Promise<string | null> | null>(null);
 
   useEffect(() => {
-    abrirSesionDelHash().then((destino) => (destino ? router.replace(destino) : setFallo(true)));
+    confirmacion.current ??= abrirSesionDelHash().catch(() => null);
+    let activo = true;
+    void confirmacion.current.then((destino) => {
+      if (!activo) return;
+      if (destino) router.replace(destino);
+      else setFallo(true);
+    });
+    return () => { activo = false; };
   }, [router]);
 
   return (

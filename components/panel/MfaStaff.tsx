@@ -1,9 +1,9 @@
 "use client";
 // MFA del staff con Supabase (TOTP). La primera vez muestra el QR para
 // Google Authenticator, Authy, etc.; después solo pide el código de 6 dígitos.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { supabaseNavegador } from "@/lib/supabase/client";
+import { api } from "@/lib/comun/cliente";
 import { Alerta, Boton, Campo, Spinner, inputClase } from "@/components/comun/ui";
 import { Tarjeta } from "@/components/panel/comunes";
 
@@ -13,23 +13,6 @@ type Estado =
   | { fase: "verificar"; factorId: string }
   | { fase: "error"; mensaje: string };
 
-/** Busca un TOTP verificado; si no hay, crea uno nuevo (descarta los a medias). */
-async function preparar(): Promise<Estado> {
-  const mfa = supabaseNavegador().auth.mfa;
-  const { data, error } = await mfa.listFactors();
-  if (error) return { fase: "error", mensaje: "No se pudo leer tu MFA. Vuelve a ingresar." };
-  const verificado = data.totp.find((f) => f.status === "verified");
-  if (verificado) return { fase: "verificar", factorId: verificado.id };
-
-  for (const f of data.all.filter((f) => f.factor_type === "totp" && f.status === "unverified")) {
-    await mfa.unenroll({ factorId: f.id });
-  }
-  const nombre = "PrimerPaso " + new Date().toISOString().slice(0, 16);
-  const nuevo = await mfa.enroll({ factorType: "totp", friendlyName: nombre });
-  if (nuevo.error) return { fase: "error", mensaje: "No se pudo iniciar el MFA. Revisa que TOTP esté habilitado en Supabase." };
-  return { fase: "inscribir", factorId: nuevo.data.id, qr: nuevo.data.totp.qr_code, secreto: nuevo.data.totp.secret };
-}
-
 export function VerificacionMfa({ obligatoria }: { obligatoria: boolean }) {
   const router = useRouter();
   const [estado, setEstado] = useState<Estado>({ fase: "cargando" });
@@ -37,9 +20,18 @@ export function VerificacionMfa({ obligatoria }: { obligatoria: boolean }) {
   const [error, setError] = useState("");
   const [verificando, setVerificando] = useState(false);
   const [listo, setListo] = useState(false);
+  const preparacion = useRef<Promise<Estado> | null>(null);
 
   useEffect(() => {
-    preparar().then(setEstado);
+    preparacion.current ??= api<Estado>("/api/auth/mfa", undefined, "POST").catch((e: Error) => ({
+      fase: "error",
+      mensaje: e.message,
+    }));
+    let activo = true;
+    void preparacion.current.then((resultado) => {
+      if (activo) setEstado(resultado);
+    });
+    return () => { activo = false; };
   }, []);
 
   async function verificar(e: React.FormEvent) {
@@ -47,14 +39,15 @@ export function VerificacionMfa({ obligatoria }: { obligatoria: boolean }) {
     if (estado.fase !== "inscribir" && estado.fase !== "verificar") return;
     setError("");
     setVerificando(true);
-    const { error } = await supabaseNavegador().auth.mfa.challengeAndVerify({ factorId: estado.factorId, code: codigo });
-    setVerificando(false);
-    if (error) {
-      setError("Código incorrecto o vencido. Usa el código actual de tu app.");
-      return;
+    try {
+      await api("/api/auth/mfa", { factorId: estado.factorId, codigo }, "PUT");
+      setListo(true);
+      router.refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo verificar el código.");
+    } finally {
+      setVerificando(false);
     }
-    setListo(true);
-    router.refresh();
   }
 
   return (
