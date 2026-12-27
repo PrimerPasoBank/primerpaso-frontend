@@ -67,26 +67,23 @@ const pasos = [
 
 export default function ComoFunciona() {
   return (
-    <section id="como-funciona" className="border-y border-line bg-white py-20">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="inline-block rounded-full bg-sun/15 px-3 py-1 text-sm font-bold uppercase tracking-wide text-sun">
-            Cómo funciona
-          </p>
-          <h2 className="mt-4 text-3xl font-bold text-ink sm:text-4xl">
-            Cuatro pasos simples
+    <section id="como-funciona" className="scroll-mt-20 border-b border-[#dfe8dc] py-14 sm:py-20">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="max-w-2xl">
+          <h2 className="text-4xl font-bold leading-none tracking-[-0.05em] text-[#142e26] sm:text-5xl">
+            Cómo funciona el crédito
           </h2>
-          <p className="mt-4 text-lg font-medium text-ink/70">
+          <p className="mt-4 text-lg leading-relaxed text-[#43594f]">
             Tu ahorro vuelve a ti a medida que pagas. Si no pagas, solo se cobra
             lo que debes y el resto también vuelve a ti.
           </p>
         </div>
 
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-8 grid gap-4 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
           {pasos.map((p) => (
-            <div
+            <li
               key={p.n}
-              className="h-full rounded-2xl bg-cream p-6"
+              className="h-full rounded-[1.5rem] border border-[#dfe8dc] bg-white p-6"
             >
               <div className="flex items-center justify-between">
                 <span
@@ -96,15 +93,14 @@ export default function ComoFunciona() {
                     {p.icono}
                   </svg>
                 </span>
-                <span className="text-3xl font-bold text-ink/15">0{p.n}</span>
               </div>
               <h3 className="mt-4 text-lg font-bold text-ink">{p.titulo}</h3>
               <p className="mt-2 text-sm font-medium leading-relaxed text-ink/70">
                 {p.texto}
               </p>
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );

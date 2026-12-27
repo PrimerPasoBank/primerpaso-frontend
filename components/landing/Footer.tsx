@@ -2,8 +2,8 @@ import Logo from "@/components/comun/Logo";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-line bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+    <footer className="border-t border-[#dfe8dc] bg-[#eaf0e5]">
+      <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
         <div className="grid gap-8 md:grid-cols-4">
           <div className="md:col-span-2">
             <Logo />
@@ -20,6 +20,9 @@ export default function Footer() {
           <div>
             <h4 className="text-sm font-bold text-ink">Plataforma</h4>
             <ul className="mt-3 space-y-2 text-sm font-medium text-ink/60">
+              <li>
+                <a href="#cuenta" className="hover:text-brandink">Cuenta en dólares</a>
+              </li>
               <li>
                 <a href="#como-funciona" className="hover:text-brandink">
                   Cómo funciona

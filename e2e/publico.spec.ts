@@ -22,6 +22,28 @@ test("landing y simulador sin desbordamiento horizontal", async ({ page }, info)
   await page.screenshot({ path: info.outputPath("landing.png"), fullPage: true });
 });
 
+test("la portada enlaza a los servicios de la cuenta y valida el historial público", async ({ page }) => {
+  await page.goto("/");
+  const cuenta = page.locator("#cuenta");
+  await expect(cuenta.getByRole("link", { name: "Enviar", exact: true })).toHaveAttribute(
+    "href", "/ingresar?volver=%2Fapp%2Fenviar",
+  );
+  await expect(cuenta.getByRole("link", { name: "Ir a Familia" })).toHaveAttribute(
+    "href", "/ingresar?volver=%2Fapp%2Ffamilia",
+  );
+
+  const direccion = cuenta.getByLabel("Dirección pública de la cuenta");
+  await direccion.fill("invalida");
+  await cuenta.getByRole("button", { name: "Verificar", exact: true }).click();
+  await expect(cuenta.getByRole("alert")).toContainText("56 caracteres");
+
+  const cuentaStellar = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
+  await direccion.fill(cuentaStellar.toLowerCase());
+  await cuenta.getByRole("button", { name: "Verificar", exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/verificar/${cuentaStellar}$`));
+  await expect(page.getByRole("heading", { name: "Verificador de historial crediticio" })).toBeVisible();
+});
+
 test("ingreso muestra un error comprensible y permite volver a intentar", async ({ page }, info) => {
   await page.route("**/api/auth/login", (route) => route.fulfill({ status: 503, json: { error: "No se pudo conectar. Intenta de nuevo." } }));
   await page.goto("/ingresar");

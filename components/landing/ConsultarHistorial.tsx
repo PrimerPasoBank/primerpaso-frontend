@@ -1,0 +1,56 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { esDireccionStellar } from "@/lib/creditos/perfil";
+
+export default function ConsultarHistorial() {
+  const router = useRouter();
+  const [error, setError] = useState(false);
+
+  function consultar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    const datos = new FormData(evento.currentTarget);
+    const direccion = String(datos.get("direccion") ?? "").trim().toUpperCase();
+    if (!esDireccionStellar(direccion)) {
+      setError(true);
+      return;
+    }
+    router.push(`/verificar/${direccion}`);
+  }
+
+  return (
+    <article className="rounded-[1.75rem] border border-[#dfe8dc] bg-white p-6 sm:p-9">
+      <h3 className="text-2xl font-bold tracking-tight text-[#142e26] sm:text-3xl">Historial crediticio público</h3>
+      <p className="mt-3 max-w-md leading-relaxed text-[#43594f]">
+        Consulta los pagos y la credencial de buen pagador de una cuenta con su dirección pública.
+      </p>
+      <form onSubmit={consultar} className="mt-6">
+        <label htmlFor="direccion-historial" className="block text-sm font-semibold text-[#142e26]">
+          Dirección pública de la cuenta
+        </label>
+        <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+          <input
+            id="direccion-historial"
+            name="direccion"
+            placeholder="Empieza con G"
+            autoComplete="off"
+            spellCheck={false}
+            required
+            aria-invalid={error || undefined}
+            aria-describedby={error ? "error-direccion-historial" : undefined}
+            className="min-h-12 w-full min-w-0 rounded-xl border border-[#b6c8ba] bg-[#f5f7f0] px-3 font-mono text-base text-[#142e26]"
+          />
+          <button type="submit" className="min-h-12 rounded-full bg-[#d7ef91] px-5 font-bold text-[#142e26] transition hover:bg-[#cae77c]">
+            Verificar
+          </button>
+        </div>
+        {error && (
+          <p id="error-direccion-historial" role="alert" className="mt-2 text-sm font-medium text-red-700">
+            Revisa que la dirección empiece con G y tenga 56 caracteres válidos.
+          </p>
+        )}
+      </form>
+    </article>
+  );
+}

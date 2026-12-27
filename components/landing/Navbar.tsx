@@ -5,9 +5,9 @@ import Link from "next/link";
 import Logo from "@/components/comun/Logo";
 
 const enlaces = [
-  { href: "#como-funciona", label: "Cómo funciona" },
-  { href: "#beneficios", label: "Beneficios" },
-  { href: "#simulador", label: "Simulador" },
+  { href: "#cuenta", label: "Cuenta" },
+  { href: "#simulador", label: "Crédito" },
+  { href: "#beneficios", label: "Familia" },
   { href: "#faq", label: "Preguntas" },
 ];
 
@@ -15,19 +15,19 @@ export default function Navbar() {
   const [abierto, setAbierto] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-cream/90 backdrop-blur">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-[#dfe8dc] bg-[#f5f7f0]/95 backdrop-blur">
+      <nav aria-label="Navegación principal" className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3 sm:px-8">
         <Link href="/" aria-label="PrimerPaso, inicio">
           <Logo />
         </Link>
 
         {/* Enlaces de escritorio */}
-        <div className="hidden items-center gap-8 md:flex">
+        <div className="hidden items-center gap-7 md:flex">
           {enlaces.map((e) => (
             <a
               key={e.href}
               href={e.href}
-              className="text-sm font-bold text-ink/70 transition hover:text-brandink"
+              className="text-sm font-semibold text-[#43594f] transition hover:text-[#142e26]"
             >
               {e.label}
             </a>
@@ -37,15 +37,15 @@ export default function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           <Link
             href="/ingresar"
-            className="text-sm font-bold text-ink/70 transition hover:text-brandink"
+            className="rounded-full px-3 py-2 text-sm font-semibold text-[#43594f] transition hover:bg-[#e5ede2]"
           >
             Ingresar
           </Link>
           <Link
             href="/registro"
-            className="rounded-xl bg-brand px-4 py-2 text-sm font-bold text-white nb-shadow-sm nb-press"
+            className="rounded-full bg-[#18372b] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#285141]"
           >
-            Comenzar
+            Abrir cuenta
           </Link>
         </div>
 
@@ -53,7 +53,7 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setAbierto((v) => !v)}
-          className="grid h-10 w-10 place-items-center rounded-lg border border-line bg-white text-ink nb-shadow-sm md:hidden"
+          className="grid size-11 place-items-center rounded-full border border-[#d1ddd0] bg-white text-[#18372b] md:hidden"
           aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
           aria-expanded={abierto}
         >
@@ -79,14 +79,14 @@ export default function Navbar() {
 
       {/* Menú móvil desplegable */}
       {abierto && (
-        <div className="border-t border-line bg-cream md:hidden">
+        <div className="border-t border-[#dfe8dc] bg-[#f5f7f0] md:hidden">
           <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-3 sm:px-6">
             {enlaces.map((e) => (
               <a
                 key={e.href}
                 href={e.href}
                 onClick={() => setAbierto(false)}
-                className="rounded-lg px-3 py-2 text-sm font-bold text-ink hover:bg-white"
+                className="rounded-lg px-3 py-2.5 text-sm font-bold text-[#18372b] hover:bg-white"
               >
                 {e.label}
               </a>
@@ -94,15 +94,15 @@ export default function Navbar() {
             <div className="mt-2 flex gap-2">
               <Link
                 href="/ingresar"
-                className="flex-1 rounded-xl border border-line bg-white px-4 py-2 text-center text-sm font-bold text-ink nb-shadow-sm"
+                className="flex-1 rounded-full border border-[#d1ddd0] bg-white px-4 py-2.5 text-center text-sm font-bold text-[#18372b]"
               >
                 Ingresar
               </Link>
               <Link
                 href="/registro"
-                className="flex-1 rounded-xl bg-brand px-4 py-2 text-center text-sm font-bold text-white nb-shadow-sm"
+                className="flex-1 rounded-full bg-[#18372b] px-4 py-2.5 text-center text-sm font-bold text-white"
               >
-                Comenzar
+                Abrir cuenta
               </Link>
             </div>
           </div>

@@ -1,127 +1,52 @@
+import Image from "next/image";
 import Link from "next/link";
 
 export default function Hero() {
   return (
-    <section className="relative overflow-hidden bg-cream">
-      {/* Manchas decorativas suaves */}
-      <div className="pointer-events-none absolute -right-10 top-10 hidden h-24 w-24 rounded-2xl bg-sun/40 blur-2xl lg:block" aria-hidden="true" />
-      <div className="pointer-events-none absolute -left-8 bottom-10 hidden h-16 w-16 rounded-full bg-coral/30 blur-2xl lg:block" aria-hidden="true" />
-
-      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-24">
-        {/* Texto */}
-        <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1 text-xs font-bold text-ink nb-shadow-sm">
-            <span className="h-2 w-2 rounded-full bg-lime" />
-            Tu ahorro en dólares es tu respaldo
-          </span>
-
-          <h1 className="mt-5 text-4xl font-bold leading-[1.1] text-ink sm:text-5xl">
-            Tu ahorro abre tu{" "}
-            <span className="inline-block rounded-lg bg-sun/30 px-2 text-brandink">
-              primer crédito
-            </span>
-          </h1>
-
-          <p className="mt-6 max-w-xl text-lg font-medium leading-relaxed text-ink/70">
-            Bloquea tus ahorros como garantía y recibe tu préstamo apenas lo
-            aprobamos (normalmente en menos de 24 h). Cada cuota que pagas te
-            devuelve parte de tu ahorro y construye tu historial crediticio. Pensado para estudiantes universitarios en
-            Bolivia.
-          </p>
-
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/registro"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3 text-base font-bold text-white nb-shadow nb-press"
-            >
-              Comenzar
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-                <path
-                  d="M5 12h14M13 6l6 6-6 6"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </Link>
-            <a
-              href="#simulador"
-              className="inline-flex items-center justify-center rounded-xl border border-line bg-white px-6 py-3 text-base font-bold text-ink nb-shadow nb-press"
-            >
-              Probar el simulador
-            </a>
-          </div>
-
-          <dl className="mt-10 grid max-w-md grid-cols-3 gap-3 text-center">
-            {[
-              { n: "80%", t: "de tu ahorro como préstamo", bg: "bg-sun/15" },
-              { n: "8%", t: "anual sobre saldo, sin sorpresas", bg: "bg-azure/15" },
-              { n: "100%", t: "verificable por cualquiera", bg: "bg-lime/15" },
-            ].map((s) => (
-              <div
-                key={s.t}
-                className={`rounded-xl ${s.bg} p-4`}
-              >
-                <dt className="text-2xl font-bold text-ink">{s.n}</dt>
-                <dd className="mt-1 text-xs font-semibold leading-snug text-ink/70">
-                  {s.t}
-                </dd>
-              </div>
-            ))}
-          </dl>
+    <section className="mx-auto grid max-w-7xl gap-8 px-5 pb-12 pt-8 sm:px-8 sm:pb-16 lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-12 lg:pb-20 lg:pt-10">
+      <div className="min-w-0 py-4 sm:py-10">
+        <p className="mb-5 flex items-center gap-2 text-sm font-semibold text-[#31594b]">
+          <span aria-hidden="true" className="size-2 rounded-full bg-[#56845e]" />
+          Versión de prueba · Sin dinero real
+        </p>
+        <h1 className="text-[clamp(2.85rem,7vw,6.25rem)] font-bold leading-[0.98] tracking-[-0.075em] text-[#142e26]">
+          Tu dinero.
+          <br />
+          Tu primer <span className="text-[#347455]">crédito.</span>
+        </h1>
+        <p className="mt-6 max-w-md text-lg leading-relaxed text-[#43594f] sm:text-xl">
+          Envía y cobra en dólares. Cuando llegue el momento, usa tu ahorro como respaldo para pedir tu primer crédito.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link
+            href="/registro"
+            className="inline-flex min-h-12 items-center gap-3 rounded-full bg-[#d7ef91] px-6 font-bold text-[#142e26] transition hover:bg-[#cae77c]"
+          >
+            Abrir mi cuenta <span aria-hidden="true">↗</span>
+          </Link>
+          <a
+            href="#simulador"
+            className="inline-flex min-h-12 items-center rounded-full border border-[#b6c8ba] px-6 font-bold text-[#142e26] transition hover:bg-[#e5ede2]"
+          >
+            Probar el simulador
+          </a>
         </div>
+      </div>
 
-        {/* Tarjeta ilustrativa */}
-        <div className="relative">
-          <div className="mx-auto w-full max-w-md rounded-2xl bg-white p-6 nb-shadow-lg">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-bold text-ink/60">Tu garantía</p>
-              <span className="rounded-full bg-lime/15 px-2.5 py-0.5 text-xs font-bold text-lime">
-                Bloqueada
-              </span>
-            </div>
-            <p className="mt-1 text-3xl font-bold text-ink">
-              <span className="text-lg font-bold text-ink/40">$</span> 1.250
-            </p>
-
-            <div className="my-5 flex items-center justify-center">
-              <div className="flex items-center gap-2 rounded-full bg-sun/15 px-3 py-1.5 text-xs font-bold text-sun">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                  <path
-                    d="M12 5v14M6 13l6 6 6-6"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                genera un crédito de
-              </div>
-            </div>
-
-            <div className="rounded-xl bg-brand p-5 text-white">
-              <p className="text-sm font-semibold text-white/90">Préstamo disponible</p>
-              <p className="mt-1 text-3xl font-bold">$ 1.000</p>
-              <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-white/25">
-                <div className="h-full w-1/3 rounded-full bg-white" />
-              </div>
-              <p className="mt-2 text-xs font-medium text-white/90">
-                Cada cuota te devuelve $ 125 y al terminar recuperas todo
-              </p>
-            </div>
-
-            <div className="mt-5 grid grid-cols-2 gap-3 text-center">
-              <div className="rounded-xl bg-cream p-3">
-                <p className="text-xs font-semibold text-ink/60">1ª de 10 cuotas</p>
-                <p className="text-lg font-bold text-ink">$ 106,67</p>
-              </div>
-              <div className="rounded-xl bg-cream p-3">
-                <p className="text-xs font-semibold text-ink/60">Puntaje</p>
-                <p className="text-lg font-bold text-brandink">+ sube</p>
-              </div>
-            </div>
-          </div>
+      <div className="relative isolate aspect-[5/4] overflow-hidden rounded-[1.75rem] bg-[#244638] sm:rounded-[2.75rem] lg:aspect-[7/8]">
+        <Image
+          src="/primerpaso-la-paz.webp"
+          alt="Una joven usa su celular al aire libre en La Paz, Bolivia"
+          fill
+          preload
+          sizes="(min-width: 1280px) 584px, (min-width: 1024px) 48vw, 95vw"
+          className="object-cover object-[50%_42%]"
+        />
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#10281f]/85 to-transparent px-5 pb-5 pt-14 sm:px-8 sm:pb-8">
+          <p className="flex items-center gap-2 text-sm font-semibold text-white">
+            <span aria-hidden="true" className="size-2 rounded-full bg-[#d7ef91]" />
+            Hecho en Bolivia
+          </p>
         </div>
       </div>
     </section>

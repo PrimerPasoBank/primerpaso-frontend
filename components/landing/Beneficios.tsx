@@ -35,20 +35,17 @@ function Check() {
 
 export default function Beneficios() {
   return (
-    <section id="beneficios" className="bg-cream py-20">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="inline-block rounded-full bg-azure/15 px-3 py-1 text-sm font-bold uppercase tracking-wide text-azure">
-            Beneficios
-          </p>
-          <h2 className="mt-4 text-3xl font-bold text-ink sm:text-4xl">
+    <section id="beneficios" className="scroll-mt-20 py-14 sm:py-20">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="max-w-2xl">
+          <h2 className="text-4xl font-bold leading-none tracking-[-0.05em] text-[#142e26] sm:text-5xl">
             Para ti y para tu familia
           </h2>
         </div>
 
-        <div className="mt-14 grid gap-6 lg:grid-cols-2">
+        <div className="mt-8 grid gap-4 sm:mt-12 lg:grid-cols-2">
           {/* Estudiantes */}
-          <div className="rounded-2xl bg-white p-8 nb-shadow-lg">
+          <div className="rounded-[1.75rem] border border-[#dfe8dc] bg-white p-6 sm:p-8">
             <div className="flex items-center gap-3">
               <span className="grid h-12 w-12 place-items-center rounded-xl bg-brand text-white">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -79,7 +76,7 @@ export default function Beneficios() {
           </div>
 
           {/* Familias garantes */}
-          <div className="rounded-2xl bg-white p-8 nb-shadow-lg">
+          <div className="rounded-[1.75rem] bg-[#e4eddf] p-6 sm:p-8">
             <div className="flex items-center gap-3">
               <span className="grid h-12 w-12 place-items-center rounded-xl bg-azure/15 text-azure">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none">

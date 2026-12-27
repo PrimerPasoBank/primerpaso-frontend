@@ -39,14 +39,11 @@ const preguntas = [
 
 export default function FAQ() {
   return (
-    <section id="faq" className="border-t border-line bg-cream py-20">
+    <section id="faq" className="scroll-mt-20 border-t border-[#dfe8dc] py-14 sm:py-20">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <div className="text-center">
-          <p className="inline-block rounded-full bg-grape/15 px-3 py-1 text-sm font-bold uppercase tracking-wide text-grape">
+          <h2 className="text-4xl font-bold leading-none tracking-[-0.05em] text-[#142e26] sm:text-5xl">
             Preguntas frecuentes
-          </p>
-          <h2 className="mt-4 text-3xl font-bold text-ink sm:text-4xl">
-            Lo que debes saber
           </h2>
         </div>
 
@@ -54,7 +51,7 @@ export default function FAQ() {
           {preguntas.map((p) => (
             <details
               key={p.q}
-              className="group rounded-xl bg-white p-5 nb-shadow-sm [&_svg]:open:rotate-45"
+              className="group rounded-2xl border border-[#dfe8dc] bg-white p-5 [&_svg]:open:rotate-45"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-bold text-ink">
                 {p.q}
