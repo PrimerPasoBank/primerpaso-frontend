@@ -10,7 +10,6 @@ import Pendientes from "@/components/cuenta/Pendientes";
 import ProximaCuota from "@/components/credito/ProximaCuota";
 import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
-import { useAlVolverLaConexion } from "@/lib/comun/conexion";
 import { partirMonto, stroopsATexto } from "@/lib/pagos/montos";
 import { aproximadoBs, tasaTexto, type Cotizacion } from "@/lib/negocio/cotizacion";
 import { useSaldoOculto } from "@/lib/cuenta/privacidad";
@@ -91,8 +90,6 @@ export default function Inicio({ nombre, handle, perfilId }: { nombre: string; h
   // Se actualiza sola: al instante cuando llega o sale dinero, o cuando te piden.
   // Los pedidos por pagar vienen en el resumen: ya no hay un segundo pedido.
   useEnVivo(perfilId, ["account_movements", "transfers", "payment_requests"], cargar);
-  // Si se cortó internet, al volver se pide de nuevo sin que la persona toque nada.
-  useAlVolverLaConexion(cargar);
 
   const [enteros, centavos] = datos ? partirMonto(stroopsATexto(BigInt(datos.saldo))) : ["", ""];
   const cotizacion = useCotizacion();

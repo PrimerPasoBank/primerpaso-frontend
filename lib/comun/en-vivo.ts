@@ -31,7 +31,8 @@ export function useEnVivo(perfilId: string | null | undefined, tablas: TablaEnVi
   });
   const clave = tablas.join(",");
 
-  // Respaldo: carga al montar, cada minuto con la pantalla visible y al volver a ella.
+  // Respaldo: carga al montar, cada minuto con la pantalla visible, al volver a
+  // ella y al recuperar internet (lo que pasó sin conexión no llegó por Realtime).
   useEffect(() => {
     let t: ReturnType<typeof setTimeout>;
     let cancelado = false;
@@ -41,12 +42,15 @@ export function useEnVivo(perfilId: string | null | undefined, tablas: TablaEnVi
       if (!cancelado) t = setTimeout(ciclo, RESPALDO_MS);
     };
     const alVolver = () => document.visibilityState === "visible" && void ciclo();
+    const alReconectar = () => void ciclo();
     void ciclo();
     document.addEventListener("visibilitychange", alVolver);
+    window.addEventListener("online", alReconectar);
     return () => {
       cancelado = true;
       clearTimeout(t);
       document.removeEventListener("visibilitychange", alVolver);
+      window.removeEventListener("online", alReconectar);
     };
   }, []);
 
