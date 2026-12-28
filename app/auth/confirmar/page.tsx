@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/idioma/idioma";
 // Enlaces de email que traen la sesión en el #hash (ej. la invitación de un
 // operador). El navegador lee el fragmento y el backend abre la sesión.
 import { useEffect, useRef, useState } from "react";
@@ -22,6 +23,7 @@ async function abrirSesionDelHash(): Promise<string | null> {
 }
 
 export default function ConfirmarPage() {
+  const t = useT();
   const router = useRouter();
   const [fallo, setFallo] = useState(false);
   const confirmacion = useRef<Promise<string | null> | null>(null);
@@ -41,10 +43,8 @@ export default function ConfirmarPage() {
     <main className="grid min-h-screen place-items-center px-4">
       {fallo ? (
         <div className="max-w-md space-y-3 text-center">
-          <Alerta tipo="error">El enlace no es válido o ya venció.</Alerta>
-          <Link href="/ingresar" className="font-semibold text-brandink">
-            Ir a ingresar
-          </Link>
+          <Alerta tipo="error">{t("El enlace no es válido o ya venció.")}</Alerta>
+          <Link href="/ingresar" className="font-semibold text-brandink">{t("Ir a ingresar")}</Link>
         </div>
       ) : (
         <Spinner className="h-6 w-6" />

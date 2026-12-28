@@ -1,3 +1,5 @@
+import { SelectorFlotante } from "@/lib/idioma/idioma";
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist_Mono, Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
@@ -38,6 +40,9 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-cream text-ink">
         {children}
+        <Suspense fallback={null}>
+          <SelectorFlotante />
+        </Suspense>
       </body>
     </html>
   );
