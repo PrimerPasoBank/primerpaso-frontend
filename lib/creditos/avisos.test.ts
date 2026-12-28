@@ -22,6 +22,8 @@ describe("textos de los avisos", () => {
 
   it("un envío recibido dice quién y cuánto", () => {
     expect(textoAviso({ type: "transfer_received", payload: { de: "Ana Rojas", stroops: "205000000" } })).toBe("Ana Rojas te envió $ 20,50.");
+    expect(textoAviso({ type: "transfer_received", payload: { de: "Ana Rojas", stroops: "205000000", nota: "Almuerzo" } })).toBe("Ana Rojas te envió $ 20,50: “Almuerzo”.");
+    expect(textoAviso({ type: "transfer_received", payload: { de: "Ana Rojas", stroops: "205000000", nota: null } })).toBe("Ana Rojas te envió $ 20,50.");
   });
 
   it("avisa al congelar y al descongelar la cuenta, sin asustar sobre el dinero", () => {
