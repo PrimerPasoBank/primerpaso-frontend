@@ -6,6 +6,8 @@ describe("vuelta después de ingresar", () => {
     expect(rutaDeVuelta("/pagar/Abcdefgh23")).toBe("/pagar/Abcdefgh23");
     expect(rutaDeVuelta("/app")).toBe("/app");
     expect(rutaDeVuelta("/app/cobrar")).toBe("/app/cobrar");
+    expect(rutaDeVuelta("/app/enviar?a=ana_rojas")).toBe("/app/enviar?a=ana_rojas");
+    expect(rutaDeVuelta("/app/enviar?a=ana&monto=10%2C50")).toBe("/app/enviar?a=ana&monto=10%2C50");
   });
 
   it.each([
@@ -16,6 +18,8 @@ describe("vuelta después de ingresar", () => {
     ["una ruta con más partes", "/pagar/Abcdefgh23/../../x"],
     ["el panel del equipo", "/panel"],
     ["nada", ""],
+    ["Enviar con otros parámetros", "/app/enviar?a=ana&volver=https://malo.example"],
+    ["Enviar con un monto raro", "/app/enviar?a=ana&monto=1e9"],
   ])("rechaza %s", (_, ruta) => {
     expect(rutaDeVuelta(ruta)).toBeNull();
   });

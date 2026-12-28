@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cuandoFue, saludo, tituloDeDia } from "@/lib/comun/tiempo";
+import { cuandoFue, fechaCompleta, saludo, tituloDeDia } from "@/lib/comun/tiempo";
 
 const ahora = new Date(2026, 11, 26, 18, 0);
 const local = (...p: [number, number, number, number, number]) => new Date(...p).toISOString();
@@ -32,5 +32,12 @@ describe("tituloDeDia", () => {
     expect(tituloDeDia(local(2026, 11, 25, 9, 0), ahora)).toBe("Ayer");
     expect(tituloDeDia(local(2026, 11, 23, 9, 0), ahora)).toBe("Miércoles 23 de diciembre");
     expect(tituloDeDia(local(2025, 11, 23, 9, 0), ahora)).toMatch(/^Martes 23 de diciembre de 2025$/);
+  });
+});
+
+describe("fechaCompleta", () => {
+  it("día, mes corto, año y hora de 24 h, sin punto en el mes", () => {
+    const t = fechaCompleta(new Date(2026, 11, 28, 8, 5).toISOString());
+    expect(t).toMatch(/^28 dic 2026, 08:05$/);
   });
 });

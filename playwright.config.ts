@@ -5,7 +5,8 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 15_000 },
   workers: 1,
-  use: { baseURL: "http://localhost:3200", trace: "retain-on-failure" },
+  // Sin animaciones ni desplazamiento suave: un clic nunca cae mientras la página se mueve.
+  use: { baseURL: "http://localhost:3200", trace: "retain-on-failure", reducedMotion: "reduce" },
   projects: [
     { name: "movil-pequeno", use: { viewport: { width: 320, height: 740 }, isMobile: true } },
     { name: "movil", use: { viewport: { width: 390, height: 844 }, isMobile: true } },

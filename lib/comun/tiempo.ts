@@ -64,3 +64,10 @@ export function tituloDeDia(iso: string, ahora = new Date()): string {
 
 /** Solo la hora, "14:05": para las filas de un día que ya tiene su título. */
 export const horaDe = (iso: string) => hora(new Date(iso));
+
+/** Fecha y hora completas para un recibo: "28 dic 2026, 08:00". No depende de hoy: se comparte. */
+export function fechaCompleta(iso: string): string {
+  const d = new Date(iso);
+  const fecha = new Intl.DateTimeFormat("es-BO", { day: "numeric", month: "short", year: "numeric" }).format(d).replace(".", "");
+  return `${fecha}, ${hora(d)}`;
+}

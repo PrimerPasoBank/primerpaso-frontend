@@ -9,6 +9,7 @@ import { RevisionKyc, RevisionSolicitudes } from "@/components/panel/PanelOperad
 import { Dato, Estado, LinkTx, Tarjeta, Vacio, fecha, usdc } from "@/components/panel/comunes";
 import Clientes from "@/components/panel/admin/Clientes";
 import Cotizacion from "@/components/panel/admin/Cotizacion";
+import LimiteDiario from "@/components/panel/admin/LimiteDiario";
 import Metricas from "@/components/panel/admin/Metricas";
 import Operacion from "@/components/panel/admin/Operacion";
 
@@ -58,6 +59,7 @@ export default function PanelAdmin({ nombre, adminId }: { nombre: string; adminI
         <div className="space-y-6">
           <Parametros />
           <Cotizacion />
+          <LimiteDiario />
         </div>
       )}
       {tab === "kyc" && <RevisionKyc />}

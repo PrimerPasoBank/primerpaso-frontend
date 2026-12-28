@@ -38,8 +38,11 @@
   --radius-nb: 1.75rem;
 }
 
-html {
-  scroll-behavior: smooth;
+/* Desplazamiento suave solo para quien no pidió reducir el movimiento. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {

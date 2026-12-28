@@ -8,12 +8,21 @@ import { api } from "@/lib/comun/cliente";
 
 export const passkeyDisponible = () => browserSupportsWebAuthn();
 
-/** Traduce los errores de la passkey a algo que la persona entienda. */
+/** Lo que se le dice a la persona según el error del navegador (DOMException.name). */
+const MENSAJES: Record<string, string> = {
+  NotAllowedError: "Cancelaste la passkey o se acabó el tiempo. Vuelve a intentarlo.",
+  AbortError: "Se interrumpió la passkey. Vuelve a intentarlo.",
+  SecurityError: "Tu navegador no deja usar la passkey en esta página. Abre PrimerPaso desde su dirección de siempre.",
+  NotSupportedError: "Este navegador no admite passkeys. Usa Chrome, Edge o Safari actualizados.",
+  InvalidStateError: "Esta passkey ya está creada en este dispositivo.",
+};
+
+/** Traduce los errores de la passkey a algo que la persona entienda, con qué hacer. */
 export function mensajeDePasskey(e: unknown): string {
-  if (e instanceof WebAuthnError || (e instanceof Error && e.name === "NotAllowedError")) {
-    return "Cancelaste la passkey o se acabó el tiempo. Vuelve a intentarlo.";
-  }
-  return e instanceof Error ? e.message : "No se pudo usar tu passkey.";
+  const nombre = e instanceof Error ? e.name : "";
+  if (MENSAJES[nombre]) return MENSAJES[nombre];
+  if (e instanceof WebAuthnError) return "No se pudo usar tu passkey. Vuelve a intentarlo.";
+  return e instanceof Error && e.message ? e.message : "No se pudo usar tu passkey.";
 }
 
 /** Crea la passkey y, con ella, la cuenta de dinero. Devuelve su dirección. */
