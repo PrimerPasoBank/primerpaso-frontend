@@ -7,6 +7,7 @@ import { Avatar } from "@/components/cuenta/piezas";
 import { api } from "@/lib/comun/cliente";
 import { consultar, enCache } from "@/lib/comun/consulta";
 import { normalizarHandle, validarHandle } from "@/lib/cuenta/usuario";
+import { useT } from "@/lib/idioma/idioma";
 
 export type Contacto = { handle: string; nombre: string };
 const RECIENTES = "/api/pagos/recientes";
@@ -49,6 +50,7 @@ function Fila({ c, onClick }: { c: Contacto; onClick: () => void }) {
 }
 
 export default function ElegirPersona({ onElegir }: { onElegir: (c: Contacto) => void }) {
+  const t = useT();
   const [recientes, setRecientes] = useState<Contacto[] | null>(() => enCache<{ personas: Contacto[] }>(RECIENTES)?.personas ?? null);
   const [texto, setTexto] = useState("");
   const [error, setError] = useState("");
@@ -66,14 +68,14 @@ export default function ElegirPersona({ onElegir }: { onElegir: (c: Contacto) =>
   async function buscar(e: React.FormEvent) {
     e.preventDefault();
     const v = validarHandle(texto);
-    if (!v.ok) return setError("Revisa el usuario: son de 3 a 20 letras, números o guion bajo");
+    if (!v.ok) return setError(t("Revisa el usuario: son de 3 a 20 letras, números o guion bajo"));
     setBuscando(true);
     try {
       const { usuario } = await api<{ usuario: Contacto & { esTuyo: boolean } }>(`/api/usuarios/buscar?handle=${v.handle}`);
       if (usuario.esTuyo) throw new Error("Ese es tu propio usuario");
       onElegir({ handle: usuario.handle, nombre: usuario.nombre });
     } catch (err) {
-      setError((err as Error).message);
+      setError(t((err as Error).message));
     } finally {
       setBuscando(false);
     }
@@ -86,7 +88,7 @@ export default function ElegirPersona({ onElegir }: { onElegir: (c: Contacto) =>
     <div className="space-y-6">
       <form onSubmit={buscar} className="space-y-3">
         <label htmlFor="handle" className="block font-semibold text-ink">
-          ¿A quién le envías?
+          {t("¿A quién le envías?")}
         </label>
         <input
           id="handle"
@@ -96,7 +98,7 @@ export default function ElegirPersona({ onElegir }: { onElegir: (c: Contacto) =>
             setError("");
             setTexto(normalizarHandle(e.target.value));
           }}
-          placeholder="Busca su @usuario"
+          placeholder={t("Busca su @usuario")}
           autoCapitalize="none"
           autoCorrect="off"
           autoComplete="off"
@@ -105,19 +107,19 @@ export default function ElegirPersona({ onElegir }: { onElegir: (c: Contacto) =>
           aria-describedby="handle-ayuda"
         />
         <p id="handle-ayuda" className="text-sm text-ink/60">
-          Escribe las primeras letras y elige. Si no aparece, escribe el usuario completo y presiona Enter.
+          {t("Escribe las primeras letras y elige. Si no aparece, escribe el usuario completo y presiona Enter.")}
         </p>
         {error && <Alerta tipo="error">{error}</Alerta>}
         {texto.length >= 3 && (
           <Boton type="submit" variant="secondary" className="min-h-11 w-full" disabled={buscando}>
-            {buscando && <Spinner />} Buscar @{texto}
+            {buscando && <Spinner />} {t("Buscar @{0}", { 0: texto })}
           </Boton>
         )}
       </form>
 
       {nuevos.length > 0 && (
-        <section aria-label="Sugerencias">
-          <h2 className="mb-2 text-sm font-semibold text-ink/60">Usuarios que empiezan con “{texto}”</h2>
+        <section aria-label={t("Sugerencias")}>
+          <h2 className="mb-2 text-sm font-semibold text-ink/60">{t("Usuarios que empiezan con “{0}”", { 0: texto })}</h2>
           <ul>
             {nuevos.map((c) => (
               <li key={c.handle}>
@@ -128,8 +130,8 @@ export default function ElegirPersona({ onElegir }: { onElegir: (c: Contacto) =>
         </section>
       )}
 
-      <section aria-label="Recientes">
-        <h2 className="mb-2 text-sm font-semibold text-ink/60">Recientes</h2>
+      <section aria-label={t("Recientes")}>
+        <h2 className="mb-2 text-sm font-semibold text-ink/60">{t("Recientes")}</h2>
         {recientes === null ? (
           <div className="space-y-2" aria-hidden="true">
             {[0, 1, 2].map((i) => (
@@ -145,7 +147,7 @@ export default function ElegirPersona({ onElegir }: { onElegir: (c: Contacto) =>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-ink/60">{texto ? "Nadie de tus recientes coincide." : "Aquí aparecerán las personas a las que les envíes."}</p>
+          <p className="text-sm text-ink/60">{t(texto ? "Nadie de tus recientes coincide." : "Aquí aparecerán las personas a las que les envíes.")}</p>
         )}
       </section>
     </div>

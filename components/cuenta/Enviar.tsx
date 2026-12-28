@@ -10,6 +10,7 @@ import ElegirMonto from "@/components/cuenta/enviar/ElegirMonto";
 import Revisar from "@/components/cuenta/enviar/Revisar";
 import Recibo from "@/components/cuenta/enviar/Recibo";
 import { SECCIONES } from "@/lib/negocio/textos";
+import { useT } from "@/lib/idioma/idioma";
 import { api } from "@/lib/comun/cliente";
 import { consultar } from "@/lib/comun/consulta";
 import { validarHandle } from "@/lib/cuenta/usuario";
@@ -20,6 +21,7 @@ type Paso = "persona" | "monto" | "revisar" | "resultado";
 const NUMERO: Record<Exclude<Paso, "resultado">, number> = { persona: 1, monto: 2, revisar: 3 };
 
 export default function Enviar({ inicial }: { inicial?: { handle?: string; monto?: string } }) {
+  const t = useT();
   const [paso, setPaso] = useState<Paso>("persona");
   const [saldo, setSaldo] = useState<bigint | null>(null);
   const [para, setPara] = useState<Contacto | null>(null);
@@ -42,13 +44,13 @@ export default function Enviar({ inicial }: { inicial?: { handle?: string; monto
     if (!v.ok) return;
     api<{ usuario: Contacto & { esTuyo: boolean } }>(`/api/usuarios/buscar?handle=${v.handle}`).then(
       ({ usuario }) => {
-        if (usuario.esTuyo) return setError("Ese QR es tuyo: compártelo para que te envíen a ti.");
+        if (usuario.esTuyo) return setError(t("Ese QR es tuyo: compártelo para que te envíen a ti."));
         setPara({ handle: usuario.handle, nombre: usuario.nombre });
         setPaso("monto");
       },
-      (e) => setError((e as Error).message),
+      (e) => setError(t((e as Error).message)),
     );
-  }, [inicial?.handle]);
+  }, [inicial?.handle, t]);
 
   // Cada paso empieza arriba: si no, el recibo aparece con el título fuera de la pantalla.
   useEffect(() => {
@@ -80,7 +82,7 @@ export default function Enviar({ inicial }: { inicial?: { handle?: string; monto
       setEnvio(e);
       setPaso("resultado");
     } catch (err) {
-      setError((err as Error).message);
+      setError(t((err as Error).message));
     } finally {
       setFirmando(false);
     }
@@ -113,10 +115,10 @@ export default function Enviar({ inicial }: { inicial?: { handle?: string; monto
   const revision = revisarMonto(monto, saldo);
   return (
     <>
-      <Encabezado titulo={SECCIONES.enviar.nombre} detalle={SECCIONES.enviar.detalle} />
+      <Encabezado titulo={SECCIONES.enviar.nombre} detalle={t(SECCIONES.enviar.detalle)} />
       {paso !== "resultado" && (
         <p className="-mt-4 mb-6 text-sm font-semibold text-brandink" aria-live="polite">
-          Paso {NUMERO[paso]} de 3
+          {t("Paso {0} de {1}", { 0: NUMERO[paso], 1: 3 })}
         </p>
       )}
       {paso === "persona" && error && (
