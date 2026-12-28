@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/idioma/idioma";
 // Atención a clientes: buscar por @usuario, correo, cuenta, id o nombre; ver
 // el detalle y congelar la cuenta ante un reclamo. Descongelar es de un admin.
 import { useCallback, useEffect, useState } from "react";
@@ -9,6 +10,7 @@ import { cortarDir } from "@/lib/comun/format";
 import { dinero, nombreDeRol, type ClienteEncontrado, type DetalleCliente } from "@/lib/panel/equipo";
 
 export default function Clientes({ esAdmin }: { esAdmin: boolean }) {
+  const t = useT();
   const [q, setQ] = useState("");
   const [lista, setLista] = useState<ClienteEncontrado[] | null>(null);
   const [elegido, setElegido] = useState<string | null>(null);
@@ -32,20 +34,19 @@ export default function Clientes({ esAdmin }: { esAdmin: boolean }) {
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-      <Tarjeta titulo="Buscar cliente">
+      <Tarjeta titulo={t("Buscar cliente")}>
         <form onSubmit={buscar} className="space-y-3" role="search">
-          <Campo label="Usuario, correo, cuenta o nombre" htmlFor="buscar-cliente" hint="Ej.: @ana_rojas, ana@correo.com o Rojas">
+          <Campo label={t("Usuario, correo, cuenta o nombre")} htmlFor="buscar-cliente" hint={t("Ej.: @ana_rojas, ana@correo.com o Rojas")}>
             <input id="buscar-cliente" className={inputClase} value={q} onChange={(e) => setQ(e.target.value)} autoComplete="off" />
           </Campo>
-          {error && <Alerta tipo="error">{error}</Alerta>}
+          {error && <Alerta tipo="error">{t(error)}</Alerta>}
           <Boton type="submit" className="w-full" disabled={buscando || !q.trim()}>
-            {buscando && <Spinner />} Buscar
-          </Boton>
+            {buscando && <Spinner />}{" "}{t("Buscar")}</Boton>
         </form>
         {lista && (
           <div className="mt-5">
             {lista.length === 0 ? (
-              <Vacio>No encontramos a nadie con eso.</Vacio>
+              <Vacio>{t("No encontramos a nadie con eso.")}</Vacio>
             ) : (
               <ul className="divide-y divide-line">
                 {lista.map((c) => (
@@ -57,10 +58,10 @@ export default function Clientes({ esAdmin }: { esAdmin: boolean }) {
                       className={`flex w-full items-center justify-between gap-3 rounded-xl px-2 py-3 text-left hover:bg-cream ${elegido === c.id ? "bg-cream" : ""}`}
                     >
                       <span className="min-w-0">
-                        <span className="block truncate font-semibold text-ink">{c.nombre ?? "Sin nombre"}</span>
+                        <span className="block truncate font-semibold text-ink">{c.nombre ?? t("Sin nombre")}</span>
                         <span className="block truncate text-xs text-ink/60">{c.handle ? `@${c.handle}` : c.email}</span>
                       </span>
-                      {c.congelada ? <Estado status="frozen" /> : c.esEquipo ? <span className="text-xs text-ink/50">Equipo</span> : null}
+                      {c.congelada ? <Estado status="frozen" /> : c.esEquipo ? <span className="text-xs text-ink/50">{t("Equipo")}</span> : null}
                     </button>
                   </li>
                 ))}
@@ -74,7 +75,7 @@ export default function Clientes({ esAdmin }: { esAdmin: boolean }) {
         <Detalle key={elegido} id={elegido} esAdmin={esAdmin} onCambio={(id, congelada) => setLista((l) => l?.map((c) => (c.id === id ? { ...c, congelada } : c)) ?? l)} />
       ) : (
         <Tarjeta>
-          <Vacio>Busca y elige un cliente para ver su cuenta.</Vacio>
+          <Vacio>{t("Busca y elige un cliente para ver su cuenta.")}</Vacio>
         </Tarjeta>
       )}
     </div>
@@ -82,6 +83,7 @@ export default function Clientes({ esAdmin }: { esAdmin: boolean }) {
 }
 
 function Detalle({ id, esAdmin, onCambio }: { id: string; esAdmin: boolean; onCambio: (id: string, congelada: boolean) => void }) {
+  const t = useT();
   const [d, setD] = useState<DetalleCliente | null>(null);
   const [error, setError] = useState("");
 
@@ -93,7 +95,7 @@ function Detalle({ id, esAdmin, onCambio }: { id: string; esAdmin: boolean; onCa
     void recargar();
   }, [recargar]);
 
-  if (error) return <Tarjeta><Alerta tipo="error">{error}</Alerta></Tarjeta>;
+  if (error) return <Tarjeta><Alerta tipo="error">{t(error)}</Alerta></Tarjeta>;
   if (!d) return <Tarjeta><Spinner className="h-6 w-6 text-ink/40" /></Tarjeta>;
 
   return (
@@ -101,21 +103,21 @@ function Detalle({ id, esAdmin, onCambio }: { id: string; esAdmin: boolean; onCa
       <Tarjeta>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <h2 className="truncate font-display text-2xl font-bold text-ink">{d.nombre ?? "Sin nombre"}</h2>
+            <h2 className="truncate font-display text-2xl font-bold text-ink">{d.nombre ?? t("Sin nombre")}</h2>
             <p className="text-sm text-ink/60">
               {d.handle ? `@${d.handle} · ` : ""}
-              {d.email} · {nombreDeRol(d.rol)}
+              {d.email} · {t(nombreDeRol(d.rol))}
             </p>
           </div>
           {d.congelamiento ? <Estado status="frozen" /> : <Estado status="active_account" />}
         </div>
         <div className="mt-6 grid gap-4 sm:grid-cols-4">
-          <Dato label="Saldo" valor={d.saldo === null ? "Sin dato" : dinero(d.saldo)} destacado />
-          <Dato label="Cuenta" valor={d.cuenta ? cortarDir(d.cuenta) : "Sin cuenta"} sub={d.cuentaConPasskey ? "Con passkey" : d.cuenta ? "Clásica" : undefined} />
-          <Dato label="Identidad" valor={d.kyc ? <Estado status={d.kyc} /> : "Sin enviar"} />
-          <Dato label="Préstamos" valor={`${d.prestamos.activos} activos`} sub={`${d.prestamos.total} en total`} />
+          <Dato label={t("Saldo")} valor={d.saldo === null ? t("Sin dato") : dinero(d.saldo)} destacado />
+          <Dato label={t("Cuenta")} valor={d.cuenta ? cortarDir(d.cuenta) : t("Sin cuenta")} sub={d.cuentaConPasskey ? t("Con passkey") : d.cuenta ? t("Clásica") : undefined} />
+          <Dato label={t("Identidad")} valor={d.kyc ? <Estado status={d.kyc} /> : t("Sin enviar")} />
+          <Dato label={t("Préstamos")} valor={t("{0} activos", { 0: d.prestamos.activos })} sub={t("{0} en total", { 0: d.prestamos.total })} />
         </div>
-        <p className="mt-4 text-xs text-ink/50">Cliente desde {fecha(d.desde)}. Esta consulta queda en la auditoría.</p>
+        <p className="mt-4 text-xs text-ink/50">{t("Cliente desde {0}. Esta consulta queda en la auditoría.", { 0: fecha(d.desde) })}</p>
       </Tarjeta>
 
       {!d.esEquipo && (
@@ -130,16 +132,16 @@ function Detalle({ id, esAdmin, onCambio }: { id: string; esAdmin: boolean; onCa
       )}
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <Tarjeta titulo="Últimos envíos">
+        <Tarjeta titulo={t("Últimos envíos")}>
           {d.envios.length === 0 ? (
-            <Vacio>Sin envíos.</Vacio>
+            <Vacio>{t("Sin envíos.")}</Vacio>
           ) : (
             <ul className="divide-y divide-line text-sm">
               {d.envios.map((e) => (
                 <li key={e.id} className="flex items-center justify-between gap-3 py-2.5">
                   <span className="min-w-0">
-                    <span className="block font-semibold text-ink">{e.sale ? "Envió" : "Recibió"} {dinero(e.stroops)}</span>
-                    <span className="block truncate text-xs text-ink/60">{e.nota ?? fecha(e.fecha)}</span>
+                    <span className="block font-semibold text-ink">{e.sale ? t("Envió") : t("Recibió")} {t(dinero(e.stroops))}</span>
+                    <span className="block truncate text-xs text-ink/60">{t(e.nota) ?? fecha(e.fecha)}</span>
                   </span>
                   <Estado status={e.estado} />
                 </li>
@@ -147,16 +149,16 @@ function Detalle({ id, esAdmin, onCambio }: { id: string; esAdmin: boolean; onCa
             </ul>
           )}
         </Tarjeta>
-        <Tarjeta titulo="Últimos cobros">
+        <Tarjeta titulo={t("Últimos cobros")}>
           {d.cobros.length === 0 ? (
-            <Vacio>Sin cobros.</Vacio>
+            <Vacio>{t("Sin cobros.")}</Vacio>
           ) : (
             <ul className="divide-y divide-line text-sm">
               {d.cobros.map((c) => (
                 <li key={c.codigo} className="flex items-center justify-between gap-3 py-2.5">
                   <span className="min-w-0">
-                    <span className="block truncate font-semibold text-ink">{c.concepto}</span>
-                    <span className="block text-xs text-ink/60">{c.stroops === null ? "Monto libre" : dinero(c.stroops)} · {fecha(c.fecha)}</span>
+                    <span className="block truncate font-semibold text-ink">{t(c.concepto)}</span>
+                    <span className="block text-xs text-ink/60">{c.stroops === null ? t("Monto libre") : dinero(c.stroops)} · {fecha(c.fecha)}</span>
                   </span>
                   <Estado status={c.estado} />
                 </li>
@@ -170,6 +172,7 @@ function Detalle({ id, esAdmin, onCambio }: { id: string; esAdmin: boolean; onCa
 }
 
 function Congelamiento({ d, esAdmin, onListo }: { d: DetalleCliente; esAdmin: boolean; onListo: () => Promise<void> }) {
+  const t = useT();
   const [motivo, setMotivo] = useState("");
   const [error, setError] = useState("");
   const [ocupado, setOcupado] = useState(false);
@@ -190,25 +193,22 @@ function Congelamiento({ d, esAdmin, onListo }: { d: DetalleCliente; esAdmin: bo
 
   if (d.congelamiento) {
     return (
-      <Tarjeta titulo="Cuenta congelada">
-        <p className="text-sm text-ink/80">
-          Desde {fecha(d.congelamiento.desde)}
-          {d.congelamiento.por ? `, por ${d.congelamiento.por}` : ""}. Motivo: <strong>{d.congelamiento.motivo}</strong>
+      <Tarjeta titulo={t("Cuenta congelada")}>
+        <p className="text-sm text-ink/80">{t("Desde {0}", { 0: fecha(d.congelamiento.desde) })}{d.congelamiento.por ? t(", por {0}", { 0: d.congelamiento.por }) : ""}{t(". Motivo:")}{" "}<strong>{t(d.congelamiento.motivo)}</strong>
         </p>
-        <p className="mt-2 text-sm text-ink/60">No puede enviar, cobrar, pedir préstamos ni rescatar su garantía. Sí puede recibir y pagar cuotas.</p>
-        {error && <div className="mt-3"><Alerta tipo="error">{error}</Alerta></div>}
+        <p className="mt-2 text-sm text-ink/60">{t("No puede enviar, cobrar, pedir préstamos ni rescatar su garantía. Sí puede recibir y pagar cuotas.")}</p>
+        {error && <div className="mt-3"><Alerta tipo="error">{t(error)}</Alerta></div>}
         {esAdmin ? (
           <Boton className="mt-4" variant="secondary" disabled={ocupado} onClick={() => void hacer(`/api/admin/clientes/${d.id}/descongelar`)}>
-            {ocupado && <Spinner />} Descongelar
-          </Boton>
+            {ocupado && <Spinner />}{" "}{t("Descongelar")}</Boton>
         ) : (
-          <p className="mt-4 text-sm text-ink/60">Para descongelarla, pídeselo a un admin.</p>
+          <p className="mt-4 text-sm text-ink/60">{t("Para descongelarla, pídeselo a un admin.")}</p>
         )}
       </Tarjeta>
     );
   }
   return (
-    <Tarjeta titulo="Congelar la cuenta">
+    <Tarjeta titulo={t("Congelar la cuenta")}>
       <form
         className="space-y-3"
         onSubmit={(e) => {
@@ -216,14 +216,13 @@ function Congelamiento({ d, esAdmin, onListo }: { d: DetalleCliente; esAdmin: bo
           void hacer(`/api/admin/clientes/${d.id}/congelar`, { motivo });
         }}
       >
-        <p className="text-sm text-ink/60">Ante un reclamo o una sospecha de fraude. El cliente recibe un aviso y su dinero no se mueve.</p>
-        <Campo label="Motivo" htmlFor="motivo-congelar" hint="Lo ve el equipo y queda en la auditoría.">
+        <p className="text-sm text-ink/60">{t("Ante un reclamo o una sospecha de fraude. El cliente recibe un aviso y su dinero no se mueve.")}</p>
+        <Campo label={t("Motivo")} htmlFor="motivo-congelar" hint={t("Lo ve el equipo y queda en la auditoría.")}>
           <input id="motivo-congelar" className={inputClase} value={motivo} maxLength={300} onChange={(e) => setMotivo(e.target.value)} required />
         </Campo>
-        {error && <Alerta tipo="error">{error}</Alerta>}
+        {error && <Alerta tipo="error">{t(error)}</Alerta>}
         <Boton type="submit" variant="coral" disabled={ocupado || motivo.trim().length < 3}>
-          {ocupado && <Spinner />} Congelar cuenta
-        </Boton>
+          {ocupado && <Spinner />}{" "}{t("Congelar cuenta")}</Boton>
       </form>
     </Tarjeta>
   );

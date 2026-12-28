@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/idioma/idioma";
 // Navegación de la cuenta en la web: barra lateral fija en escritorio y, en
 // pantallas angostas, NavegacionCelular. La app del celular es
 // aparte (primerpaso-mobile).
@@ -57,6 +58,7 @@ function Icono({ d }: { d: string }) {
 }
 
 export default function Navegacion() {
+  const t = useT();
   const ruta = usePathname();
   const router = useRouter();
   useAtajos(router.push);
@@ -71,10 +73,10 @@ export default function Navegacion() {
     <>
       {/* Escritorio */}
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r border-line bg-white px-4 py-6 lg:flex">
-        <Link href="/app" className="px-2" aria-label="PrimerPaso, ir a Inicio">
+        <Link href="/app" className="px-2" aria-label={t("PrimerPaso, ir a Inicio")}>
           <Logo />
         </Link>
-        <nav aria-label="Principal" className="mt-10 flex-1">
+        <nav aria-label={t("Principal")} className="mt-10 flex-1">
           <ul className="space-y-1">
             {SECCIONES.map((s) => {
               const es = activa(ruta, s.href);
@@ -84,13 +86,13 @@ export default function Navegacion() {
                     href={s.href}
                     aria-current={es ? "page" : undefined}
                     aria-keyshortcuts={teclaDe(s.href) ? `g ${teclaDe(s.href)}` : undefined}
-                    title={teclaDe(s.href) ? `Atajo: g y luego ${teclaDe(s.href)}` : undefined}
+                    title={teclaDe(s.href) ? t("Atajo: g y luego {0}", { 0: teclaDe(s.href) }) : undefined}
                     className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-brand ${
                       es ? "bg-brand/10 text-brandink shadow-[inset_4px_0_0_var(--color-accent)]" : "text-ink/70 hover:bg-cream hover:text-ink"
                     }`}
                   >
                     <Icono d={s.d} />
-                    {s.txt}
+                    {t(s.txt)}
                   </Link>
                 </li>
               );
@@ -103,16 +105,14 @@ export default function Navegacion() {
           className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold text-ink/60 hover:bg-cream hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand aria-[current=page]:text-brandink"
         >
           <Icono d="M12 17h.01M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 4M12 21a9 9 0 100-18 9 9 0 000 18z" />
-          {S.ayuda.nombre}
+          {t(S.ayuda.nombre)}
         </Link>
         <button
           type="button"
           onClick={() => void salir()}
           className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold text-ink/60 hover:bg-cream hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
-          <Icono d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />
-          Salir
-        </button>
+          <Icono d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />{t("Salir")}</button>
       </aside>
 
       <NavegacionCelular ruta={ruta} salir={() => void salir()} />

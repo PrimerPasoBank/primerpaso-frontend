@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/idioma/idioma";
 
 import { useCallback, useEffect, useState } from "react";
 import { api, useRecargarTrasIndexar } from "@/lib/comun/cliente";
@@ -27,12 +28,13 @@ const PESTANAS = [
 type Pestana = (typeof PESTANAS)[number]["id"];
 
 export default function PanelAdmin({ nombre, adminId }: { nombre: string; adminId: string }) {
+  const t = useT();
   const [tab, setTab] = useState<Pestana>("metricas");
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-ink">Administración</h1>
-        <p className="mt-1 text-sm text-ink/60">Hola, {nombre.split(" ")[0]}. Todo el dinero vive on-chain; aquí ves la caché del indexador y la cadena en vivo.</p>
+        <h1 className="text-2xl font-bold text-ink">{t("Administración")}</h1>
+        <p className="mt-1 text-sm text-ink/60">{t("Hola,")}{" "}{t(nombre.split(" ")[0])}{t(". Todo el dinero vive on-chain; aquí ves la caché del indexador y la cadena en vivo.")}</p>
       </div>
       <nav className="flex gap-1 overflow-x-auto rounded-full bg-cream p-1 text-sm font-semibold">
         {PESTANAS.map((p) => (
@@ -42,7 +44,7 @@ export default function PanelAdmin({ nombre, adminId }: { nombre: string; adminI
             aria-current={tab === p.id ? "page" : undefined}
             className={`whitespace-nowrap rounded-full px-4 py-1.5 transition ${tab === p.id ? "bg-white text-brandink nb-shadow-sm" : "text-ink/60 hover:text-ink/80"}`}
           >
-            {p.txt}
+            {t(p.txt)}
           </button>
         ))}
       </nav>
@@ -97,6 +99,7 @@ type EstadoDeFindex = {
 };
 
 function Rendimiento() {
+  const t = useT();
   const [estado, setEstado] = useState<EstadoDeFindex | null>(null);
   const [error, setError] = useState("");
 
@@ -117,90 +120,90 @@ function Rendimiento() {
 
   return (
     <div className="space-y-4">
-      <Tarjeta titulo="Bóveda DeFindex · solo lectura" accion={<Boton variant="ghost" onClick={() => { setError(""); cargar(); }}>Actualizar</Boton>}>
+      <Tarjeta titulo={t("Bóveda DeFindex · solo lectura")} accion={<Boton variant="ghost" onClick={() => { setError(""); cargar(); }}>{t("Actualizar")}</Boton>}>
         {error ? (
-          <Alerta tipo="error">{error}</Alerta>
+          <Alerta tipo="error">{t(error)}</Alerta>
         ) : !estado ? (
           <Spinner className="h-5 w-5 text-ink/40" />
         ) : !estado.configurado ? (
-          <Alerta tipo="info">{estado.mensaje}</Alerta>
+          <Alerta tipo="info">{t(estado.mensaje)}</Alerta>
         ) : (
           <div className="space-y-4">
             {estado.compatibleConPrestamo ? (
-              <Alerta tipo="success">El activo de la bóveda coincide con el USDC configurado para los préstamos.</Alerta>
+              <Alerta tipo="success">{t("El activo de la bóveda coincide con el USDC configurado para los préstamos.")}</Alerta>
             ) : (
-              <Alerta tipo="error">El activo de la bóveda no coincide con el USDC del préstamo. Esta bóveda no puede recibir las garantías actuales.</Alerta>
+              <Alerta tipo="error">{t("El activo de la bóveda no coincide con el USDC del préstamo. Esta bóveda no puede recibir las garantías actuales.")}</Alerta>
             )}
             {estado.coincideBovedaContrato === true ? (
-              <Alerta tipo="success">La bóveda del monitor también coincide con la dirección fijada en el contrato de préstamos.</Alerta>
+              <Alerta tipo="success">{t("La bóveda del monitor también coincide con la dirección fijada en el contrato de préstamos.")}</Alerta>
             ) : estado.coincideBovedaContrato === false && estado.bovedaConfiguradaEnContrato === null ? (
-              <Alerta tipo="info">El contrato de préstamos aún no tiene una bóveda DeFindex configurada.</Alerta>
+              <Alerta tipo="info">{t("El contrato de préstamos aún no tiene una bóveda DeFindex configurada.")}</Alerta>
             ) : estado.coincideBovedaContrato === false ? (
-              <Alerta tipo="error">La dirección del monitor no coincide con la bóveda inmutable configurada en el contrato.</Alerta>
+              <Alerta tipo="error">{t("La dirección del monitor no coincide con la bóveda inmutable configurada en el contrato.")}</Alerta>
             ) : (
-              <Alerta tipo="info">No se pudo confirmar la dirección de bóveda configurada en el contrato.</Alerta>
+              <Alerta tipo="info">{t("No se pudo confirmar la dirección de bóveda configurada en el contrato.")}</Alerta>
             )}
             <div className="grid gap-4 md:grid-cols-2">
-              <Dato label="Red" valor={estado.red} />
-              <Dato label="Contrato de la bóveda" valor={<span className="break-all font-mono text-sm">{estado.vaultId}</span>} />
-              <Dato label="USDC del préstamo" valor={<span className="break-all font-mono text-sm">{estado.activoPrestamo}</span>} />
-              {estado.consultadoEn && <Dato label="Última lectura" valor={new Date(estado.consultadoEn).toLocaleString("es-BO")} />}
+              <Dato label={t("Red")} valor={estado.red} />
+              <Dato label={t("Contrato de la bóveda")} valor={<span className="break-all font-mono text-sm">{t(estado.vaultId)}</span>} />
+              <Dato label={t("USDC del préstamo")} valor={<span className="break-all font-mono text-sm">{t(estado.activoPrestamo)}</span>} />
+              {estado.consultadoEn && <Dato label={t("Última lectura")} valor={new Date(estado.consultadoEn).toLocaleString("es-BO")} />}
             </div>
           </div>
         )}
       </Tarjeta>
 
       {estado?.resumen && (
-        <Tarjeta titulo="Rendimiento realizado y rescates pendientes">
+        <Tarjeta titulo={t("Rendimiento realizado y rescates pendientes")}>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Dato label="Reserva líquida registrada" valor={usdc(estado.resumen.liquidReserveUsdc)} destacado />
-            <Dato label="Rendimiento realizado" valor={usdc(estado.resumen.realizedUsdc)} />
-            <Dato label="Asignado a depositantes" valor={usdc(estado.resumen.depositorUsdc)} />
-            <Dato label="Ingreso de la plataforma" valor={usdc(estado.resumen.platformUsdc)} />
-            <Dato label="Reclamos pendientes" valor={estado.resumen.pendingCount} />
-            <Dato label="Base pendiente de rescate" valor={usdc(estado.resumen.pendingBasisUsdc)} />
+            <Dato label={t("Reserva líquida registrada")} valor={usdc(estado.resumen.liquidReserveUsdc)} destacado />
+            <Dato label={t("Rendimiento realizado")} valor={usdc(estado.resumen.realizedUsdc)} />
+            <Dato label={t("Asignado a depositantes")} valor={usdc(estado.resumen.depositorUsdc)} />
+            <Dato label={t("Ingreso de la plataforma")} valor={usdc(estado.resumen.platformUsdc)} />
+            <Dato label={t("Reclamos pendientes")} valor={estado.resumen.pendingCount} />
+            <Dato label={t("Base pendiente de rescate")} valor={usdc(estado.resumen.pendingBasisUsdc)} />
           </div>
           {estado.resumen.pendingClaims.length > 0 && (
             <ul className="mt-4 divide-y divide-ink/10">
               {estado.resumen.pendingClaims.map((claim) => (
                 <li key={claim.claimId} className="flex flex-wrap items-center gap-3 py-2 text-sm">
-                  <span className="font-semibold">Reclamo #{claim.claimId} · préstamo #{claim.loanId}</span>
-                  <span className="text-ink/60">Base {usdc(claim.basisUsd)}</span>
-                  <span className="break-all font-mono text-xs text-ink/50">{claim.depositorAddress}</span>
+                  <span className="font-semibold">{t("Reclamo #{0} · préstamo #{1}", { 0: claim.claimId, 1: claim.loanId })}</span>
+                  <span className="text-ink/60">{t("Base {0}", { 0: usdc(claim.basisUsd) })}</span>
+                  <span className="break-all font-mono text-xs text-ink/50">{t(claim.depositorAddress)}</span>
                   <span className="ml-auto text-xs text-ink/50">{fecha(claim.createdAt)}</span>
                 </li>
               ))}
             </ul>
           )}
-          <p className="mt-3 text-xs text-ink/50">El valor pendiente es la base nominal de las participaciones; el rescate puede devolver una cantidad distinta.</p>
+          <p className="mt-3 text-xs text-ink/50">{t("El valor pendiente es la base nominal de las participaciones; el rescate puede devolver una cantidad distinta.")}</p>
         </Tarjeta>
       )}
 
       {estado?.configurado && (
         <>
           {(estado.activos ?? []).map((activo) => (
-            <Tarjeta key={activo.activo} titulo="Activo y saldos de la bóveda">
+            <Tarjeta key={activo.activo} titulo={t("Activo y saldos de la bóveda")}>
               <div className="space-y-5">
                 <Dato
-                  label={`Activo ${activo.compatibleConPrestamo ? "· compatible" : "· incompatible"}`}
-                  valor={<span className="break-all font-mono text-sm">{activo.activo}</span>}
+                  label={t("Activo {0}", { 0: activo.compatibleConPrestamo ? "· compatible" : "· incompatible" })}
+                  valor={<span className="break-all font-mono text-sm">{t(activo.activo)}</span>}
                 />
                 <div className="grid gap-4 sm:grid-cols-3">
-                  <Dato label="Saldo líquido" valor={usdc(activo.liquidoUsdc)} destacado />
-                  <Dato label="Saldo invertido" valor={usdc(activo.invertidoUsdc)} />
-                  <Dato label="Total administrado" valor={usdc(activo.totalUsdc)} />
+                  <Dato label={t("Saldo líquido")} valor={usdc(activo.liquidoUsdc)} destacado />
+                  <Dato label={t("Saldo invertido")} valor={usdc(activo.invertidoUsdc)} />
+                  <Dato label={t("Total administrado")} valor={usdc(activo.totalUsdc)} />
                 </div>
                 <div>
-                  <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-ink/50">Estrategias</h3>
+                  <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-ink/50">{t("Estrategias")}</h3>
                   {activo.estrategias.length === 0 ? (
-                    <p className="text-sm text-ink/60">No hay estrategias registradas para este activo.</p>
+                    <p className="text-sm text-ink/60">{t("No hay estrategias registradas para este activo.")}</p>
                   ) : (
                     <ul className="divide-y divide-ink/10">
                       {activo.estrategias.map((estrategia) => (
                         <li key={estrategia.direccion} className="flex flex-col gap-1 py-2 text-sm sm:flex-row sm:items-center sm:justify-between">
                           <span className="font-medium">{estrategia.nombre}</span>
                           <span className="break-all font-mono text-xs text-ink/60">{estrategia.direccion}</span>
-                          <span className="text-xs text-ink/60">{estrategia.pausada === null ? "Estado no disponible" : estrategia.pausada ? "Pausada" : "Activa"}</span>
+                          <span className="text-xs text-ink/60">{estrategia.pausada === null ? t("Estado no disponible") : estrategia.pausada ? t("Pausada") : t("Activa")}</span>
                         </li>
                       ))}
                     </ul>
@@ -209,9 +212,7 @@ function Rendimiento() {
               </div>
             </Tarjeta>
           ))}
-          <Alerta tipo="info">
-            Los saldos son una lectura simulada de la cadena. No representan APY ni garantizan rescate inmediato. Este panel no deposita ni invierte garantías.
-          </Alerta>
+          <Alerta tipo="info">{t("Los saldos son una lectura simulada de la cadena. No representan APY ni garantizan rescate inmediato. Este panel no deposita ni invierte garantías.")}</Alerta>
         </>
       )}
     </div>
@@ -230,6 +231,7 @@ const MOVIMIENTO: Record<string, string> = { fund: "Fondeo", withdraw: "Retiro",
 const INGRESO: Record<string, string> = { interest: "Interés", origination: "Comisión de apertura", late_fee: "Recargo por mora", yield_share: "Rendimiento" };
 
 function Resumen() {
+  const t = useT();
   const [d, setD] = useState<Overview | null>(null);
   const [error, setError] = useState("");
   const [sync, setSync] = useState("");
@@ -241,52 +243,50 @@ function Resumen() {
     cargar();
   }, [cargar]);
 
-  if (error) return <Alerta tipo="error">{error}</Alerta>;
+  if (error) return <Alerta tipo="error">{t(error)}</Alerta>;
   if (!d) return <Spinner className="h-6 w-6 text-ink/40" />;
 
   return (
     <div className="space-y-4">
       <div className="grid gap-4 md:grid-cols-3">
-        <Tarjeta titulo="Pool (on-chain)">
+        <Tarjeta titulo={t("Pool (on-chain)")}>
           <div className="space-y-4">
-            <Dato label="Disponible para prestar" valor={usdc(d.pool.disponibleParaPrestar)} destacado sub="mín. entre saldo y allowance de la treasury" />
-            <Dato label="Saldo de la treasury" valor={usdc(d.pool.saldoTreasury)} />
+            <Dato label={t("Disponible para prestar")} valor={usdc(d.pool.disponibleParaPrestar)} destacado sub={t("mín. entre saldo y allowance de la treasury")} />
+            <Dato label={t("Saldo de la treasury")} valor={usdc(d.pool.saldoTreasury)} />
             <a
               href={`https://stellar.expert/explorer/testnet/account/${d.pool.treasury}`}
               target="_blank"
               rel="noreferrer"
               className="text-xs font-semibold text-brandink hover:underline"
-            >
-              Treasury en stellar.expert ↗
-            </a>
+            >{t("Treasury en stellar.expert ↗")}</a>
           </div>
         </Tarjeta>
-        <Tarjeta titulo="Ingresos de la plataforma">
+        <Tarjeta titulo={t("Ingresos de la plataforma")}>
           <div className="space-y-3">
-            <Dato label="Total" valor={usdc(d.ingresos.total)} destacado />
+            <Dato label={t("Total")} valor={usdc(d.ingresos.total)} destacado />
             <div className="space-y-1 text-sm">
-              <p className="flex justify-between"><span className="text-ink/60">Interés</span><strong>{usdc(d.ingresos.interes)}</strong></p>
-              <p className="flex justify-between"><span className="text-ink/60">Comisiones de apertura</span><strong>{usdc(d.ingresos.originacion)}</strong></p>
-              <p className="flex justify-between"><span className="text-ink/60">Recargos por mora</span><strong>{usdc(d.ingresos.recargos)}</strong></p>
+              <p className="flex justify-between"><span className="text-ink/60">{t("Interés")}</span><strong>{t(usdc(d.ingresos.interes))}</strong></p>
+              <p className="flex justify-between"><span className="text-ink/60">{t("Comisiones de apertura")}</span><strong>{t(usdc(d.ingresos.originacion))}</strong></p>
+              <p className="flex justify-between"><span className="text-ink/60">{t("Recargos por mora")}</span><strong>{t(usdc(d.ingresos.recargos))}</strong></p>
             </div>
           </div>
         </Tarjeta>
-        <Tarjeta titulo="Cartera">
+        <Tarjeta titulo={t("Cartera")}>
           <div className="space-y-3">
-            <Dato label="Saldo por cobrar" valor={usdc(d.cartera.saldoPorCobrar)} destacado sub={`${d.cartera.activos} préstamo(s) activo(s)`} />
+            <Dato label={t("Saldo por cobrar")} valor={usdc(d.cartera.saldoPorCobrar)} destacado sub={t("{0} préstamo(s) activo(s)", { 0: d.cartera.activos })} />
             <div className="space-y-1 text-sm">
-              <p className="flex justify-between"><span className="text-ink/60">Capital prestado (histórico)</span><strong>{usdc(d.cartera.capitalPrestado)}</strong></p>
-              <p className="flex justify-between"><span className="text-ink/60">Pagados</span><strong>{d.cartera.pagados}</strong></p>
-              <p className="flex justify-between"><span className="text-ink/60">Liquidados</span><strong>{d.cartera.liquidados}</strong></p>
+              <p className="flex justify-between"><span className="text-ink/60">{t("Capital prestado (histórico)")}</span><strong>{t(usdc(d.cartera.capitalPrestado))}</strong></p>
+              <p className="flex justify-between"><span className="text-ink/60">{t("Pagados")}</span><strong>{t(d.cartera.pagados)}</strong></p>
+              <p className="flex justify-between"><span className="text-ink/60">{t("Liquidados")}</span><strong>{t(d.cartera.liquidados)}</strong></p>
             </div>
           </div>
         </Tarjeta>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Tarjeta titulo="Ingresos por mes">
+        <Tarjeta titulo={t("Ingresos por mes")}>
           {d.ingresos.porMes.length === 0 ? (
-            <Vacio>Sin ingresos todavía.</Vacio>
+            <Vacio>{t("Sin ingresos todavía.")}</Vacio>
           ) : (
             <table className="w-full text-sm">
               <tbody className="divide-y divide-ink/10">
@@ -294,7 +294,7 @@ function Resumen() {
                   <tr key={`${r.month}-${r.type}`}>
                     <td className="py-2 text-ink/60">{new Date(r.month).toLocaleDateString("es-BO", { month: "long", year: "numeric" })}</td>
                     <td className="py-2 text-ink/80">{INGRESO[r.type] ?? r.type}</td>
-                    <td className="py-2 text-right font-semibold">{usdc(r.total_usd)}</td>
+                    <td className="py-2 text-right font-semibold">{t(usdc(r.total_usd))}</td>
                   </tr>
                 ))}
               </tbody>
@@ -302,7 +302,7 @@ function Resumen() {
           )}
         </Tarjeta>
         <Tarjeta
-          titulo="Movimientos del pool"
+          titulo={t("Movimientos del pool")}
           accion={
             <Boton
               variant="ghost"
@@ -316,9 +316,7 @@ function Resumen() {
                   setSync((e as Error).message);
                 }
               }}
-            >
-              Sincronizar {sync}
-            </Boton>
+            >{t("Sincronizar {0}", { 0: sync })}</Boton>
           }
         >
           <ul className="divide-y divide-ink/10 text-sm">
@@ -326,7 +324,7 @@ function Resumen() {
               <li key={m.id} className="flex items-center justify-between gap-3 py-2">
                 <div>
                   <p className="font-medium text-ink">
-                    {MOVIMIENTO[m.type] ?? m.type} · {usdc(m.amount)}
+                    {MOVIMIENTO[m.type] ?? m.type} · {t(usdc(m.amount))}
                   </p>
                   <p className="text-xs text-ink/60">{m.note ?? fecha(m.created_at)}</p>
                 </div>
@@ -356,6 +354,7 @@ type EnCartera = {
 };
 
 function Mora() {
+  const t = useT();
   const [lista, setLista] = useState<EnCartera[] | null>(null);
   const [error, setError] = useState("");
   const [ok, setOk] = useState<{ id: number; link?: string } | null>(null);
@@ -385,16 +384,13 @@ function Mora() {
   }
 
   return (
-    <Tarjeta titulo="Préstamos activos" accion={<Boton variant="ghost" onClick={cargar}>Actualizar</Boton>}>
-      {error && <Alerta tipo="error">{error}</Alerta>}
+    <Tarjeta titulo={t("Préstamos activos")} accion={<Boton variant="ghost" onClick={cargar}>{t("Actualizar")}</Boton>}>
+      {error && <Alerta tipo="error">{t(error)}</Alerta>}
       {ok && (
         <div className="mb-3">
-          <Alerta tipo="success">
-            Préstamo #{ok.id} cobrado de la garantía.{actualizando && " Actualizando datos…"}{" "}
+          <Alerta tipo="success">{t("Préstamo #{0} cobrado de la garantía.", { 0: ok.id })}{actualizando && t("Actualizando datos…")}{" "}
             {ok.link && (
-              <a href={ok.link} target="_blank" rel="noreferrer" className="font-semibold underline">
-                Ver comprobante público
-              </a>
+              <a href={ok.link} target="_blank" rel="noreferrer" className="font-semibold underline">{t("Ver comprobante público")}</a>
             )}
           </Alerta>
         </div>
@@ -402,18 +398,18 @@ function Mora() {
       {!lista ? (
         <Spinner className="h-5 w-5 text-ink/40" />
       ) : lista.length === 0 ? (
-        <Vacio>No hay préstamos activos.</Vacio>
+        <Vacio>{t("No hay préstamos activos.")}</Vacio>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="text-left text-xs uppercase tracking-wide text-ink/50">
-                <th className="pb-2 font-medium">Préstamo</th>
-                <th className="pb-2 font-medium">Saldo</th>
-                <th className="pb-2 font-medium">Garantía</th>
-                <th className="pb-2 font-medium">Vence</th>
-                <th className="pb-2 font-medium">Vencido + recargo</th>
-                <th className="pb-2 font-medium">Estado</th>
+                <th className="pb-2 font-medium">{t("Préstamo")}</th>
+                <th className="pb-2 font-medium">{t("Saldo")}</th>
+                <th className="pb-2 font-medium">{t("Garantía")}</th>
+                <th className="pb-2 font-medium">{t("Vence")}</th>
+                <th className="pb-2 font-medium">{t("Vencido + recargo")}</th>
+                <th className="pb-2 font-medium">{t("Estado")}</th>
                 <th />
               </tr>
             </thead>
@@ -421,10 +417,10 @@ function Mora() {
               {lista.map((l) => (
                 <tr key={l.id} className="text-ink/80">
                   <td className="py-2.5">
-                    #{l.onchain_loan_id} <span className="text-ink/50">· {l.student?.full_name ?? "—"}</span>
+                    #{t(l.onchain_loan_id)} <span className="text-ink/50">· {l.student?.full_name ?? "—"}</span>
                   </td>
-                  <td className="py-2.5">{usdc(l.outstanding)}</td>
-                  <td className="py-2.5">{usdc(l.collateral_locked)}</td>
+                  <td className="py-2.5">{t(usdc(l.outstanding))}</td>
+                  <td className="py-2.5">{t(usdc(l.collateral_locked))}</td>
                   <td className="py-2.5">{fecha(l.vence)}</td>
                   <td className="py-2.5">{l.enMora ? `${usdc(l.vencido)} + ${usdc(l.recargo)}` : "—"}</td>
                   <td className="py-2.5">
@@ -433,8 +429,7 @@ function Mora() {
                   <td className="py-2.5 text-right">
                     {l.liquidable && (
                       <Boton className="px-3 py-1.5" onClick={() => liquidar(l.onchain_loan_id)} disabled={ocupado !== null || actualizando}>
-                        {ocupado === l.onchain_loan_id && <Spinner />} Liquidar
-                      </Boton>
+                        {ocupado === l.onchain_loan_id && <Spinner />}{" "}{t("Liquidar")}</Boton>
                     )}
                   </td>
                 </tr>
@@ -443,10 +438,7 @@ function Mora() {
           </table>
         </div>
       )}
-      <p className="mt-3 text-xs text-ink/50">
-        Solo se puede liquidar después del vencimiento + el periodo de gracia. El contrato toma capital + interés + recargo y
-        devuelve el resto al depositante.
-      </p>
+      <p className="mt-3 text-xs text-ink/50">{t("Solo se puede liquidar después del vencimiento + el periodo de gracia. El contrato toma capital + interés + recargo y devuelve el resto al depositante.")}</p>
     </Tarjeta>
   );
 }
@@ -479,6 +471,7 @@ const CAMPOS: { k: keyof Ajustes; t: string; hint: string }[] = [
 ];
 
 function Parametros() {
+  const t = useT();
   const [form, setForm] = useState<Ajustes | null>(null);
   const [estado, setEstado] = useState<{ sincronizado: boolean; poolDisponible: number } | null>(null);
   const [msg, setMsg] = useState<{ tipo: "error" | "success"; t: string; link?: string } | null>(null);
@@ -516,11 +509,11 @@ function Parametros() {
 
   return (
     <Tarjeta
-      titulo="Parámetros del negocio"
+      titulo={t("Parámetros del negocio")}
       accion={
         estado && (
           <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${estado.sincronizado ? "bg-lime/30 text-brandink" : "bg-amber-50 text-amber-700"}`}>
-            {estado.sincronizado ? "Base = contrato" : "Base distinta del contrato"}
+            {estado.sincronizado ? t("Base = contrato") : t("Base distinta del contrato")}
           </span>
         )
       }
@@ -541,23 +534,18 @@ function Parametros() {
         {msg && (
           <div className="sm:col-span-3">
             <Alerta tipo={msg.tipo}>
-              {msg.t}
-              {msg.tipo === "success" && actualizando && " Actualizando datos…"}{" "}
+              {t(msg.t)}
+              {msg.tipo === "success" && actualizando && t("Actualizando datos…")}{" "}
               {msg.link && (
-                <a href={msg.link} target="_blank" rel="noreferrer" className="font-semibold underline">
-                  Ver transacción
-                </a>
+                <a href={msg.link} target="_blank" rel="noreferrer" className="font-semibold underline">{t("Ver transacción")}</a>
               )}
             </Alerta>
           </div>
         )}
         <div className="sm:col-span-3">
           <Boton type="submit" disabled={guardando || actualizando}>
-            {guardando && <Spinner />} Guardar en el contrato
-          </Boton>
-          <p className="mt-2 text-xs text-ink/50">
-            Se guardan en el contrato. Los préstamos ya abiertos conservan sus condiciones.
-          </p>
+            {guardando && <Spinner />}{" "}{t("Guardar en el contrato")}</Boton>
+          <p className="mt-2 text-xs text-ink/50">{t("Se guardan en el contrato. Los préstamos ya abiertos conservan sus condiciones.")}</p>
         </div>
       </form>
     </Tarjeta>
@@ -577,6 +565,7 @@ type MiembroStaff = {
 };
 
 function Equipo({ adminId }: { adminId: string }) {
+  const t = useT();
   const [lista, setLista] = useState<MiembroStaff[] | null>(null);
   const [form, setForm] = useState({ email: "", fullName: "" });
   const [msg, setMsg] = useState<{ tipo: "error" | "success"; t: string } | null>(null);
@@ -625,26 +614,23 @@ function Equipo({ adminId }: { adminId: string }) {
 
   return (
     <div className="space-y-6">
-      <Tarjeta titulo="Invitar operador">
+      <Tarjeta titulo={t("Invitar operador")}>
         <form onSubmit={invitar} className="grid gap-4 sm:grid-cols-3 sm:items-end">
-          <Campo label="Nombre completo" htmlFor="staff-nombre">
+          <Campo label={t("Nombre completo")} htmlFor="staff-nombre">
             <input id="staff-nombre" className={inputClase} value={form.fullName} onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))} required minLength={3} />
           </Campo>
-          <Campo label="Correo" htmlFor="staff-email">
+          <Campo label={t("Correo")} htmlFor="staff-email">
             <input id="staff-email" type="email" className={inputClase} value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} required />
           </Campo>
           <Boton type="submit" disabled={ocupado === "invitar"}>
-            {ocupado === "invitar" && <Spinner />} Enviar invitación
-          </Boton>
+            {ocupado === "invitar" && <Spinner />}{" "}{t("Enviar invitación")}</Boton>
         </form>
-        <p className="mt-3 text-xs text-ink/50">
-          Le llega un correo de Supabase. Después ingresa con &quot;Con código&quot; y, si el MFA es obligatorio, configura su TOTP.
-        </p>
+        <p className="mt-3 text-xs text-ink/50">{t("Le llega un correo de Supabase. Después ingresa con \"Con código\" y, si el MFA es obligatorio, configura su TOTP.")}</p>
       </Tarjeta>
 
-      {msg && <Alerta tipo={msg.tipo}>{msg.t}</Alerta>}
+      {msg && <Alerta tipo={msg.tipo}>{t(msg.t)}</Alerta>}
 
-      <Tarjeta titulo="Equipo" accion={<Boton variant="ghost" onClick={cargar}>Actualizar</Boton>}>
+      <Tarjeta titulo={t("Equipo")} accion={<Boton variant="ghost" onClick={cargar}>{t("Actualizar")}</Boton>}>
         {!lista ? (
           <Spinner className="h-5 w-5" />
         ) : (
@@ -652,11 +638,11 @@ function Equipo({ adminId }: { adminId: string }) {
             <table className="w-full min-w-[640px] text-sm">
               <thead>
                 <tr className="text-left text-xs uppercase tracking-wide text-ink/50">
-                  <th className="pb-2 font-medium">Nombre</th>
-                  <th className="pb-2 font-medium">Rol</th>
-                  <th className="pb-2 font-medium">MFA</th>
-                  <th className="pb-2 font-medium">Último ingreso</th>
-                  <th className="pb-2 font-medium">Estado</th>
+                  <th className="pb-2 font-medium">{t("Nombre")}</th>
+                  <th className="pb-2 font-medium">{t("Rol")}</th>
+                  <th className="pb-2 font-medium">{t("MFA")}</th>
+                  <th className="pb-2 font-medium">{t("Último ingreso")}</th>
+                  <th className="pb-2 font-medium">{t("Estado")}</th>
                   <th />
                 </tr>
               </thead>
@@ -666,14 +652,14 @@ function Equipo({ adminId }: { adminId: string }) {
                     <td className="py-2.5">
                       {m.nombre ?? "—"} <span className="text-ink/50">· {m.email}</span>
                     </td>
-                    <td className="py-2.5">{m.rol === "admin" ? "Administrador" : "Operador"}</td>
-                    <td className="py-2.5">{m.mfa ? "Sí" : "No"}</td>
-                    <td className="py-2.5">{m.ultimoIngreso ? fecha(m.ultimoIngreso) : m.invitacionPendiente ? "Invitado" : "—"}</td>
-                    <td className="py-2.5">{m.activo ? "Activo" : "Desactivado"}</td>
+                    <td className="py-2.5">{m.rol === "admin" ? t("Administrador") : t("Operador")}</td>
+                    <td className="py-2.5">{m.mfa ? t("Sí") : t("No")}</td>
+                    <td className="py-2.5">{m.ultimoIngreso ? fecha(m.ultimoIngreso) : m.invitacionPendiente ? t("Invitado") : "—"}</td>
+                    <td className="py-2.5">{m.activo ? t("Activo") : t("Desactivado")}</td>
                     <td className="py-2.5 text-right">
                       {m.rol === "operator" && m.id !== adminId && (
                         <Boton variant={m.activo ? "coral" : "secondary"} className="px-3 py-1.5" onClick={() => cambiarEstado(m)} disabled={ocupado !== null}>
-                          {ocupado === m.id && <Spinner />} {m.activo ? "Desactivar" : "Reactivar"}
+                          {ocupado === m.id && <Spinner />} {m.activo ? t("Desactivar") : t("Reactivar")}
                         </Boton>
                       )}
                     </td>
@@ -716,6 +702,7 @@ const ACCIONES: Record<string, string> = {
 };
 
 function Auditoria() {
+  const t = useT();
   const [lista, setLista] = useState<Registro[] | null>(null);
   const [error, setError] = useState("");
   const cargar = useCallback(() => {
@@ -729,21 +716,21 @@ function Auditoria() {
   }, [cargar]);
 
   return (
-    <Tarjeta titulo="Últimas 50 acciones" accion={<Boton variant="ghost" onClick={cargar}>Actualizar</Boton>}>
-      {error && <Alerta tipo="error">{error}</Alerta>}
+    <Tarjeta titulo={t("Últimas 50 acciones")} accion={<Boton variant="ghost" onClick={cargar}>{t("Actualizar")}</Boton>}>
+      {error && <Alerta tipo="error">{t(error)}</Alerta>}
       {!lista ? (
         !error && <Spinner className="h-5 w-5" />
       ) : lista.length === 0 ? (
-        <Vacio>Todavía no hay acciones registradas.</Vacio>
+        <Vacio>{t("Todavía no hay acciones registradas.")}</Vacio>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="text-left text-xs uppercase tracking-wide text-ink/50">
-                <th className="pb-2 font-medium">Fecha</th>
-                <th className="pb-2 font-medium">Quién</th>
-                <th className="pb-2 font-medium">Acción</th>
-                <th className="pb-2 font-medium">Sobre</th>
+                <th className="pb-2 font-medium">{t("Fecha")}</th>
+                <th className="pb-2 font-medium">{t("Quién")}</th>
+                <th className="pb-2 font-medium">{t("Acción")}</th>
+                <th className="pb-2 font-medium">{t("Sobre")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-ink/10">
@@ -751,12 +738,12 @@ function Auditoria() {
                 <tr key={r.id} className="text-ink/80">
                   <td className="whitespace-nowrap py-2.5">{new Date(r.created_at).toLocaleString("es-BO")}</td>
                   <td className="py-2.5">
-                    {r.actor?.full_name ?? "Sistema"}
+                    {r.actor?.full_name ?? t("Sistema")}
                     {r.actor && <span className="text-ink/50"> · {ROLES[r.actor.role] ?? r.actor.role}</span>}
                   </td>
                   <td className="py-2.5">{ACCIONES[r.action] ?? r.action}</td>
                   <td className="py-2.5 font-mono text-xs text-ink/60">
-                    {r.entity}
+                    {t(r.entity)}
                     {r.entity_id ? ` · ${r.entity_id.length > 12 ? r.entity_id.slice(0, 8) + "…" : r.entity_id}` : ""}
                   </td>
                 </tr>

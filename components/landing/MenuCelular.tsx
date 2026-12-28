@@ -6,6 +6,7 @@ import Link from "next/link";
 import Logo from "@/components/comun/Logo";
 import Icono from "@/components/comun/Icono";
 import FilaMenu, { FILA_MENU } from "@/components/comun/FilaMenu";
+import { SelectorIdioma, useT } from "@/lib/idioma/idioma";
 
 const ENLACES = [
   { href: "#como-funciona", titulo: "Cómo funciona", detalle: "Apartas, recibes y recuperas", d: "M7 20V5M3.5 8.5L7 5l3.5 3.5M17 4v15M13.5 15.5L17 19l3.5-3.5" },
@@ -18,6 +19,7 @@ const ENLACES = [
 export default function MenuCelular() {
   const [abierto, setAbierto] = useState(false);
   const cerrar = () => setAbierto(false);
+  const t = useT();
 
   useEffect(() => {
     if (!abierto) return;
@@ -28,20 +30,20 @@ export default function MenuCelular() {
 
   return (
     <div className="md:hidden">
-      {abierto && <button type="button" tabIndex={-1} aria-label="Cerrar menú" onClick={cerrar} className="fixed inset-0 bg-[#060c34]/50" />}
+      {abierto && <button type="button" tabIndex={-1} aria-label={t("Cerrar menú")} onClick={cerrar} className="fixed inset-0 bg-[#060c34]/50" />}
       <div className="relative flex items-center justify-between gap-2 bg-[#d3d8ef] px-3.5 py-2">
-        <Link href="/" aria-label="PrimerPaso, inicio" onClick={cerrar} className="flex min-h-11 items-center">
+        <Link href="/" aria-label={t("PrimerPaso, inicio")} onClick={cerrar} className="flex min-h-11 items-center">
           <Logo className="[&_img]:h-6 max-[360px]:[&_img]:h-5" />
         </Link>
         <div className="flex items-center gap-2">
           <Link href="/registro" className="flex min-h-11 items-center whitespace-nowrap rounded-full bg-[#111a45] px-4 text-sm font-bold text-white max-[360px]:px-3">
-            Crear cuenta
+            {t("Crear cuenta")}
           </Link>
           <button
             type="button"
             onClick={() => setAbierto((v) => !v)}
             aria-expanded={abierto}
-            aria-label="Menú"
+            aria-label={t("Menú")}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-ink"
           >
             <Icono d={abierto ? "M6 6l12 12M18 6L6 18" : "M4 7h16M4 12h16M4 17h16"} size={24} />
@@ -49,19 +51,22 @@ export default function MenuCelular() {
         </div>
       </div>
       {abierto && (
-        <nav aria-label="Menú de la portada" className="absolute inset-x-0 top-full max-h-[calc(100dvh-60px)] overflow-y-auto rounded-b-[28px] bg-white px-3 pb-5 pt-3 shadow-2xl">
+        <nav aria-label={t("Menú de la portada")} className="absolute inset-x-0 top-full max-h-[calc(100dvh-60px)] overflow-y-auto rounded-b-[28px] bg-white px-3 pb-5 pt-3 shadow-2xl">
           {ENLACES.map((e) => (
             <a key={e.href} href={e.href} onClick={cerrar} className={FILA_MENU}>
-              <FilaMenu d={e.d} titulo={e.titulo} detalle={e.detalle} />
+              <FilaMenu d={e.d} titulo={t(e.titulo)} detalle={t(e.detalle)} />
             </a>
           ))}
           <div className="mt-2 flex gap-2 border-t border-line pt-3.5">
             <Link href="/ingresar" className="flex min-h-[52px] flex-1 items-center justify-center rounded-full bg-brand/10 font-bold text-brandink">
-              Ingresar
+              {t("Ingresar")}
             </Link>
             <Link href="/registro" className="flex min-h-[52px] flex-1 items-center justify-center rounded-full bg-brand font-bold text-white">
-              Crear cuenta
+              {t("Crear cuenta")}
             </Link>
+          </div>
+          <div className="mt-3 flex justify-center">
+            <SelectorIdioma />
           </div>
         </nav>
       )}

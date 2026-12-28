@@ -7,6 +7,7 @@ import Logo from "@/components/comun/Logo";
 import Icono from "@/components/comun/Icono";
 import FilaMenu, { FILA_MENU } from "@/components/comun/FilaMenu";
 import { consultar } from "@/lib/comun/consulta";
+import { useT } from "@/lib/idioma/idioma";
 import { SECCIONES as S } from "@/lib/negocio/textos";
 
 type Yo = { user?: { fullName: string | null; handle: string | null } | null };
@@ -28,6 +29,7 @@ const PAGOS = [
 const iniciales = (nombre: string) => nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join("");
 
 export default function NavegacionCelular({ ruta, salir }: { ruta: string; salir: () => void }) {
+  const t = useT();
   const activa = (href: string) => (href === "/app" ? ruta === "/app" : ruta.startsWith(href));
   // El menú abierto recuerda en qué ruta se abrió: al cambiar de sección se cierra solo.
   const [menu, setMenu] = useState<{ cual: "pagos" | "cuenta"; ruta: string } | null>(null);
@@ -65,7 +67,7 @@ export default function NavegacionCelular({ ruta, salir }: { ruta: string; salir
         >
           {es && <span aria-hidden="true" className="absolute inset-x-1 top-0 h-[3px] rounded-full bg-accent" />}
           <Icono d={s.d} />
-          {s.nombre}
+          {t(s.nombre)}
         </Link>
       </li>
     );
@@ -73,17 +75,17 @@ export default function NavegacionCelular({ ruta, salir }: { ruta: string; salir
 
   return (
     <div className="contents lg:hidden">
-      {abierto && <button type="button" tabIndex={-1} aria-label="Cerrar menú" onClick={cerrar} className="fixed inset-0 z-20 bg-[#060c34]/40" />}
+      {abierto && <button type="button" tabIndex={-1} aria-label={t("Cerrar menú")} onClick={cerrar} className="fixed inset-0 z-20 bg-[#060c34]/40" />}
 
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-white px-3.5 py-2">
-        <Link href="/app" aria-label="PrimerPaso, ir a Inicio" onClick={cerrar} className="flex min-h-11 items-center">
+        <Link href="/app" aria-label={t("PrimerPaso, ir a Inicio")} onClick={cerrar} className="flex min-h-11 items-center">
           <Logo className="[&_img]:h-6" />
         </Link>
         <button
           type="button"
           onClick={() => alternar("cuenta")}
           aria-expanded={abierto === "cuenta"}
-          aria-label="Tu cuenta"
+          aria-label={t("Tu cuenta")}
           className="flex min-h-11 items-center gap-1.5 rounded-full bg-cream py-1 pl-1 pr-2.5 text-ink/70"
         >
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brandink text-[13px] font-bold text-white">
@@ -100,25 +102,25 @@ export default function NavegacionCelular({ ruta, salir }: { ruta: string; salir
               </p>
             )}
             <Link href={S.perfil.href} onClick={cerrar} aria-current={activa(S.perfil.href) ? "page" : undefined} className={FILA_MENU}>
-              <FilaMenu d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0" titulo="Perfil y seguridad" detalle="Tus datos y accesos" />
+              <FilaMenu d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0" titulo={t("Perfil y seguridad")} detalle={t("Tus datos y accesos")} />
             </Link>
             <Link href={S.ayuda.href} onClick={cerrar} aria-current={activa(S.ayuda.href) ? "page" : undefined} className={FILA_MENU}>
-              <FilaMenu d="M12 17h.01M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 4M12 21a9 9 0 100-18 9 9 0 000 18z" titulo={S.ayuda.nombre} detalle="Preguntas y contacto" />
+              <FilaMenu d="M12 17h.01M9.5 9a2.5 2.5 0 115 .5c0 1.5-2.5 2-2.5 4M12 21a9 9 0 100-18 9 9 0 000 18z" titulo={t(S.ayuda.nombre)} detalle={t("Preguntas y contacto")} />
             </Link>
             <button type="button" onClick={salir} className={FILA_MENU}>
-              <FilaMenu d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4M10 8l-4 4 4 4M6 12h10" titulo="Salir" />
+              <FilaMenu d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4M10 8l-4 4 4 4M6 12h10" titulo={t("Salir")} />
             </button>
           </div>
         )}
       </header>
 
-      <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]">
+      <nav aria-label={t("Principal")} className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white pb-[env(safe-area-inset-bottom)]">
         {abierto === "pagos" && (
           <div className="absolute inset-x-0 bottom-full rounded-t-[28px] bg-white px-3 pb-7 pt-5 shadow-[0_-20px_50px_rgba(6,12,52,.2)]">
-            <p className="px-3 pb-2 font-display text-xl font-bold text-ink">¿Qué quieres hacer?</p>
+            <p className="px-3 pb-2 font-display text-xl font-bold text-ink">{t("¿Qué quieres hacer?")}</p>
             {PAGOS.map((s) => (
               <Link key={s.href} href={s.href} onClick={cerrar} aria-current={activa(s.href) ? "page" : undefined} className={FILA_MENU}>
-                <FilaMenu d={s.d} titulo={s.nombre} detalle={s.detalle} />
+                <FilaMenu d={s.d} titulo={t(s.nombre)} detalle={t(s.detalle)} />
               </Link>
             ))}
           </div>
@@ -135,7 +137,7 @@ export default function NavegacionCelular({ ruta, salir }: { ruta: string; salir
               <span className="absolute -top-5 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-accent text-ink ring-4 ring-white">
                 <Icono d="M7 20V5M3.5 8.5L7 5l3.5 3.5M17 4v15M13.5 15.5L17 19l3.5-3.5" />
               </span>
-              Pagos
+              {t("Pagos")}
             </button>
           </li>
           {DERECHA.map(pestana)}

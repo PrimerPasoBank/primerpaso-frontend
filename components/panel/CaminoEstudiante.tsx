@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "@/lib/idioma/idioma";
 // Camino del estudiante: en qué paso está y qué le toca hacer ahora.
 import { caminoEstudiante, type DatosCamino, type EstadoPaso } from "@/lib/creditos/camino";
 
@@ -9,9 +12,10 @@ const ESTILO: Record<EstadoPaso, { circulo: string; texto: string; marca?: strin
 };
 
 export default function CaminoEstudiante({ datos }: { datos: DatosCamino }) {
+  const t = useT();
   const { pasos, ahora } = caminoEstudiante(datos);
   return (
-    <section className="nb-card p-5 sm:p-6" aria-label="Tu camino">
+    <section className="nb-card p-5 sm:p-6" aria-label={t("Tu camino")}>
       <ol className="flex items-start">
         {pasos.map((p, i) => {
           const e = ESTILO[p.estado];
@@ -25,8 +29,8 @@ export default function CaminoEstudiante({ datos }: { datos: DatosCamino }) {
                   {e.marca ?? i + 1}
                 </span>
                 <span className={`text-[11px] sm:text-xs ${e.texto}`}>
-                  {p.txt}
-                  {p.estado === "revision" && <span className="block text-[10px] text-ink/60">en revisión</span>}
+                  {t(p.txt)}
+                  {p.estado === "revision" && <span className="block text-[10px] text-ink/60">{t("en revisión")}</span>}
                 </span>
               </div>
               {i < pasos.length - 1 && (
@@ -37,8 +41,8 @@ export default function CaminoEstudiante({ datos }: { datos: DatosCamino }) {
         })}
       </ol>
       <p className="mt-4 rounded-xl bg-cream px-4 py-3 text-sm text-ink">
-        <span className="font-bold">Ahora: </span>
-        {ahora}
+        <span className="font-bold">{t("Ahora:")}{" "}</span>
+        {t(ahora)}
       </p>
     </section>
   );

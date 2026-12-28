@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/idioma/idioma";
 // Crédito para cualquier cliente: lo que pide y lo que respalda.
 import { useState } from "react";
 import PanelEstudiante from "@/components/panel/PanelEstudiante";
@@ -13,12 +14,13 @@ const VISTAS = [
 ] as const;
 
 export default function PanelCredito({ user }: { user: Usuario }) {
+  const t = useT();
   // Las cuentas de garante anteriores siguen abriendo en sus respaldos.
   const [vista, setVista] = useState<(typeof VISTAS)[number]["id"]>(user.role === "guarantor" ? "respaldos" : "creditos");
   return (
     <>
-      <Encabezado titulo={SECCIONES.credito.nombre} detalle={SECCIONES.credito.detalle} />
-      <div className="mb-8 inline-flex gap-1 rounded-2xl border border-line bg-white p-1" role="group" aria-label="Crédito">
+      <Encabezado titulo={SECCIONES.credito.nombre} detalle={t(SECCIONES.credito.detalle)} />
+      <div className="mb-8 inline-flex gap-1 rounded-2xl border border-line bg-white p-1" role="group" aria-label={t("Crédito")}>
         {VISTAS.map((v) => (
           <button
             key={v.id}
@@ -27,7 +29,7 @@ export default function PanelCredito({ user }: { user: Usuario }) {
             onClick={() => setVista(v.id)}
             className={`min-h-11 rounded-xl px-5 text-sm font-bold transition ${vista === v.id ? "bg-brand/10 text-brandink" : "text-ink/60 hover:text-ink"}`}
           >
-            {v.txt}
+            {t(v.txt)}
           </button>
         ))}
       </div>

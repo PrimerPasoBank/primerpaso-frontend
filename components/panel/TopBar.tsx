@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/idioma/idioma";
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -20,6 +21,7 @@ export default function TopBar({
   handle: string | null;
   wallet: string | null;
 }) {
+  const t = useT();
   const router = useRouter();
 
   async function salir() {
@@ -47,7 +49,7 @@ export default function TopBar({
             onClick={salir}
             className="flex min-h-11 items-center gap-1.5 rounded-full bg-cream px-4 text-sm font-bold text-brandink transition hover:bg-brand/10"
           >
-            Salir
+            {t("Salir")}
             <Icono d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4M10 8l-4 4 4 4M6 12h10" size={18} />
           </button>
         </div>

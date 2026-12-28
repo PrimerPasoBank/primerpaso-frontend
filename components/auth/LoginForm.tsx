@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/idioma/idioma";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -26,6 +27,7 @@ async function api(url: string, body: unknown) {
 
 export default function LoginForm({ errorInicial, volver }: { errorInicial?: string; volver?: string }) {
   const router = useRouter();
+  const t = useT();
   const [modo, setModo] = useState<Modo>("password");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -83,24 +85,24 @@ export default function LoginForm({ errorInicial, volver }: { errorInicial?: str
       </Link>
       <div className="flex flex-1 flex-wrap items-center justify-center gap-20 py-8">
         <form onSubmit={enviar} className="w-full max-w-sm space-y-4">
-          <h1 className="text-[26px] font-bold text-ink">Bienvenido de nuevo</h1>
+          <h1 className="text-[26px] font-bold text-ink">{t("Bienvenido de nuevo")}</h1>
 
           <BotonGoogle />
 
-          <Campo label="Correo" htmlFor="email">
-            <input id="email" type="email" autoComplete="email" placeholder="tu@correo.com" className={inputClase} value={email} onChange={(e) => setEmail(e.target.value)} required disabled={codigoEnviado} />
+          <Campo label={t("Correo")} htmlFor="email">
+            <input id="email" type="email" autoComplete="email" placeholder={t("tu@correo.com")} className={inputClase} value={email} onChange={(e) => setEmail(e.target.value)} required disabled={codigoEnviado} />
           </Campo>
 
           {modo === "password" && (
-            <Campo label="Contraseña" htmlFor="password">
+            <Campo label={t("Contraseña")} htmlFor="password">
               <CampoClave id="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
             </Campo>
           )}
 
           {modo === "codigo" && codigoEnviado && (
             <>
-              <Alerta tipo="success">Te enviamos un código a {email}.</Alerta>
-              <Campo label="Código" htmlFor="code">
+              <Alerta tipo="success">{t("Te enviamos un código a {email}.", { email })}</Alerta>
+              <Campo label={t("Código")} htmlFor="code">
                 <input
                   id="code"
                   inputMode="numeric"
@@ -117,31 +119,31 @@ export default function LoginForm({ errorInicial, volver }: { errorInicial?: str
 
           {pideCaptcha && <Turnstile key={intento} onToken={setCaptcha} />}
 
-          {error && <Alerta tipo="error">{error}</Alerta>}
+          {error && <Alerta tipo="error">{t(error)}</Alerta>}
 
           <Boton type="submit" disabled={cargando || (pideCaptcha && !captcha)} className="w-full">
             {cargando && <Spinner />}{" "}
-            {modo === "password" ? "Ingresar" : codigoEnviado ? "Verificar e ingresar" : "Enviarme un código"}
+            {t(modo === "password" ? "Ingresar" : codigoEnviado ? "Verificar e ingresar" : "Enviarme un código")}
           </Boton>
           <button
             type="button"
             onClick={() => cambiarModo(modo === "password" ? "codigo" : "password")}
             className="min-h-11 w-full text-sm font-semibold text-brandink"
           >
-            {modo === "password" ? "Entrar sin contraseña, con un código a mi correo" : "Entrar con mi contraseña"}
+            {t(modo === "password" ? "Entrar sin contraseña, con un código a mi correo" : "Entrar con mi contraseña")}
           </button>
           <p className="text-center text-sm text-ink/60">
-            ¿No tienes cuenta?{" "}
+            {t("¿No tienes cuenta?")}{" "}
             <Link href="/registro" className="font-semibold text-brandink">
-              Crear cuenta
+              {t("Crear cuenta")}
             </Link>
           </p>
         </form>
         <aside className="hidden w-80 overflow-hidden rounded-[1.75rem] bg-white text-[#0a1030] lg:block">
-          <Image src="/landing/universidad.jpg" alt="Estudiante sonriente frente a su universidad" width={1200} height={1800} sizes="320px" className="h-[360px] w-full object-cover object-[50%_30%]" />
+          <Image src="/landing/universidad.jpg" alt={t("Estudiante sonriente frente a su universidad")} width={1200} height={1800} sizes="320px" className="h-[360px] w-full object-cover object-[50%_30%]" />
           <div className="p-5 text-center">
-            <p className="font-display text-xl font-bold">Tu avance te espera</p>
-            <p className="mt-2 text-sm text-[#565d7a]">Revisa tus cuotas y la garantía que ya liberaste.</p>
+            <p className="font-display text-xl font-bold">{t("Tu avance te espera")}</p>
+            <p className="mt-2 text-sm text-[#565d7a]">{t("Revisa tus cuotas y la garantía que ya liberaste.")}</p>
           </div>
         </aside>
       </div>
