@@ -45,13 +45,13 @@ export default function Recibir({ handle, direccion }: { handle: string; direcci
   return (
     <>
       <Encabezado titulo={SECCIONES.recibir.nombre} detalle={SECCIONES.recibir.detalle} />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section aria-labelledby="qr-titulo" className="nb-card flex flex-col items-center p-8 text-center">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section aria-labelledby="qr-titulo" className="nb-card flex min-w-0 flex-col items-center p-6 text-center sm:p-8">
           <h2 id="qr-titulo" className="font-display text-lg font-bold text-ink">
             Muestra tu QR
           </h2>
           <p className="mt-1 text-sm text-ink/60">Quien te paga lo escanea con la cámara y llega directo a enviarte.</p>
-          <div className="mt-6 grid h-64 w-64 place-items-center rounded-3xl bg-white p-3 ring-1 ring-line">
+          <div className="mt-6 grid aspect-square w-full max-w-64 grid-cols-1 place-items-center rounded-3xl bg-white p-3 ring-1 ring-line">
             {enlace ? (
               <QRCodeCanvas
                 ref={lienzo}
@@ -82,7 +82,7 @@ export default function Recibir({ handle, direccion }: { handle: string; direcci
                 placeholder="Lo elige quien paga"
                 value={monto}
                 onChange={(e) => setMonto(limpiarMonto(e.target.value))}
-                className="min-h-12 w-full bg-transparent tabular-nums text-ink outline-none"
+                className="min-h-12 w-full min-w-0 bg-transparent tabular-nums text-ink outline-none"
               />
             </div>
           </div>
@@ -101,7 +101,7 @@ export default function Recibir({ handle, direccion }: { handle: string; direcci
           </p>
         </section>
 
-        <section className="nb-card p-8">
+        <section className="nb-card min-w-0 p-6 sm:p-8">
           <h2 className="font-display text-lg font-bold text-ink">Desde otra app</h2>
           <p className="mt-1 text-sm text-ink/70">
             En la otra app, elige la moneda <strong>USDC</strong> y la red <strong>Stellar</strong>: así se llaman allí los dólares que recibes aquí. Con otra moneda o red, el dinero se puede perder.

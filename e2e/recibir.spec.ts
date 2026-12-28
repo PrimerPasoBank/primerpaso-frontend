@@ -13,6 +13,8 @@ test("muestra el QR y el @usuario; el monto viaja en el enlace y se descarga el 
 
   await page.getByLabel(/Monto/).fill("12.5");
   await expect(page.getByLabel(/Monto/)).toHaveValue("12,5");
+  // Con el monto escrito el QR cambia: la tarjeta no puede pasarse del ancho de la pantalla.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
   const descarga = page.waitForEvent("download");
   await page.getByRole("button", { name: "Descargar QR" }).click();
   expect((await descarga).suggestedFilename()).toBe("primerpaso-ana-12,5.png");
