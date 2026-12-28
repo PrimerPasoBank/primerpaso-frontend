@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/idioma/idioma";
 // Navegación de la cuenta en la web: barra lateral fija en escritorio y, en
 // pantallas angostas, barra inferior con lo principal. La app del celular es
 // aparte (primerpaso-mobile).
@@ -61,6 +62,7 @@ function Icono({ d }: { d: string }) {
 }
 
 export default function Navegacion() {
+  const t = useT();
   const ruta = usePathname();
   const router = useRouter();
   useAtajos(router.push);
@@ -76,10 +78,10 @@ export default function Navegacion() {
     <>
       {/* Escritorio */}
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col border-r border-line bg-white px-4 py-6 lg:flex">
-        <Link href="/app" className="px-2" aria-label="PrimerPaso, ir a Inicio">
+        <Link href="/app" className="px-2" aria-label={t("PrimerPaso, ir a Inicio")}>
           <Logo />
         </Link>
-        <nav aria-label="Principal" className="mt-10 flex-1">
+        <nav aria-label={t("Principal")} className="mt-10 flex-1">
           <ul className="space-y-1">
             {SECCIONES.map((s) => {
               const es = activa(ruta, s.href);
@@ -89,13 +91,13 @@ export default function Navegacion() {
                     href={s.href}
                     aria-current={es ? "page" : undefined}
                     aria-keyshortcuts={teclaDe(s.href) ? `g ${teclaDe(s.href)}` : undefined}
-                    title={teclaDe(s.href) ? `Atajo: g y luego ${teclaDe(s.href)}` : undefined}
+                    title={teclaDe(s.href) ? t("Atajo: g y luego {0}", { 0: teclaDe(s.href) }) : undefined}
                     className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-brand ${
                       es ? "bg-brand/10 text-brandink shadow-[inset_4px_0_0_var(--color-accent)]" : "text-ink/70 hover:bg-cream hover:text-ink"
                     }`}
                   >
                     <Icono d={s.d} />
-                    {s.txt}
+                    {t(s.txt)}
                   </Link>
                 </li>
               );
@@ -115,25 +117,21 @@ export default function Navegacion() {
           onClick={() => void salir()}
           className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold text-ink/60 hover:bg-cream hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
-          <Icono d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />
-          Salir
-        </button>
+          <Icono d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />{t("Salir")}</button>
       </aside>
 
       {/* Pantallas angostas */}
       <header className="border-b-[3px] border-accent bg-white lg:hidden">
         <div className="flex items-center justify-between px-3.5 py-2">
-          <Link href="/app" aria-label="PrimerPaso, ir a Inicio">
+          <Link href="/app" aria-label={t("PrimerPaso, ir a Inicio")}>
             <Logo />
           </Link>
-          <button type="button" onClick={() => void salir()} className="min-h-11 px-2 text-sm font-semibold text-ink/60">
-            Salir
-          </button>
+          <button type="button" onClick={() => void salir()} className="min-h-11 px-2 text-sm font-semibold text-ink/60">{t("Salir")}</button>
         </div>
       </header>
 
       {/* Pantallas angostas: barra inferior con lo principal, al alcance del pulgar. */}
-      <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav aria-label={t("Principal")} className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
         <ul className="grid grid-cols-5">
           {PRINCIPALES.map((s) => {
             const es = activa(ruta, s.href);
@@ -147,7 +145,7 @@ export default function Navegacion() {
                   }`}
                 >
                   <Icono d={s.d} />
-                  {s.txt}
+                  {t(s.txt)}
                 </Link>
               </li>
             );
@@ -160,9 +158,7 @@ export default function Navegacion() {
                   enMas ? "text-brandink" : "text-ink/60"
                 }`}
               >
-                <Icono d="M5 12h.01M12 12h.01M19 12h.01" />
-                Más
-              </summary>
+                <Icono d="M5 12h.01M12 12h.01M19 12h.01" />{t("Más")}</summary>
               <ul className="absolute bottom-full right-2 mb-2 w-56 rounded-2xl border border-line bg-white p-2 shadow-lg">
                 {[...MAS, { href: S.ayuda.href, txt: S.ayuda.nombre }].map((s) => (
                   <li key={s.href}>
@@ -171,7 +167,7 @@ export default function Navegacion() {
                       aria-current={activa(ruta, s.href) ? "page" : undefined}
                       className="flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-ink/80 hover:bg-cream aria-[current=page]:text-brandink"
                     >
-                      {s.txt}
+                      {t(s.txt)}
                     </Link>
                   </li>
                 ))}

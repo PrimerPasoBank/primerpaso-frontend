@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/idioma/idioma";
 // Ingreso o registro con Google (solo estudiantes y garantes). El botón se ve
 // siempre; mientras Google no esté configurado en Supabase, avisa y no sale de
 // la página.
@@ -11,6 +12,7 @@ export const GOOGLE_HABILITADO = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED ===
 export default function BotonGoogle({ texto = "Continuar con Google" }: { texto?: string }) {
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
+  const t = useT();
   async function entrar() {
     setError("");
     if (!GOOGLE_HABILITADO) {
@@ -40,11 +42,11 @@ export default function BotonGoogle({ texto = "Continuar con Google" }: { texto?
             <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
           </svg>
         )}
-        {texto}
+        {t(texto)}
       </Boton>
-      {error && <Alerta tipo="error">{error}</Alerta>}
+      {error && <Alerta tipo="error">{t(error)}</Alerta>}
       <div className="flex items-center gap-3 text-xs font-semibold uppercase text-ink/40">
-        <span className="h-px flex-1 bg-ink/15" /> o con tu correo <span className="h-px flex-1 bg-ink/15" />
+        <span className="h-px flex-1 bg-ink/15" /> {t("o con tu correo")} <span className="h-px flex-1 bg-ink/15" />
       </div>
     </div>
   );

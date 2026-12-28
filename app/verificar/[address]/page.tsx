@@ -1,3 +1,4 @@
+import { T } from "@/lib/idioma/idioma";
 // Verificador público: cualquiera puede comprobar en la blockchain el
 // historial y la credencial de buen pagador de una wallet. Solo datos
 // on-chain: ningún dato personal.
@@ -35,18 +36,14 @@ export default async function VerificarPage({ params }: { params: Promise<{ addr
         <Link href="/" className="inline-block">
           <Logo />
         </Link>
-        <h1 className="mt-8 text-2xl font-bold text-ink">Verificador de historial crediticio</h1>
+        <h1 className="mt-8 text-2xl font-bold text-ink"><T>{"Verificador de historial crediticio"}</T></h1>
         <p className="mt-1 break-all font-mono text-sm text-ink/60">{address}</p>
 
         {!valida && (
-          <p className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-700">
-            Esa dirección no es válida. Revisa que empiece con G y tenga 56 caracteres.
-          </p>
+          <p className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-700"><T>{"Esa dirección no es válida. Revisa que empiece con G y tenga 56 caracteres."}</T></p>
         )}
         {valida && !perfil && (
-          <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-700">
-            No pudimos leer el registro público en este momento. Intenta de nuevo en unos segundos.
-          </p>
+          <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-700"><T>{"No pudimos leer el registro público en este momento. Intenta de nuevo en unos segundos."}</T></p>
         )}
 
         {perfil && (
@@ -58,40 +55,39 @@ export default async function VerificarPage({ params }: { params: Promise<{ addr
             >
               {perfil.credencial ? (
                 <>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-brandink">Credencial verificada en el registro público</p>
-                  <p className="mt-1 text-2xl font-bold text-ink">Buen pagador ✓</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-brandink"><T>{"Credencial verificada en el registro público"}</T></p>
+                  <p className="mt-1 text-2xl font-bold text-ink"><T>{"Buen pagador ✓"}</T></p>
                   <p className="mt-2 text-sm text-ink/70">
-                    {perfil.credencial.prestamosPagados} préstamo(s) pagado(s) por completo · emitida el{" "}
+                    {perfil.credencial.prestamosPagados}{" "}<T>{"préstamo(s) pagado(s) por completo · emitida el"}</T>{" "}
                     {fecha(perfil.credencial.emitida)}
-                    {perfil.credencial.actualizada !== perfil.credencial.emitida && ` · actualizada el ${fecha(perfil.credencial.actualizada)}`}
+                    {perfil.credencial.actualizada !== perfil.credencial.emitida && <>{" · "}<T>{"actualizada el"}</T>{" "}{fecha(perfil.credencial.actualizada)}</>}
                   </p>
-                  <p className="mt-1 text-xs text-ink/60">No se puede transferir: está ligada a esta cuenta y nadie puede moverla.</p>
+                  <p className="mt-1 text-xs text-ink/60"><T>{"No se puede transferir: está ligada a esta cuenta y nadie puede moverla."}</T></p>
                 </>
               ) : (
                 <>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-ink/50">Sin credencial</p>
-                  <p className="mt-1 text-lg font-semibold text-ink">Esta cuenta todavía no terminó de pagar un crédito</p>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-ink/50"><T>{"Sin credencial"}</T></p>
+                  <p className="mt-1 text-lg font-semibold text-ink"><T>{"Esta cuenta todavía no terminó de pagar un crédito"}</T></p>
                 </>
               )}
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl bg-white p-5 nb-shadow-sm">
-                <p className="text-xs font-medium uppercase tracking-wide text-ink/50">Puntaje</p>
+                <p className="text-xs font-medium uppercase tracking-wide text-ink/50"><T>{"Puntaje"}</T></p>
                 <div className="mt-1">
                   <Puntaje valor={perfil.puntaje} />
                 </div>
               </div>
               <dl className="space-y-2 rounded-2xl bg-white p-5 text-sm nb-shadow-sm">
-                <div className="flex justify-between"><dt className="text-ink/60">Cuotas a tiempo</dt><dd className="font-semibold text-brandink">{perfil.aTiempo}</dd></div>
-                <div className="flex justify-between"><dt className="text-ink/60">Cuotas con atraso</dt><dd className="font-semibold">{perfil.atrasadas}</dd></div>
-                <div className="flex justify-between"><dt className="text-ink/60">Préstamos pagados</dt><dd className="font-semibold">{perfil.prestamosPagados}</dd></div>
-                <div className="flex justify-between"><dt className="text-ink/60">Liquidaciones</dt><dd className={`font-semibold ${perfil.defaults ? "text-coral" : ""}`}>{perfil.defaults}</dd></div>
+                <div className="flex justify-between"><dt className="text-ink/60"><T>{"Cuotas a tiempo"}</T></dt><dd className="font-semibold text-brandink">{perfil.aTiempo}</dd></div>
+                <div className="flex justify-between"><dt className="text-ink/60"><T>{"Cuotas con atraso"}</T></dt><dd className="font-semibold">{perfil.atrasadas}</dd></div>
+                <div className="flex justify-between"><dt className="text-ink/60"><T>{"Préstamos pagados"}</T></dt><dd className="font-semibold">{perfil.prestamosPagados}</dd></div>
+                <div className="flex justify-between"><dt className="text-ink/60"><T>{"Liquidaciones"}</T></dt><dd className={`font-semibold ${perfil.defaults ? "text-coral" : ""}`}>{perfil.defaults}</dd></div>
               </dl>
             </div>
 
-            <p className="text-xs text-ink/60">
-              Leído en este momento del registro público de historial{" "}
+            <p className="text-xs text-ink/60"><T>{"Leído en este momento del registro público de historial"}</T>{" "}
               <a
                 href={`https://stellar.expert/explorer/testnet/contract/${perfil.contrato}`}
                 target="_blank"
@@ -99,9 +95,7 @@ export default async function VerificarPage({ params }: { params: Promise<{ addr
                 className="font-mono text-brandink hover:underline"
               >
                 {perfil.contrato.slice(0, 8)}…
-              </a>{" "}
-              en la red de prueba de Stellar. Sin datos personales: solo la dirección y sus contadores.
-            </p>
+              </a>{" "}<T>{"en la red de prueba de Stellar. Sin datos personales: solo la dirección y sus contadores."}</T></p>
           </div>
         )}
       </div>

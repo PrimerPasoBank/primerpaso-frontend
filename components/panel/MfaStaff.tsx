@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/idioma/idioma";
 // MFA del staff con Supabase (TOTP). La primera vez muestra el QR para
 // Google Authenticator, Authy, etc.; después solo pide el código de 6 dígitos.
 import { useEffect, useRef, useState } from "react";
@@ -14,6 +15,7 @@ type Estado =
   | { fase: "error"; mensaje: string };
 
 export function VerificacionMfa({ obligatoria }: { obligatoria: boolean }) {
+  const t = useT();
   const router = useRouter();
   const [estado, setEstado] = useState<Estado>({ fase: "cargando" });
   const [codigo, setCodigo] = useState("");
@@ -51,28 +53,25 @@ export function VerificacionMfa({ obligatoria }: { obligatoria: boolean }) {
   }
 
   return (
-    <Tarjeta titulo={obligatoria ? "Verificación en dos pasos" : "Activar MFA"}>
+    <Tarjeta titulo={obligatoria ? t("Verificación en dos pasos") : t("Activar MFA")}>
       {estado.fase === "cargando" && <Spinner className="h-5 w-5" />}
-      {estado.fase === "error" && <Alerta tipo="error">{estado.mensaje}</Alerta>}
-      {listo && <Alerta tipo="success">MFA verificado en esta sesión.</Alerta>}
+      {estado.fase === "error" && <Alerta tipo="error">{t(estado.mensaje)}</Alerta>}
+      {listo && <Alerta tipo="success">{t("MFA verificado en esta sesión.")}</Alerta>}
       {!listo && (estado.fase === "inscribir" || estado.fase === "verificar") && (
         <form onSubmit={verificar} className="space-y-4">
           {estado.fase === "inscribir" ? (
             <>
               <p className="text-sm text-ink/70">
-                {obligatoria ? "Tu cuenta de equipo necesita MFA. " : ""}
-                Escanea este QR con Google Authenticator, Authy o similar y escribe el código que aparece.
-              </p>
+                {obligatoria ? t("Tu cuenta de equipo necesita MFA.") : ""}{t("Escanea este QR con Google Authenticator, Authy o similar y escribe el código que aparece.")}</p>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={estado.qr} alt="QR para tu app de autenticación" className="h-44 w-44 rounded-xl border border-line bg-white p-2" />
-              <p className="text-xs text-ink/60">
-                ¿No puedes escanear? Clave: <code className="break-all font-mono">{estado.secreto}</code>
+              <img src={estado.qr} alt={t("QR para tu app de autenticación")} className="h-44 w-44 rounded-xl border border-line bg-white p-2" />
+              <p className="text-xs text-ink/60">{t("¿No puedes escanear? Clave:")}{" "}<code className="break-all font-mono">{t(estado.secreto)}</code>
               </p>
             </>
           ) : (
-            <p className="text-sm text-ink/70">Escribe el código de 6 dígitos de tu app de autenticación.</p>
+            <p className="text-sm text-ink/70">{t("Escribe el código de 6 dígitos de tu app de autenticación.")}</p>
           )}
-          <Campo label="Código" htmlFor="mfa">
+          <Campo label={t("Código")} htmlFor="mfa">
             <input
               id="mfa"
               inputMode="numeric"
@@ -84,10 +83,9 @@ export function VerificacionMfa({ obligatoria }: { obligatoria: boolean }) {
               required
             />
           </Campo>
-          {error && <Alerta tipo="error">{error}</Alerta>}
+          {error && <Alerta tipo="error">{t(error)}</Alerta>}
           <Boton type="submit" disabled={verificando || codigo.length !== 6}>
-            {verificando && <Spinner />} Verificar
-          </Boton>
+            {verificando && <Spinner />}{" "}{t("Verificar")}</Boton>
         </form>
       )}
     </Tarjeta>
@@ -96,19 +94,20 @@ export function VerificacionMfa({ obligatoria }: { obligatoria: boolean }) {
 
 /** Aviso para el staff cuando el MFA no es obligatorio (testnet). */
 export function AvisoMfaTestnet({ configurado, verificadoAhora }: { configurado: boolean; verificadoAhora: boolean }) {
+  const t = useT();
   const [abierto, setAbierto] = useState(false);
   return (
     <div className="mb-6 space-y-4">
       <Alerta tipo="info">
-        <span className="font-bold">MFA desactivado (solo testnet).</span>{" "}
+        <span className="font-bold">{t("MFA desactivado (solo testnet).")}</span>{" "}
         {verificadoAhora
-          ? "Igual verificaste tu código en esta sesión."
+          ? t("Igual verificaste tu código en esta sesión.")
           : configurado
-            ? "Tu cuenta tiene MFA; puedes verificarlo de forma opcional."
-            : "En producción el equipo debe usar MFA; aquí puedes activarlo de forma opcional."}{" "}
+            ? t("Tu cuenta tiene MFA; puedes verificarlo de forma opcional.")
+            : t("En producción el equipo debe usar MFA; aquí puedes activarlo de forma opcional.")}{" "}
         {!verificadoAhora && !abierto && (
           <button type="button" onClick={() => setAbierto(true)} className="font-semibold underline">
-            {configurado ? "Verificar ahora" : "Activar MFA"}
+            {configurado ? t("Verificar ahora") : t("Activar MFA")}
           </button>
         )}
       </Alerta>
