@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Logo from "@/components/comun/Logo";
+import MenuCelular from "@/components/landing/MenuCelular";
 
 const MENU = [
   { titulo: "Crédito", enlaces: [["#como-funciona", "Cómo funciona"], ["#simulador", "Simulador"], ["#avance", "Tu avance"]] },
@@ -15,31 +16,32 @@ export default function Navbar() {
   const [abierto, setAbierto] = useState(false);
 
   return (
-    <header className="relative z-40 bg-[#d3d8ef]">
-      <nav aria-label="Navegación principal" className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-1.5 px-3 py-2.5 sm:gap-3 sm:px-5 sm:py-3.5">
+    <header className="sticky top-0 z-40 bg-[#d3d8ef] md:relative">
+      <MenuCelular />
+      <nav aria-label="Navegación principal" className="mx-auto hidden max-w-[1100px] flex-wrap items-center justify-between gap-3 px-5 py-3.5 md:flex">
         <Link href="/" aria-label="PrimerPaso, inicio">
-          <Logo className="[&_img]:h-[22px] max-[360px]:[&_img]:h-[18px] sm:[&_img]:h-7" />
+          <Logo />
         </Link>
-        <div className="order-last flex w-full flex-wrap items-center justify-center gap-1.5 text-[15px] font-semibold md:order-none md:w-auto">
+        <div className="flex items-center gap-1.5 text-[15px] font-semibold">
           <button
             type="button"
             onClick={() => setAbierto((v) => !v)}
             aria-expanded={abierto}
-            className="min-h-11 rounded-full bg-[#c0c6e2] px-5 max-[360px]:px-3"
+            className="min-h-11 rounded-full bg-[#c0c6e2] px-5"
           >
             Productos
           </button>
-          <a href="#simulador" className="px-4 py-3 max-[360px]:px-2">Simulador</a>
-          <a href="#roles" className="px-4 py-3 max-[360px]:px-2">Para quién</a>
+          <a href="#simulador" className="px-4 py-3">Simulador</a>
+          <a href="#roles" className="px-4 py-3">Para quién</a>
         </div>
-        <div className="flex items-center gap-0.5 whitespace-nowrap text-sm sm:gap-2 sm:text-[15px]">
-          <Link href="/ingresar" className="px-2.5 py-3 font-semibold max-[360px]:px-1.5 sm:px-3">Ingresar</Link>
-          <Link href="/registro" className="rounded-full bg-[#111a45] px-3.5 py-3 font-bold text-white max-[360px]:px-2.5 sm:px-5">Crear cuenta</Link>
+        <div className="flex items-center gap-2 text-[15px]">
+          <Link href="/ingresar" className="px-3 py-3 font-semibold">Ingresar</Link>
+          <Link href="/registro" className="rounded-full bg-[#111a45] px-5 py-3 font-bold text-white">Crear cuenta</Link>
         </div>
       </nav>
 
       {abierto && (
-        <div className="absolute inset-x-4 top-full mx-auto grid max-w-[1050px] gap-6 rounded-3xl bg-[#070c26] p-8 text-white shadow-2xl sm:grid-cols-2 lg:grid-cols-4">
+        <div className="absolute inset-x-4 top-full mx-auto hidden md:grid max-w-[1050px] gap-6 rounded-3xl bg-[#070c26] p-8 text-white shadow-2xl sm:grid-cols-2 lg:grid-cols-4">
           {MENU.map((grupo) => (
             <div key={grupo.titulo}>
               <p className="mb-1.5 text-xs font-bold text-[#8a91b0]">{grupo.titulo}</p>

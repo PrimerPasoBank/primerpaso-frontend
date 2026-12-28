@@ -151,3 +151,8 @@ h3 {
 .tema-oscuro button.bg-white {
   background: transparent;
 }
+
+/* La cabecera de la portada queda fija en el celular: que no tape las secciones. */
+@media (max-width: 767px) {
+  section[id] { scroll-margin-top: 64px; }
+}

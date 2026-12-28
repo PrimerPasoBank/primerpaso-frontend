@@ -127,3 +127,17 @@ test("cabeceras de seguridad: ninguna página se puede incrustar en otra", async
     expect(h["x-powered-by"], ruta).toBeUndefined();
   }
 });
+
+test("portada en el celular: el menú abre, lleva a la sección y se cierra", async ({ page }) => {
+  test.skip(page.viewportSize()!.width >= 768, "solo en pantallas angostas");
+  await page.goto("/");
+  const boton = page.getByRole("button", { name: "Menú", exact: true });
+  await boton.click();
+  const menu = page.getByRole("navigation", { name: "Menú de la portada" });
+  await menu.getByRole("link", { name: /Simulador/ }).click();
+  await expect(page).toHaveURL(/#simulador$/);
+  await expect(menu).toBeHidden();
+  await boton.click();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+});
