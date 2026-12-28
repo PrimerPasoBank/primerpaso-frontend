@@ -1,6 +1,6 @@
 // Lee el usuario de la sesión preguntándole al backend, con las cookies de
-// esta petición. El proxy ya renovó el token, así que el backend no necesita
-// hacerlo (y no se gasta el token de renovación dos veces).
+// esta petición. En las rutas privadas, el proxy ya pasó por el backend para
+// renovar las cookies antes del render.
 // Las cookies van solo a API_URL, que sale de la configuración y nunca del pedido.
 import "server-only";
 import { cookies } from "next/headers";

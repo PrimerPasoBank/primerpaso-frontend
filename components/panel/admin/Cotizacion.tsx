@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/idioma/idioma";
 // Cotización USD→Bs que ven los clientes junto a su saldo. Es solo informativa
 // (ningún monto se mueve con ella), pero la ven todos: se pide confirmar y el
 // backend deja el cambio en la auditoría con la cifra anterior.
@@ -14,6 +15,7 @@ const CIEN_USD = 1_000_000_000n;
 const fecha = (iso: string) => new Intl.DateTimeFormat("es-BO", { dateStyle: "medium", timeStyle: "short", hourCycle: "h23" }).format(new Date(iso));
 
 export default function Cotizacion() {
+  const t = useT();
   const [actual, setActual] = useState<TCotizacion | null>(null);
   const [tasa, setTasa] = useState("");
   const [fuente, setFuente] = useState("");
@@ -53,40 +55,35 @@ export default function Cotizacion() {
   }
 
   return (
-    <Tarjeta titulo="Cotización en bolivianos">
+    <Tarjeta titulo={t("Cotización en bolivianos")}>
       {!actual && !msg && <Spinner className="h-6 w-6 text-ink/40" />}
       {actual && (
         <form onSubmit={guardar} className="grid gap-4 sm:grid-cols-3">
-          <p className="text-sm text-ink/60 sm:col-span-3">
-            Ahora: <strong className="text-ink">Bs {tasaTexto(actual.bobPorUsd)}</strong> por dólar{actual.actualizada && `, desde el ${fecha(actual.actualizada)}`}. Solo
-            se muestra junto al saldo; ningún envío ni crédito la usa.
-          </p>
-          <Campo label="Bs por dólar" htmlFor="bob-por-usd" error={tasa && !leida.ok ? leida.error : undefined}>
+          <p className="text-sm text-ink/60 sm:col-span-3">{t("Ahora:")}{" "}<strong className="text-ink">{t("Bs {0}", { 0: tasaTexto(actual.bobPorUsd) })}</strong>{" "}{t("por dólar")}{actual.actualizada && t(", desde el {0}", { 0: fecha(actual.actualizada) })}{t(". Solo se muestra junto al saldo; ningún envío ni crédito la usa.")}</p>
+          <Campo label={t("Bs por dólar")} htmlFor="bob-por-usd" error={tasa && !leida.ok ? leida.error : undefined}>
             <input id="bob-por-usd" inputMode="decimal" className={inputClase} value={tasa} onChange={(e) => setTasa(e.target.value)} />
           </Campo>
           <div className="sm:col-span-2">
-            <Campo label="Fuente" htmlFor="bob-fuente" hint="Se muestra al pasar el cursor sobre la cotización">
+            <Campo label={t("Fuente")} htmlFor="bob-fuente" hint={t("Se muestra al pasar el cursor sobre la cotización")}>
               <input id="bob-fuente" maxLength={120} className={inputClase} value={fuente} onChange={(e) => setFuente(e.target.value)} />
             </Campo>
           </div>
           {leida.ok && (
-            <p className="text-sm text-ink/60 sm:col-span-3">
-              Un saldo de $ 100 se verá como <strong className="text-ink">{aproximadoBs(CIEN_USD, { bobPorUsd: leida.tasa })}</strong>.
+            <p className="text-sm text-ink/60 sm:col-span-3">{t("Un saldo de $ 100 se verá como")}{" "}<strong className="text-ink">{t(aproximadoBs(CIEN_USD, { bobPorUsd: leida.tasa }))}</strong>.
             </p>
           )}
           {msg && (
             <div className="sm:col-span-3">
-              <Alerta tipo={msg.tipo}>{msg.t}</Alerta>
+              <Alerta tipo={msg.tipo}>{t(msg.t)}</Alerta>
             </div>
           )}
           <div className="sm:col-span-3">
             <Boton type="submit" disabled={!cambio || guardando}>
-              {guardando && <Spinner />} Guardar cotización
-            </Boton>
+              {guardando && <Spinner />}{" "}{t("Guardar cotización")}</Boton>
           </div>
         </form>
       )}
-      {!actual && msg && <Alerta tipo={msg.tipo}>{msg.t}</Alerta>}
+      {!actual && msg && <Alerta tipo={msg.tipo}>{t(msg.t)}</Alerta>}
     </Tarjeta>
   );
 }

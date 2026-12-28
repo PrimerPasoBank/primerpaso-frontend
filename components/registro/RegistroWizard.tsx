@@ -1,11 +1,13 @@
 "use client";
+import { useT } from "@/lib/idioma/idioma";
 // Registro en tres pasos: abrir la cuenta (correo con código, o Google),
-// elegir el @usuario y crear la cuenta de dinero con passkey. Sin Pollar.
+// elegir el @usuario y crear la cuenta de dinero con passkey.
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Logo from "@/components/comun/Logo";
 import BotonGoogle from "@/components/auth/BotonGoogle";
+import CampoClave from "@/components/auth/CampoClave";
 import Turnstile, { CAPTCHA_ACTIVO } from "@/components/auth/Turnstile";
 import { Campo, inputClase, Boton, Alerta, Spinner } from "@/components/comun/ui";
 import { api } from "@/lib/comun/cliente";
@@ -23,6 +25,7 @@ const ETAPAS: { id: Paso; txt: string }[] = [
 type Sesion = { user: { fullName: string | null; pasoPendiente: "usuario" | "llave" | null } | null };
 
 export default function RegistroWizard() {
+  const t = useT();
   const router = useRouter();
   const [paso, setPaso] = useState<Paso>("cuenta");
   const [nombre, setNombre] = useState<string | null>(null);
@@ -57,15 +60,18 @@ export default function RegistroWizard() {
   }
 
   return (
-    <div className="min-h-screen bg-cream px-4 py-10">
-      <div className="mx-auto max-w-xl">
+    <div className="tema-oscuro min-h-screen p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/" className="inline-block">
-          <Logo />
+          <Logo claro />
         </Link>
+        <Link href="/ingresar" className="px-3 py-3 font-semibold">{t("Ya tengo cuenta")}</Link>
+      </div>
+      <div className="mx-auto max-w-[420px] py-6">
 
         <Stepper etapas={ETAPAS} paso={paso} />
 
-        <div className="mt-6 rounded-3xl bg-white p-6 nb-shadow sm:p-10">
+        <div className="mt-8">
           {paso === "cuenta" && <PasoCuenta onNext={retomar} />}
           {paso === "usuario" && <PasoUsuario nombre={nombre} onNext={() => setPaso("llave")} />}
           {paso === "llave" && <PasoLlave onDone={() => router.replace("/app")} />}
@@ -76,16 +82,17 @@ export default function RegistroWizard() {
 }
 
 function Stepper({ etapas, paso }: { etapas: typeof ETAPAS; paso: Paso }) {
+  const t = useT();
   const actual = etapas.findIndex((e) => e.id === paso);
   return (
     <div className="mt-6">
-      <p className="mb-2 text-sm text-ink/70 sm:hidden">Paso {actual + 1} de {etapas.length}: <strong>{etapas[actual]?.txt}</strong></p>
+      <p className="mb-2 text-sm text-ink/70 sm:hidden">{t("Paso {0} de {1}:", { 0: actual + 1, 1: etapas.length })}{" "}<strong>{t(etapas[actual]?.txt)}</strong></p>
       <div className="flex items-start gap-2">
       {etapas.map((e, i) => (
         <div key={e.id} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
-          <div className={`h-1.5 w-full rounded-full ${i <= actual ? "bg-brand" : "bg-ink/15"}`} />
+          <div className={`h-1.5 w-full rounded-full ${i <= actual ? "bg-brand" : "bg-cream"}`} />
           <span className={`hidden text-[11px] font-medium sm:block ${i <= actual ? "text-brandink" : "text-ink/50"}`}>
-            {e.txt}
+            {t(e.txt)}
           </span>
         </div>
       ))}
@@ -97,6 +104,7 @@ function Stepper({ etapas, paso }: { etapas: typeof ETAPAS; paso: Paso }) {
 /* -------------------- Cuenta -------------------- */
 /** Abre la cuenta con correo y contraseña (se confirma con un código) o con Google. */
 function PasoCuenta({ onNext }: { onNext: () => Promise<void> }) {
+  const t = useT();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -130,23 +138,21 @@ function PasoCuenta({ onNext }: { onNext: () => Promise<void> }) {
 
   return (
     <form onSubmit={enviar} className="space-y-4">
-      <h1 className="font-display text-2xl font-bold text-ink">Abre tu cuenta</h1>
-      <p className="text-sm text-ink/60">Toma un minuto. Después eliges tu usuario y creas tu passkey.</p>
+      <h1 className="font-display text-2xl font-bold text-ink">{t("Abre tu cuenta")}</h1>
+      <p className="text-sm text-ink/60">{t("Toma un minuto. Después eliges tu usuario y creas tu passkey.")}</p>
 
       {!codigoEnviado ? (
         <>
-          <BotonGoogle texto="Crear cuenta con Google" />
-          <Campo label="Nombre completo" htmlFor="reg-nombre">
+          <BotonGoogle texto={t("Crear cuenta con Google")} />
+          <Campo label={t("Nombre completo")} htmlFor="reg-nombre">
             <input id="reg-nombre" className={inputClase} value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" required />
           </Campo>
-          <Campo label="Correo" htmlFor="reg-email">
+          <Campo label={t("Correo")} htmlFor="reg-email">
             <input id="reg-email" type="email" className={inputClase} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
           </Campo>
-          <Campo label="Contraseña" htmlFor="reg-password" hint="Al menos 8 caracteres.">
-            <input
+          <Campo label={t("Contraseña")} htmlFor="reg-password" hint={t("Al menos 8 caracteres.")}>
+            <CampoClave
               id="reg-password"
-              type="password"
-              className={inputClase}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="new-password"
@@ -157,7 +163,7 @@ function PasoCuenta({ onNext }: { onNext: () => Promise<void> }) {
           {CAPTCHA_ACTIVO && <Turnstile key={intento} onToken={setCaptcha} />}
         </>
       ) : (
-        <Campo label="Código" htmlFor="reg-code" hint={`Te lo enviamos a ${email}.`}>
+        <Campo label={t("Código")} htmlFor="reg-code" hint={t("Te lo enviamos a {0}.", { 0: email })}>
           <input
             id="reg-code"
             className={inputClase}
@@ -171,16 +177,12 @@ function PasoCuenta({ onNext }: { onNext: () => Promise<void> }) {
         </Campo>
       )}
 
-      {error && <Alerta tipo="error">{error}</Alerta>}
+      {error && <Alerta tipo="error">{t(error)}</Alerta>}
 
       <Boton type="submit" disabled={cargando || (CAPTCHA_ACTIVO && !codigoEnviado && !captcha)} className="w-full">
-        {cargando && <Spinner />} {codigoEnviado ? "Confirmar código" : "Crear cuenta"}
+        {cargando && <Spinner />} {codigoEnviado ? t("Confirmar código") : t("Crear cuenta")}
       </Boton>
-      <p className="text-center text-sm text-ink/60">
-        ¿Ya tienes cuenta?{" "}
-        <Link href="/ingresar" className="font-semibold text-brandink">
-          Ingresa
-        </Link>
+      <p className="text-center text-sm text-ink/60">{t("¿Ya tienes cuenta?")}{" "}<Link href="/ingresar" className="font-semibold text-brandink">{t("Ingresa")}</Link>
       </p>
     </form>
   );
@@ -188,6 +190,7 @@ function PasoCuenta({ onNext }: { onNext: () => Promise<void> }) {
 
 /* -------------------- Usuario -------------------- */
 function PasoUsuario({ nombre, onNext }: { nombre: string | null; onNext: () => void }) {
+  const t = useT();
   const [handle, setHandle] = useState(() => sugerirHandle(nombre));
   const [fullName, setFullName] = useState("");
   const [error, setError] = useState("");
@@ -211,15 +214,15 @@ function PasoUsuario({ nombre, onNext }: { nombre: string | null; onNext: () => 
 
   return (
     <form onSubmit={continuar} className="space-y-4">
-      <h1 className="text-xl font-bold text-ink">Elige tu usuario</h1>
-      <p className="text-sm text-ink/60">Con él te envían dinero. No se puede cambiar después.</p>
+      <h1 className="text-xl font-bold text-ink">{t("Elige tu usuario")}</h1>
+      <p className="text-sm text-ink/60">{t("Con él te envían dinero. No se puede cambiar después.")}</p>
 
       {!nombre && (
-        <Campo label="Tu nombre completo" htmlFor="nombre" hint="Lo ve quien te envía dinero, para confirmar que eres tú.">
+        <Campo label={t("Tu nombre completo")} htmlFor="nombre" hint={t("Lo ve quien te envía dinero, para confirmar que eres tú.")}>
           <input id="nombre" className={inputClase} value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" required />
         </Campo>
       )}
-      <Campo label="Tu usuario" htmlFor="handle" hint="De 3 a 20 letras, números o guion bajo." error={error}>
+      <Campo label={t("Tu usuario")} htmlFor="handle" hint={t("De 3 a 20 letras, números o guion bajo.")} error={t(error)}>
         <div className="flex items-center gap-2">
           <span className="text-lg font-bold text-ink/50" aria-hidden="true">@</span>
           <input
@@ -238,8 +241,7 @@ function PasoUsuario({ nombre, onNext }: { nombre: string | null; onNext: () => 
       </Campo>
 
       <Boton type="submit" disabled={cargando} className="w-full">
-        {cargando && <Spinner />} Continuar
-      </Boton>
+        {cargando && <Spinner />}{" "}{t("Continuar")}</Boton>
     </form>
   );
 }
@@ -247,6 +249,7 @@ function PasoUsuario({ nombre, onNext }: { nombre: string | null; onNext: () => 
 /* -------------------- Passkey -------------------- */
 /** Crea la cuenta de dinero: una passkey que se aprueba con huella, rostro o PIN. */
 function PasoLlave({ onDone }: { onDone: () => void }) {
+  const t = useT();
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(false);
   const disponible = typeof window === "undefined" || passkeyDisponible();
@@ -266,15 +269,12 @@ function PasoLlave({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="space-y-4">
-      <h1 className="font-display text-2xl font-bold text-ink">Crea tu passkey</h1>
-      <p className="text-sm text-ink/70">
-        Tu cuenta de dinero se protege con una passkey de este equipo: la apruebas con tu huella, tu rostro o tu PIN. No hay
-        contraseñas ni frases que guardar, y se sincroniza con tu cuenta de Google o Apple si cambias de equipo.
-      </p>
-      {!disponible && <Alerta tipo="error">Este navegador no admite passkeys. Usa Chrome, Edge o Safari actualizados.</Alerta>}
-      {error && <Alerta tipo="error">{error}</Alerta>}
-      <Boton onClick={() => void crear()} disabled={cargando || !disponible} className="w-full">
-        {cargando && <Spinner />} {cargando ? "Creando tu cuenta…" : "Crear mi passkey"}
+      <h1 className="font-display text-2xl font-bold text-ink">{t("Crea tu passkey")}</h1>
+      <p className="text-sm text-ink/70">{t("Tu cuenta de dinero se protege con una passkey de este equipo: la apruebas con tu huella, tu rostro o tu PIN. No hay contraseñas ni frases que guardar, y se sincroniza con tu cuenta de Google o Apple si cambias de equipo.")}</p>
+      {!disponible && <Alerta tipo="error">{t("Este navegador no admite passkeys. Usa Chrome, Edge o Safari actualizados.")}</Alerta>}
+      {error && <Alerta tipo="error">{t(error)}</Alerta>}
+      <Boton onClick={() => void crear()} disabled={cargando || !disponible} className="boton-principal w-full">
+        {cargando && <Spinner />} {cargando ? t("Creando tu cuenta…") : t("Crear mi passkey")}
       </Boton>
     </div>
   );

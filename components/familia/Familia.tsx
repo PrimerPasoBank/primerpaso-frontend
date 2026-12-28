@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/idioma/idioma";
 // Familia: crear el grupo, invitar por @usuario y pedir dinero a un miembro.
 // Sin familia, se ve cómo crearla y las invitaciones recibidas.
 import { useCallback, useState } from "react";
@@ -31,7 +32,8 @@ const TONOS = {
   coral: "bg-coral/10 text-coral",
 } as const;
 
-export default function Familia({ perfilId }: { perfilId: string }) {
+export default function Familia() {
+  const t = useT();
   // Lo último visto aparece al instante; los pedidos se comparten con el Inicio.
   const [datos, setDatos] = useState<MiFamilia | null>(() => enCache<MiFamilia>("/api/familia") ?? null);
   const [pedidos, setPedidos] = useState<MisPedidos | null>(() => enCache<MisPedidos>("/api/familia/pedidos") ?? null);
@@ -49,28 +51,26 @@ export default function Familia({ perfilId }: { perfilId: string }) {
       ),
     [],
   );
-  useEnVivo(perfilId, ["family_members", "payment_requests", "notifications"], cargar);
+  useEnVivo(cargar);
 
   return (
     <>
       <Encabezado
         titulo={SECCIONES.familia.nombre}
-        detalle={SECCIONES.familia.detalle}
+        detalle={t(SECCIONES.familia.detalle)}
       />
       {error && (
         <div className="mb-6">
           <Alerta tipo="error">
-            <p>{error}</p>
-            <Boton variant="secondary" className="mt-3 min-h-11" onClick={() => void cargar()}>
-              Intentar de nuevo
-            </Boton>
+            <p>{t(error)}</p>
+            <Boton variant="secondary" className="mt-3 min-h-11" onClick={() => void cargar()}>{t("Intentar de nuevo")}</Boton>
           </Alerta>
         </div>
       )}
       {datos === null && !error && (
         <div role="status">
           <Spinner className="h-6 w-6 text-ink/40" />
-          <span className="sr-only">Cargando tu familia</span>
+          <span className="sr-only">{t("Cargando tu familia")}</span>
         </div>
       )}
       {datos &&
@@ -102,6 +102,7 @@ function useAccion() {
 }
 
 function SinFamilia({ invitaciones, alCambiar }: { invitaciones: Invitacion[]; alCambiar: (f: MiFamilia) => void }) {
+  const t = useT();
   const [nombre, setNombre] = useState("");
   const crear = useAccion();
   const responder = useAccion();
@@ -116,9 +117,9 @@ function SinFamilia({ invitaciones, alCambiar }: { invitaciones: Invitacion[]; a
           }}
           className="space-y-5"
         >
-          <h2 className="font-display text-lg font-bold text-ink">Crea tu familia</h2>
-          <p className="text-ink/70">Después invitas a quienes quieras por su @usuario. Cada uno acepta desde su cuenta.</p>
-          <Campo label="Nombre de la familia" htmlFor="nombre-familia" hint="Lo ven quienes invites. Ej.: Los Rojas">
+          <h2 className="font-display text-lg font-bold text-ink">{t("Crea tu familia")}</h2>
+          <p className="text-ink/70">{t("Después invitas a quienes quieras por su @usuario. Cada uno acepta desde su cuenta.")}</p>
+          <Campo label={t("Nombre de la familia")} htmlFor="nombre-familia" hint={t("Lo ven quienes invites. Ej.: Los Rojas")}>
             <input
               id="nombre-familia"
               className={`${inputClase} min-h-12`}
@@ -128,26 +129,23 @@ function SinFamilia({ invitaciones, alCambiar }: { invitaciones: Invitacion[]; a
               required
             />
           </Campo>
-          {crear.error && <Alerta tipo="error">{crear.error}</Alerta>}
+          {crear.error && <Alerta tipo="error">{t(crear.error)}</Alerta>}
           <Boton type="submit" className="min-h-12 w-full" disabled={crear.ocupado !== "" || !nombre.trim()}>
-            {crear.ocupado && <Spinner />} Crear familia
-          </Boton>
+            {crear.ocupado && <Spinner />}{" "}{t("Crear familia")}</Boton>
         </form>
       </section>
 
       <section className="nb-card p-6 sm:p-8" aria-labelledby="invitaciones">
-        <h2 id="invitaciones" className="font-display text-lg font-bold text-ink">
-          Invitaciones
-        </h2>
+        <h2 id="invitaciones" className="font-display text-lg font-bold text-ink">{t("Invitaciones")}</h2>
         {invitaciones.length === 0 ? (
-          <p className="mt-4 text-ink/60">Nadie te invitó todavía. Si alguien de tu familia ya tiene una, pídele que te invite.</p>
+          <p className="mt-4 text-ink/60">{t("Nadie te invitó todavía. Si alguien de tu familia ya tiene una, pídele que te invite.")}</p>
         ) : (
           <ul className="mt-4 divide-y divide-line">
             {invitaciones.map((i) => (
               <li key={i.familiaId} className="flex flex-wrap items-center justify-between gap-3 py-4">
                 <div className="min-w-0">
                   <p className="truncate font-semibold text-ink">{i.nombre}</p>
-                  <p className="text-sm text-ink/60">{i.invitadoPor ? `Te invitó ${i.invitadoPor.nombre}` : "Te invitaron"}</p>
+                  <p className="text-sm text-ink/60">{i.invitadoPor ? t("Te invitó {0}", { 0: i.invitadoPor.nombre }) : t("Te invitaron")}</p>
                 </div>
                 <div className="flex gap-2">
                   <Boton
@@ -159,8 +157,7 @@ function SinFamilia({ invitaciones, alCambiar }: { invitaciones: Invitacion[]; a
                       )
                     }
                   >
-                    {responder.ocupado === `si-${i.familiaId}` && <Spinner />} Unirme
-                  </Boton>
+                    {responder.ocupado === `si-${i.familiaId}` && <Spinner />}{" "}{t("Unirme")}</Boton>
                   <Boton
                     variant="secondary"
                     className="min-h-11"
@@ -170,9 +167,7 @@ function SinFamilia({ invitaciones, alCambiar }: { invitaciones: Invitacion[]; a
                         alCambiar(await api<MiFamilia>(`/api/familia/invitaciones/${i.familiaId}/rechazar`, {})),
                       )
                     }
-                  >
-                    Rechazar
-                  </Boton>
+                  >{t("Rechazar")}</Boton>
                 </div>
               </li>
             ))}
@@ -180,7 +175,7 @@ function SinFamilia({ invitaciones, alCambiar }: { invitaciones: Invitacion[]; a
         )}
         {responder.error && (
           <div className="mt-4">
-            <Alerta tipo="error">{responder.error}</Alerta>
+            <Alerta tipo="error">{t(responder.error)}</Alerta>
           </div>
         )}
       </section>
@@ -212,6 +207,7 @@ function ConFamilia({
 }
 
 function Avatar({ m }: { m: MiembroFamilia }) {
+  const t = useT();
   return (
     <span
       aria-hidden="true"
@@ -219,12 +215,13 @@ function Avatar({ m }: { m: MiembroFamilia }) {
         m.estado === "invitado" ? "border border-dashed border-ink/30 text-ink/50" : "bg-brand/15 text-brandink"
       }`}
     >
-      {iniciales(m.nombre)}
+      {t(iniciales(m.nombre))}
     </span>
   );
 }
 
 function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: MiFamilia) => void }) {
+  const t = useT();
   const [handle, setHandle] = useState("");
   const [saliendo, setSaliendo] = useState(false);
   const accion = useAccion();
@@ -236,9 +233,7 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
         <h2 id="miembros" className="font-display text-lg font-bold text-ink">
           {familia.nombre}
         </h2>
-        <p className="text-sm text-ink/60">
-          {familia.miembros.length} de {familia.maximo} personas
-        </p>
+        <p className="text-sm text-ink/60">{t("{0} de {1} personas", { 0: familia.miembros.length, 1: familia.maximo })}</p>
       </div>
       <ul className="mt-4 divide-y divide-line">
         {familia.miembros.map((m) => (
@@ -248,9 +243,9 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
               <div className="min-w-0">
                 <p className="truncate font-semibold text-ink">
                   {m.nombre}
-                  {m.yo && <span className="font-normal text-ink/50"> (tú)</span>}
+                  {m.yo && <span className="font-normal text-ink/50">{" "}{t("(tú)")}</span>}
                 </p>
-                <p className="truncate text-sm text-ink/60">{detalleDeMiembro(m)}</p>
+                <p className="truncate text-sm text-ink/60">{t(detalleDeMiembro(m))}</p>
               </div>
             </div>
             {familia.soyDueno && !m.yo && (
@@ -258,7 +253,7 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
                 variant="ghost"
                 className="min-h-11 shrink-0"
                 disabled={accion.ocupado !== ""}
-                aria-label={m.estado === "invitado" ? `Cancelar la invitación de ${m.nombre}` : `Quitar a ${m.nombre} de la familia`}
+                aria-label={m.estado === "invitado" ? t("Cancelar la invitación de {0}", { 0: m.nombre }) : t("Quitar a {0} de la familia", { 0: m.nombre })}
                 onClick={() =>
                   void accion.correr(`quitar-${m.id}`, async () =>
                     alCambiar(await api<MiFamilia>(`/api/familia/miembros/${m.id}`, undefined, "DELETE")),
@@ -266,7 +261,7 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
                 }
               >
                 {accion.ocupado === `quitar-${m.id}` && <Spinner />}
-                {m.estado === "invitado" ? "Cancelar" : "Quitar"}
+                {m.estado === "invitado" ? t("Cancelar") : t("Quitar")}
               </Boton>
             )}
           </li>
@@ -285,7 +280,7 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
           }}
         >
           <div className="min-w-48 flex-1">
-            <Campo label="Invitar por usuario" htmlFor="invitar" hint={`Quedan ${libres} ${libres === 1 ? "lugar" : "lugares"}.`}>
+            <Campo label={t("Invitar por usuario")} htmlFor="invitar" hint={t("Quedan {0} {1}.", { 0: libres, 1: libres === 1 ? "lugar" : "lugares" })}>
               <input
                 id="invitar"
                 className={`${inputClase} min-h-12`}
@@ -298,14 +293,13 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
             </Campo>
           </div>
           <Boton type="submit" className="mb-6 min-h-12" disabled={accion.ocupado !== "" || !handle.trim()}>
-            {accion.ocupado === "invitar" && <Spinner />} Invitar
-          </Boton>
+            {accion.ocupado === "invitar" && <Spinner />}{" "}{t("Invitar")}</Boton>
         </form>
       )}
 
       {accion.error && (
         <div className="mt-4">
-          <Alerta tipo="error">{accion.error}</Alerta>
+          <Alerta tipo="error">{t(accion.error)}</Alerta>
         </div>
       )}
 
@@ -314,8 +308,8 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-sm text-ink/70">
               {familia.soyDueno && familia.miembros.some((m) => !m.yo && m.estado === "activo")
-                ? "Al salir, quien entró primero pasa a administrar la familia."
-                : "Si eres el último, la familia se borra."}
+                ? t("Al salir, quien entró primero pasa a administrar la familia.")
+                : t("Si eres el último, la familia se borra.")}
             </p>
             <Boton
               variant="coral"
@@ -323,16 +317,11 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
               disabled={accion.ocupado !== ""}
               onClick={() => void accion.correr("salir", async () => alCambiar(await api<MiFamilia>("/api/familia/salir", {})))}
             >
-              {accion.ocupado === "salir" && <Spinner />} Sí, salir
-            </Boton>
-            <Boton variant="ghost" className="min-h-11" onClick={() => setSaliendo(false)}>
-              No, quedarme
-            </Boton>
+              {accion.ocupado === "salir" && <Spinner />}{" "}{t("Sí, salir")}</Boton>
+            <Boton variant="ghost" className="min-h-11" onClick={() => setSaliendo(false)}>{t("No, quedarme")}</Boton>
           </div>
         ) : (
-          <Boton variant="ghost" className="min-h-11 px-0! text-ink/60" onClick={() => setSaliendo(true)}>
-            Salir de la familia
-          </Boton>
+          <Boton variant="ghost" className="min-h-11 px-0! text-ink/60" onClick={() => setSaliendo(true)}>{t("Salir de la familia")}</Boton>
         )}
       </div>
     </section>
@@ -340,6 +329,7 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
 }
 
 function PedirDinero({ familia, alPedir }: { familia: TFamilia; alPedir: () => Promise<void> }) {
+  const t = useT();
   const opciones = aQuienPedir(familia);
   const [para, setPara] = useState("");
   const [monto, setMonto] = useState("");
@@ -350,11 +340,9 @@ function PedirDinero({ familia, alPedir }: { familia: TFamilia; alPedir: () => P
 
   return (
     <section className="nb-card p-6 sm:p-8" aria-labelledby="pedir">
-      <h2 id="pedir" className="font-display text-lg font-bold text-ink">
-        Pedir dinero
-      </h2>
+      <h2 id="pedir" className="font-display text-lg font-bold text-ink">{t("Pedir dinero")}</h2>
       {opciones.length === 0 ? (
-        <p className="mt-4 text-ink/60">Cuando alguien acepte tu invitación, podrás pedirle dinero desde aquí.</p>
+        <p className="mt-4 text-ink/60">{t("Cuando alguien acepte tu invitación, podrás pedirle dinero desde aquí.")}</p>
       ) : (
         <form
           className="mt-4 space-y-5"
@@ -370,7 +358,7 @@ function PedirDinero({ familia, alPedir }: { familia: TFamilia; alPedir: () => P
           }}
         >
           <fieldset>
-            <legend className="mb-1.5 text-sm font-semibold text-ink">A quién</legend>
+            <legend className="mb-1.5 text-sm font-semibold text-ink">{t("A quién")}</legend>
             <div className="flex flex-wrap gap-2">
               {opciones.map((m) => (
                 <label
@@ -385,7 +373,7 @@ function PedirDinero({ familia, alPedir }: { familia: TFamilia; alPedir: () => P
               ))}
             </div>
           </fieldset>
-          <Campo label="Monto" htmlFor="monto-pedido">
+          <Campo label={t("Monto")} htmlFor="monto-pedido">
             <div className="flex items-center gap-2">
               <span className="font-bold text-ink/50" aria-hidden="true">
                 $
@@ -402,7 +390,7 @@ function PedirDinero({ familia, alPedir }: { familia: TFamilia; alPedir: () => P
               />
             </div>
           </Campo>
-          <Campo label="¿Para qué es?" htmlFor="concepto-pedido" hint="Lo ve a quien le pides. Ej.: pasaje a Cochabamba">
+          <Campo label={t("¿Para qué es?")} htmlFor="concepto-pedido" hint={t("Lo ve a quien le pides. Ej.: pasaje a Cochabamba")}>
             <input
               id="concepto-pedido"
               className={`${inputClase} min-h-12`}
@@ -412,15 +400,12 @@ function PedirDinero({ familia, alPedir }: { familia: TFamilia; alPedir: () => P
               required
             />
           </Campo>
-          {accion.error && <Alerta tipo="error">{accion.error}</Alerta>}
+          {accion.error && <Alerta tipo="error">{t(accion.error)}</Alerta>}
           {hecho && !accion.error && (
-            <Alerta tipo="success">
-              Le pediste {montoDePedido(hecho)} a {hecho.para.nombre}. Te avisamos cuando responda.
-            </Alerta>
+            <Alerta tipo="success">{t("Le pediste {0} a {1}. Te avisamos cuando responda.", { 0: montoDePedido(hecho), 1: hecho.para.nombre })}</Alerta>
           )}
           <Boton type="submit" className="min-h-12 w-full" disabled={accion.ocupado !== "" || !monto.trim() || !concepto.trim()}>
-            {accion.ocupado && <Spinner />} Pedir dinero
-          </Boton>
+            {accion.ocupado && <Spinner />}{" "}{t("Pedir dinero")}</Boton>
         </form>
       )}
     </section>
@@ -428,24 +413,23 @@ function PedirDinero({ familia, alPedir }: { familia: TFamilia; alPedir: () => P
 }
 
 function PedidosHechos({ lista }: { lista: Pedido[] }) {
+  const t = useT();
   const ahora = new Date();
   return (
     <section className="nb-card p-6 sm:p-8" aria-labelledby="pedidos-hechos">
-      <h2 id="pedidos-hechos" className="font-display text-lg font-bold text-ink">
-        Lo que pediste
-      </h2>
+      <h2 id="pedidos-hechos" className="font-display text-lg font-bold text-ink">{t("Lo que pediste")}</h2>
       <ul className="mt-4 divide-y divide-line">
         {lista.map((p) => {
           const e = etiquetaDePedido(p, ahora);
           return (
             <li key={p.codigo} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
               <div className="min-w-0">
-                <p className="truncate font-semibold text-ink">{p.concepto}</p>
+                <p className="truncate font-semibold text-ink">{t(p.concepto)}</p>
                 <p className="text-sm text-ink/60">A {p.para.nombre}</p>
               </div>
               <div className="flex items-center gap-3">
-                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${TONOS[e.tono]}`}>{e.txt}</span>
-                <span className="font-bold tabular-nums text-ink">{montoDePedido(p)}</span>
+                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${TONOS[e.tono]}`}>{t(e.txt)}</span>
+                <span className="font-bold tabular-nums text-ink">{t(montoDePedido(p))}</span>
               </div>
             </li>
           );

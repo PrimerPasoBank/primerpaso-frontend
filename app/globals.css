@@ -7,20 +7,21 @@
    ============================================================ */
 
 :root {
-  --cream: #f7f8fb;
-  --ink: #1a2234;
-  --line: #e4e7ec;
+  --cream: #f0f2fc;
+  --ink: #0a1030;
+  --line: #dde2f5;
   --background: var(--cream);
   --foreground: var(--ink);
 }
 
 @theme {
   /* Colores de marca / acentos (suaves, sobre gris claro) */
-  --color-cream: #f7f8fb;
-  --color-ink: #1a2234;
-  --color-line: #e4e7ec;
-  --color-brand: #0ea5a0; /* teal (ahorro/crecimiento) */
-  --color-brandink: #0b7a72; /* teal oscuro para texto */
+  --color-cream: #f0f2fc;
+  --color-ink: #0a1030;
+  --color-line: #dde2f5;
+  --color-brand: #2449f0; /* azul del logo */
+  --color-brandink: #1c39c9; /* azul oscuro para texto */
+  --color-accent: #ff6458; /* coral del logo */
   --color-sun: #f2b84b; /* ámbar (pendiente/mora) */
   --color-coral: #f0685c; /* rojo suave (error/rechazo) */
   --color-azure: #4e9eef; /* celeste (info) */
@@ -34,7 +35,7 @@
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-space);
 
-  --radius-nb: 1.1rem;
+  --radius-nb: 1.75rem;
 }
 
 html {
@@ -82,12 +83,8 @@ h3 {
 
 /* Tarjeta base: borde sutil + sombra suave. */
 .nb-card {
-  border: 1px solid var(--line);
   border-radius: var(--radius-nb);
   background: #ffffff;
-  box-shadow:
-    0 1px 2px rgba(16, 24, 40, 0.06),
-    0 4px 10px rgba(16, 24, 40, 0.07);
 }
 
 /* Borde sutil reutilizable. */
@@ -104,4 +101,58 @@ h3 {
 .nb-press:active {
   transform: scale(0.98);
   opacity: 0.92;
+}
+
+/* ---- Portada: cinta de palabras y entrada del teléfono ---- */
+.cinta {
+  animation: corre 24s linear infinite;
+}
+.sube {
+  animation: sube 1s 0.15s ease both;
+}
+@keyframes corre {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes sube {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinta,
+  .sube {
+    animation: none;
+  }
+}
+
+/* ---- Ingreso y registro: fondo oscuro del diseño ---- */
+.tema-oscuro {
+  --color-ink: #ffffff;
+  --color-line: #454c6b;
+  --color-cream: #182150;
+  --color-brandink: #8ea0ff;
+  background: radial-gradient(circle at 50% 0%, #142470, #020611 60%);
+  color: #ffffff;
+}
+.tema-oscuro input:not([type="checkbox"]):not([type="radio"]) {
+  background: #182150;
+  border-color: #2b356b;
+  color: #ffffff;
+}
+.tema-oscuro button[type="submit"],
+.tema-oscuro .boton-principal {
+  background: #2449f0;
+  color: #ffffff;
+}
+/* Botones secundarios sobre el fondo oscuro (Google). */
+.tema-oscuro button.bg-white {
+  background: transparent;
+}
+
+/* La cabecera de la portada queda fija en el celular: que no tape las secciones. */
+@media (max-width: 767px) {
+  section[id] { scroll-margin-top: 64px; }
 }

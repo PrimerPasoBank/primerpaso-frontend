@@ -1,111 +1,60 @@
 "use client";
+import { SelectorIdioma, useT } from "@/lib/idioma/idioma";
 
 import { useState } from "react";
 import Link from "next/link";
 import Logo from "@/components/comun/Logo";
+import MenuCelular from "@/components/landing/MenuCelular";
 
-const enlaces = [
-  { href: "#como-funciona", label: "Cómo funciona" },
-  { href: "#beneficios", label: "Beneficios" },
-  { href: "#simulador", label: "Simulador" },
-  { href: "#faq", label: "Preguntas" },
-];
+const MENU = [
+  { titulo: "Crédito", enlaces: [["#como-funciona", "Cómo funciona"], ["#simulador", "Simulador"], ["#avance", "Tu avance"]] },
+  { titulo: "Personas", enlaces: [["#roles", "Estudiantes"], ["#roles", "Garantes"], ["#roles", "Verificadores"]] },
+  { titulo: "Confianza", enlaces: [["#cuenta", "Verificar un historial"], ["#beneficios", "Historial verificable"], ["#faq", "Preguntas frecuentes"]] },
+  { titulo: "Cuenta", enlaces: [["#cuenta", "Cuenta en dólares"], ["/ingresar", "Ingresar"], ["/registro", "Crear cuenta"]] },
+] as const;
 
 export default function Navbar() {
   const [abierto, setAbierto] = useState(false);
+  const t = useT();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-cream/90 backdrop-blur">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-        <Link href="/" aria-label="PrimerPaso, inicio">
+    <header className="sticky top-0 z-40 bg-[#d3d8ef] md:relative">
+      <MenuCelular />
+      <nav aria-label={t("Navegación principal")} className="mx-auto hidden max-w-[1100px] flex-wrap items-center justify-between gap-3 px-5 py-3.5 md:flex">
+        <Link href="/" aria-label={t("PrimerPaso, inicio")}>
           <Logo />
         </Link>
-
-        {/* Enlaces de escritorio */}
-        <div className="hidden items-center gap-8 md:flex">
-          {enlaces.map((e) => (
-            <a
-              key={e.href}
-              href={e.href}
-              className="text-sm font-bold text-ink/70 transition hover:text-brandink"
-            >
-              {e.label}
-            </a>
-          ))}
-        </div>
-
-        <div className="hidden items-center gap-3 md:flex">
-          <Link
-            href="/ingresar"
-            className="text-sm font-bold text-ink/70 transition hover:text-brandink"
+        <div className="flex items-center gap-1.5 text-[15px] font-semibold">
+          <button
+            type="button"
+            onClick={() => setAbierto((v) => !v)}
+            aria-expanded={abierto}
+            className="min-h-11 rounded-full bg-[#c0c6e2] px-5"
           >
-            Ingresar
-          </Link>
-          <Link
-            href="/registro"
-            className="rounded-xl bg-brand px-4 py-2 text-sm font-bold text-white nb-shadow-sm nb-press"
-          >
-            Comenzar
-          </Link>
+            {t("Productos")}
+          </button>
+          <a href="#simulador" className="px-4 py-3">{t("Simulador")}</a>
+          <a href="#roles" className="px-4 py-3">{t("Para quién")}</a>
         </div>
-
-        {/* Botón móvil */}
-        <button
-          type="button"
-          onClick={() => setAbierto((v) => !v)}
-          className="grid h-11 w-11 place-items-center rounded-lg border border-line bg-white text-ink nb-shadow-sm md:hidden"
-          aria-label={abierto ? "Cerrar menú" : "Abrir menú"}
-          aria-expanded={abierto}
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            {abierto ? (
-              <path
-                d="M6 6l12 12M18 6L6 18"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-            ) : (
-              <path
-                d="M4 7h16M4 12h16M4 17h16"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-            )}
-          </svg>
-        </button>
+        <div className="flex items-center gap-2 whitespace-nowrap text-[15px]">
+          <SelectorIdioma />
+          <Link href="/ingresar" className="px-3 py-3 font-semibold">{t("Ingresar")}</Link>
+          <Link href="/registro" className="rounded-full bg-[#111a45] px-5 py-3 font-bold text-white">{t("Crear cuenta")}</Link>
+        </div>
       </nav>
 
-      {/* Menú móvil desplegable */}
       {abierto && (
-        <div className="border-t border-line bg-cream md:hidden">
-          <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-3 sm:px-6">
-            {enlaces.map((e) => (
-              <a
-                key={e.href}
-                href={e.href}
-                onClick={() => setAbierto(false)}
-                className="rounded-lg px-3 py-2 text-sm font-bold text-ink hover:bg-white"
-              >
-                {e.label}
-              </a>
-            ))}
-            <div className="mt-2 flex gap-2">
-              <Link
-                href="/ingresar"
-                className="flex-1 rounded-xl border border-line bg-white px-4 py-2 text-center text-sm font-bold text-ink nb-shadow-sm"
-              >
-                Ingresar
-              </Link>
-              <Link
-                href="/registro"
-                className="flex-1 rounded-xl bg-brand px-4 py-2 text-center text-sm font-bold text-white nb-shadow-sm"
-              >
-                Comenzar
-              </Link>
+        <div className="absolute inset-x-4 top-full mx-auto hidden md:grid max-w-[1050px] gap-6 rounded-3xl bg-[#070c26] p-8 text-white shadow-2xl sm:grid-cols-2 lg:grid-cols-4">
+          {MENU.map((grupo) => (
+            <div key={grupo.titulo}>
+              <p className="mb-1.5 text-xs font-bold text-[#8a91b0]">{t(grupo.titulo)}</p>
+              {grupo.enlaces.map(([href, texto]) => (
+                <Link key={texto} href={href} onClick={() => setAbierto(false)} className="block py-2 font-semibold">
+                  {t(texto)}
+                </Link>
+              ))}
             </div>
-          </div>
+          ))}
         </div>
       )}
     </header>

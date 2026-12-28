@@ -1,8 +1,11 @@
+import { SelectorFlotante } from "@/lib/idioma/idioma";
+import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Space_Grotesk } from "next/font/google";
+import { Geist_Mono, Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
+// El nombre de la variable se mantiene: la usan los estilos globales.
+const inter = Inter({
   variable: "--font-geist-sans",
   subsets: ["latin"],
 });
@@ -12,7 +15,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Tipografía display (títulos) para el estilo neo-brutalista.
+// Tipografía display (títulos).
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space",
   subsets: ["latin"],
@@ -33,10 +36,13 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} h-full antialiased`}
+      className={`${inter.variable} ${geistMono.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-cream text-ink">
         {children}
+        <Suspense fallback={null}>
+          <SelectorFlotante />
+        </Suspense>
       </body>
     </html>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/idioma/idioma";
 
 import { useCallback, useEffect, useState } from "react";
 import { relacionSolicitud } from "@/lib/creditos/relacion";
@@ -14,6 +15,7 @@ import AvisoKycRechazado from "@/components/panel/AvisoKyc";
 type Prestamo = { id: string; student_id: string | null; onchain_loan_id: number; status: string; principal: number; depositor_address: string };
 
 export default function PanelGarante({ user }: { user: Usuario }) {
+  const t = useT();
   const [solicitudes, setSolicitudes] = useState<Solicitud[] | null>(null);
   const [prestamos, setPrestamos] = useState<Prestamo[]>([]);
   const [saldo, setSaldo] = useState<number | null>(null);
@@ -40,7 +42,7 @@ export default function PanelGarante({ user }: { user: Usuario }) {
     cargar();
   }, [cargar]);
 
-  if (!solicitudes) return error ? <Alerta tipo="error">{error}</Alerta> : <EsqueletoPanel />;
+  if (!solicitudes) return error ? <Alerta tipo="error">{t(error)}</Alerta> : <EsqueletoPanel />;
 
   const porDepositar = solicitudes.filter((s) => s.status === "approved");
   const activos = prestamos.filter((p) => p.status === "active");
@@ -50,10 +52,8 @@ export default function PanelGarante({ user }: { user: Usuario }) {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-ink">Hola, {user.fullName?.split(" ")[0] ?? `@${user.handle}`}</h1>
-        <p className="mt-1 text-sm text-ink/60">
-          Respaldas a estudiantes apartando dólares como garantía. Te vuelven a medida que pagan.
-        </p>
+        <h1 className="text-2xl font-bold text-ink">{t("Hola,")}{" "}{user.fullName?.split(" ")[0] ?? `@${user.handle}`}</h1>
+        <p className="mt-1 text-sm text-ink/60">{t("Respaldas a estudiantes apartando dólares como garantía. Te vuelven a medida que pagan.")}</p>
       </div>
 
       <SaldoHero saldo={saldo} wallet={user.wallet} />
@@ -67,13 +67,11 @@ export default function PanelGarante({ user }: { user: Usuario }) {
       ))}
 
       {enRevision.length > 0 && (
-        <Tarjeta titulo="Solicitudes en revisión">
+        <Tarjeta titulo={t("Solicitudes en revisión")}>
           <ul className="divide-y divide-ink/10 text-sm">
             {enRevision.map((s) => (
               <li key={s.id} className="flex items-center justify-between gap-3 py-2.5">
-                <span className="text-ink/80">
-                  {s.student?.full_name} · {dolares(s.amount_usd)} · {PROPOSITOS[s.purpose]} · garantía {dolares(s.collateral_amount)}
-                </span>
+                <span className="text-ink/80">{t("{0} · {1} · {2} · garantía {3}", { 0: s.student?.full_name, 1: dolares(s.amount_usd), 2: PROPOSITOS[s.purpose], 3: dolares(s.collateral_amount) })}</span>
                 <Estado status={s.status} />
               </li>
             ))}
@@ -82,7 +80,7 @@ export default function PanelGarante({ user }: { user: Usuario }) {
       )}
 
       {activos.length === 0 && porDepositar.length === 0 && enRevision.length === 0 && (
-        <Vacio>Aún no respaldas ningún préstamo activo.</Vacio>
+        <Vacio>{t("Aún no respaldas ningún préstamo activo.")}</Vacio>
       )}
 
       {activos.map((p) => (
@@ -90,13 +88,11 @@ export default function PanelGarante({ user }: { user: Usuario }) {
       ))}
 
       {cerrados.length > 0 && (
-        <Tarjeta titulo="Préstamos finalizados que respaldaste">
+        <Tarjeta titulo={t("Préstamos finalizados que respaldaste")}>
           <ul className="divide-y divide-ink/10 text-sm">
             {cerrados.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-3 py-2.5">
-                <span className="text-ink/80">
-                  Préstamo #{p.onchain_loan_id} · {dolares(p.principal)}
-                </span>
+                <span className="text-ink/80">{t("Préstamo #{0} · {1}", { 0: p.onchain_loan_id, 1: dolares(p.principal) })}</span>
                 <Estado status={p.status} />
               </li>
             ))}
@@ -108,6 +104,7 @@ export default function PanelGarante({ user }: { user: Usuario }) {
 }
 
 function VincularEstudiante({ onListo }: { onListo: () => void }) {
+  const t = useT();
   const [codigo, setCodigo] = useState("");
   const [msg, setMsg] = useState<{ tipo: "error" | "success"; t: string } | null>(null);
   const [cargando, setCargando] = useState(false);
@@ -129,23 +126,22 @@ function VincularEstudiante({ onListo }: { onListo: () => void }) {
   }
 
   return (
-    <Tarjeta titulo="Respaldar a un estudiante">
+    <Tarjeta titulo={t("Respaldar a un estudiante")}>
       <form onSubmit={vincular} className="flex flex-wrap gap-2">
         <input
-          aria-label="Código de invitación"
-          placeholder="Código que te compartió el estudiante"
+          aria-label={t("Código de invitación")}
+          placeholder={t("Código que te compartió el estudiante")}
           className={`${inputClase} max-w-sm font-mono text-sm`}
           value={codigo}
           onChange={(e) => setCodigo(e.target.value.trim())}
           required
         />
         <Boton type="submit" variant="secondary" disabled={cargando}>
-          {cargando && <Spinner />} Vincular
-        </Boton>
+          {cargando && <Spinner />}{" "}{t("Vincular")}</Boton>
       </form>
       {msg && (
         <div className="mt-3">
-          <Alerta tipo={msg.tipo}>{msg.t}</Alerta>
+          <Alerta tipo={msg.tipo}>{t(msg.t)}</Alerta>
         </div>
       )}
     </Tarjeta>
