@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/idioma/idioma";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alerta, Boton, Spinner } from "@/components/comun/ui";
 import { Encabezado, EsqueletoPantalla, ListaMovimientos, Vacio } from "@/components/cuenta/piezas";
@@ -17,7 +18,8 @@ const PRIMERA = "/api/movimientos";
 /** Lo cargado con "Ver más" y el scroll: al abrir un comprobante y volver, se sigue en el mismo lugar. */
 const recuerdo = crearRecuerdo<{ lista: Movimiento[]; hayMas: boolean; y: number }>(10 * 60_000);
 
-export default function Movimientos({ perfilId }: { perfilId: string }) {
+export default function Movimientos() {
+  const t = useT();
   // Al volver se muestra al instante lo que se veía (todas las páginas), o al menos la primera.
   const [lista, setLista] = useState<Movimiento[] | null>(() => recuerdo.leer()?.lista ?? enCache<Pagina>(PRIMERA)?.movimientos ?? null);
   const [hayMas, setHayMas] = useState(() => recuerdo.leer()?.hayMas ?? enCache<Pagina>(PRIMERA)?.hayMas ?? false);
@@ -52,7 +54,7 @@ export default function Movimientos({ perfilId }: { perfilId: string }) {
   }, []);
 
   // Al instante cuando llega o sale dinero (y un respaldo cada minuto).
-  useEnVivo(perfilId, ["account_movements"], pedir);
+  useEnVivo(pedir);
 
   async function cargar(antesDe?: string) {
     setCargando(true);
@@ -62,17 +64,17 @@ export default function Movimientos({ perfilId }: { perfilId: string }) {
 
   return (
     <>
-      <Encabezado titulo={SECCIONES.movimientos.nombre} detalle={SECCIONES.movimientos.detalle} />
+      <Encabezado titulo={SECCIONES.movimientos.nombre} detalle={t(SECCIONES.movimientos.detalle)} />
       {!lista && !error && <EsqueletoPantalla />}
       {lista && (
         <div className="nb-card px-4 py-1">
-          {lista.length ? <ListaMovimientos lista={lista} /> : <Vacio titulo="Todavía no tienes movimientos" texto="Aquí verás cada envío, cobro y cuota, con su fecha y su comprobante." accion={{ href: "/app/recibir", txt: "Recibir dinero" }} />}
+          {lista.length ? <ListaMovimientos lista={lista} /> : <Vacio titulo={t("Todavía no tienes movimientos")} texto={t("Aquí verás cada envío, cobro y cuota, con su fecha y su comprobante.")} accion={{ href: "/app/recibir", txt: "Recibir dinero" }} />}
         </div>
       )}
-      {error && <div className="mt-4"><Alerta tipo="error">{error}</Alerta></div>}
+      {error && <div className="mt-4"><Alerta tipo="error">{t(error)}</Alerta></div>}
       {(hayMas || error) && (
         <Boton variant="secondary" className="mt-4 min-h-12 w-full" disabled={cargando} onClick={() => void cargar(lista?.at(-1)?.id)}>
-          {cargando && <Spinner />} {error ? "Intentar de nuevo" : "Ver más"}
+          {cargando && <Spinner />} {error ? t("Intentar de nuevo") : t("Ver más")}
         </Boton>
       )}
     </>

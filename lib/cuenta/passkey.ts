@@ -1,7 +1,7 @@
 "use client";
 // La cuenta de dinero con passkey. El servidor arma todo; aquí solo se hace la
 // ceremonia de la passkey (crear o firmar) y se devuelve lo que entrega el
-// navegador. Sin Pollar, sin extensiones y sin guardar llaves.
+// navegador. Sin extensiones y sin guardar llaves.
 import { browserSupportsWebAuthn, startAuthentication, startRegistration, WebAuthnError } from "@simplewebauthn/browser";
 import type { PublicKeyCredentialCreationOptionsJSON } from "@simplewebauthn/browser";
 import { api } from "@/lib/comun/cliente";

@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/idioma/idioma";
 
 import { useCallback, useEffect, useState } from "react";
 import { api, copiar, firmarYEnviar, useRecargarTrasIndexar } from "@/lib/comun/cliente";
@@ -47,6 +48,7 @@ type Invitacion = { code: string; guarantor_email: string; status: string; expir
  * están en Inicio, así que solo se muestra lo del crédito.
  */
 export default function PanelEstudiante({ user, enCuenta = false }: { user: Usuario; enCuenta?: boolean }) {
+  const t = useT();
   const [solicitudes, setSolicitudes] = useState<Solicitud[] | null>(null);
   const [prestamos, setPrestamos] = useState<Prestamo[]>([]);
   const [credito, setCredito] = useState<Credito | null>(null);
@@ -77,7 +79,7 @@ export default function PanelEstudiante({ user, enCuenta = false }: { user: Usua
   }, [cargar]);
 
   if (!solicitudes) {
-    return error ? <Alerta tipo="error">{error}</Alerta> : <EsqueletoPanel />;
+    return error ? <Alerta tipo="error">{t(error)}</Alerta> : <EsqueletoPanel />;
   }
 
   const activos = prestamos.filter((p) => p.status === "active");
@@ -136,13 +138,11 @@ export default function PanelEstudiante({ user, enCuenta = false }: { user: Usua
       )}
 
       {cerrados.length > 0 && (
-        <Tarjeta titulo="Historial de préstamos">
+        <Tarjeta titulo={t("Historial de préstamos")}>
           <ul className="divide-y divide-ink/10 text-sm">
             {cerrados.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-3 py-2.5">
-                <span className="text-ink/80">
-                  Préstamo #{p.onchain_loan_id} · {dolares(p.principal)} · {fecha(p.opened_at)}
-                </span>
+                <span className="text-ink/80">{t("Préstamo #{0} · {1} · {2}", { 0: p.onchain_loan_id, 1: dolares(p.principal), 2: fecha(p.opened_at) })}</span>
                 <Estado status={p.status} />
               </li>
             ))}
@@ -154,19 +154,20 @@ export default function PanelEstudiante({ user, enCuenta = false }: { user: Usua
 }
 
 function Encabezado({ user }: { user: Usuario }) {
+  const t = useT();
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-bold text-ink">Hola, {user.fullName?.split(" ")[0] ?? `@${user.handle}`}</h1>
+        <h1 className="text-2xl font-bold text-ink">{t("Hola,")}{" "}{user.fullName?.split(" ")[0] ?? `@${user.handle}`}</h1>
         {user.estudiante && (
           <p className="mt-1 text-sm text-ink/60">
-            {user.estudiante.university_name} · {user.estudiante.career}
-            {user.estudiante.semester ? ` · ${user.estudiante.semester}º semestre` : ""}
+            {t(user.estudiante.university_name)} · {t(user.estudiante.career)}
+            {user.estudiante.semester ? t(" · {0}º semestre", { 0: user.estudiante.semester }) : ""}
           </p>
         )}
       </div>
       {user.kycStatus === "pending" && (
-        <span className="rounded-full bg-sun/15 px-3 py-1 text-xs font-bold text-sun">Identidad en revisión</span>
+        <span className="rounded-full bg-sun/15 px-3 py-1 text-xs font-bold text-sun">{t("Identidad en revisión")}</span>
       )}
     </div>
   );
@@ -185,6 +186,7 @@ function NuevaSolicitud({
   rechazada?: Solicitud;
   onCreada: () => void;
 }) {
+  const t = useT();
   const [elegido, setElegido] = useState<{ monto: number; cuotas: number } | null>(null);
   const [garantes, setGarantes] = useState<GarantePosible[]>([]);
   const [garante, setGarante] = useState<EleccionGarante | null>(null);
@@ -227,47 +229,41 @@ function NuevaSolicitud({
   return (
     <div className="space-y-4">
       {rechazada && (
-        <Alerta tipo="info">
-          Tu solicitud anterior fue rechazada{rechazada.rejection_reason ? `: ${rechazada.rejection_reason}` : "."} Puedes
-          enviar una nueva.
-        </Alerta>
+        <Alerta tipo="info">{t("Tu solicitud anterior fue rechazada")}{rechazada.rejection_reason ? `: ${rechazada.rejection_reason}` : "."}{" "}{t("Puedes enviar una nueva.")}</Alerta>
       )}
       {listo && kycStatus === "pending" && (
-        <Alerta tipo="info">Puedes enviar tu solicitud; se aprobará cuando un operador verifique tu identidad.</Alerta>
+        <Alerta tipo="info">{t("Puedes enviar tu solicitud; se aprobará cuando un operador verifique tu identidad.")}</Alerta>
       )}
 
-      <Tarjeta titulo="Simula y solicita tu préstamo">
-        <SimuladorPrestamo onUsar={listo ? (monto, cuotas) => setElegido({ monto, cuotas }) : undefined} textoUsar="Quiero este préstamo" />
+      <Tarjeta titulo={t("Simula y solicita tu préstamo")}>
+        <SimuladorPrestamo onUsar={listo ? (monto, cuotas) => setElegido({ monto, cuotas }) : undefined} textoUsar={t("Quiero este préstamo")} />
       </Tarjeta>
 
       {elegido && (
-        <Tarjeta titulo={`Solicitud: ${dolares(elegido.monto)} en ${elegido.cuotas} cuotas`}>
+        <Tarjeta titulo={t("Solicitud: {0} en {1} cuotas", { 0: dolares(elegido.monto), 1: elegido.cuotas })}>
           <form onSubmit={enviar} className="grid gap-4 sm:grid-cols-2">
-            <Campo label="¿Para qué es?" htmlFor="purpose">
+            <Campo label={t("¿Para qué es?")} htmlFor="purpose">
               <select id="purpose" className={inputClase} value={purpose} onChange={(e) => setPurpose(e.target.value)}>
                 {Object.entries(PROPOSITOS).map(([k, v]) => (
                   <option key={k} value={k}>
-                    {v}
+                    {t(v)}
                   </option>
                 ))}
               </select>
             </Campo>
-            <Campo label="Detalle (opcional)" htmlFor="detalle">
+            <Campo label={t("Detalle (opcional)")} htmlFor="detalle">
               <input id="detalle" className={inputClase} value={detalle} onChange={(e) => setDetalle(e.target.value)} maxLength={300} />
             </Campo>
             <ElegirGarante garantes={garantes} valor={eleccion} onCambio={setGarante} />
             {error && (
               <div className="sm:col-span-2">
-                <Alerta tipo="error">{error}</Alerta>
+                <Alerta tipo="error">{t(error)}</Alerta>
               </div>
             )}
             <div className="flex gap-2 sm:col-span-2">
               <Boton type="submit" disabled={enviando}>
-                {enviando && <Spinner />} Enviar solicitud
-              </Boton>
-              <Boton type="button" variant="secondary" onClick={() => setElegido(null)}>
-                Cambiar monto
-              </Boton>
+                {enviando && <Spinner />}{" "}{t("Enviar solicitud")}</Boton>
+              <Boton type="button" variant="secondary" onClick={() => setElegido(null)}>{t("Cambiar monto")}</Boton>
             </div>
           </form>
         </Tarjeta>
@@ -292,6 +288,7 @@ export function SolicitudEnCurso({
   /** Duración de cada cuota en segundos. */
   periodo?: number | null;
 }) {
+  const t = useT();
   const [cargando, setCargando] = useState<"" | "deposit" | "open">("");
   const [error, setError] = useState("");
   const [link, setLink] = useState("");
@@ -314,21 +311,19 @@ export function SolicitudEnCurso({
 
   return (
     <Tarjeta
-      titulo={`${soloDeposito ? `${s.student?.full_name ?? "Estudiante"}: ` : ""}${dolares(s.amount_usd)} en ${s.installments} cuotas · ${PROPOSITOS[s.purpose] ?? s.purpose}`}
+      titulo={t("{0}{1} en {2} cuotas · {3}", { 0: soloDeposito ? `${s.student?.full_name ?? "Estudiante"}: ` : "", 1: dolares(s.amount_usd), 2: s.installments, 3: PROPOSITOS[s.purpose] ?? s.purpose })}
       accion={<Estado status={s.status} />}
     >
       {s.status === "submitted" && (
         <div className="space-y-2 text-sm text-ink/70">
-          <p>Un operador revisa la solicitud, normalmente en menos de 24 h. Te avisamos en la campana de arriba.</p>
+          <p>{t("Un operador revisa la solicitud, normalmente en menos de 24 h. Te avisamos en la campana de arriba.")}</p>
           <p>
-            <strong className="text-ink">Mientras tanto:</strong>{" "}
+            <strong className="text-ink">{t("Mientras tanto:")}</strong>{" "}
             {soloDeposito
-              ? `ten ${dolares(s.collateral_amount)} en tu cuenta para apartar la garantía cuando la aprueben.`
+              ? t("ten {0} en tu cuenta para apartar la garantía cuando la aprueben.", { 0: dolares(s.collateral_amount) })
               : s.guarantor?.full_name
-                ? `junta ${dolares(s.collateral_amount)} de garantía, o pídele a ${s.guarantor.full_name} (tu garante${
-                    origenDelGarante(s.guarantor_source) ? ` ${origenDelGarante(s.guarantor_source)}` : ""
-                  }) que la ponga.`
-                : `junta ${dolares(s.collateral_amount)} de garantía o invita a un garante para que la ponga por ti.`}
+                ? t("junta {0} de garantía, o pídele a {1} (tu garante{2}) que la ponga.", { 0: dolares(s.collateral_amount), 1: s.guarantor.full_name, 2: origenDelGarante(s.guarantor_source) ? ` ${origenDelGarante(s.guarantor_source)}` : "" })
+                : t("junta {0} de garantía o invita a un garante para que la ponga por ti.", { 0: dolares(s.collateral_amount) })}
           </p>
         </div>
       )}
@@ -338,19 +333,18 @@ export function SolicitudEnCurso({
           <Paso
             n={1}
             hecho={!!s.garantiaDepositada}
-            titulo={`Apartar la garantía: ${dolares(s.collateral_amount)}`}
+            titulo={t("Apartar la garantía: {0}", { 0: dolares(s.collateral_amount) })}
             desc={
               soloDeposito
-                ? "La apartas tú desde tu cuenta. Te vuelve a medida que el estudiante paga."
+                ? t("La apartas tú desde tu cuenta. Te vuelve a medida que el estudiante paga.")
                 : s.guarantor?.full_name
-                  ? `La puedes apartar tú, o ${s.guarantor.full_name} desde Crédito, en Respaldos.`
-                  : "Queda apartada mientras pagas y te vuelve con cada cuota."
+                  ? t("La puedes apartar tú, o {0} desde Crédito, en Respaldos.", { 0: s.guarantor.full_name })
+                  : t("Queda apartada mientras pagas y te vuelve con cada cuota.")
             }
           >
             {!s.garantiaDepositada && (
               <Boton onClick={() => paso("deposit")} disabled={!!cargando || actualizando}>
-                {cargando === "deposit" && <Spinner />} Apartar la garantía
-              </Boton>
+                {cargando === "deposit" && <Spinner />}{" "}{t("Apartar la garantía")}</Boton>
             )}
           </Paso>
           {!s.garantiaDepositada && saldo != null && (
@@ -360,10 +354,10 @@ export function SolicitudEnCurso({
             <Paso
               n={2}
               hecho={false}
-              titulo="Confirmar el crédito y recibir el dinero"
-              desc={`Recibes ${dolares(Number(s.amount_usd) * 0.99)} (lo que pediste menos la comisión del 1%) directo en tu cuenta.`}
+              titulo={t("Confirmar el crédito y recibir el dinero")}
+              desc={t("Recibes {0} (lo que pediste menos la comisión del 1%) directo en tu cuenta.", { 0: dolares(Number(s.amount_usd) * 0.99) })}
             >
-              {!s.garantiaDepositada && <span className="text-xs text-ink/50">Primero aparta la garantía</span>}
+              {!s.garantiaDepositada && <span className="text-xs text-ink/50">{t("Primero aparta la garantía")}</span>}
             </Paso>
           )}
         </ol>
@@ -373,14 +367,11 @@ export function SolicitudEnCurso({
         <ResumenFirma s={s} periodo={periodo ?? null} ocupado={!!cargando || actualizando} firmando={cargando === "open"} onFirmar={() => paso("open")} />
       )}
 
-      {error && <div className="mt-4"><Alerta tipo="error">{error}</Alerta></div>}
+      {error && <div className="mt-4"><Alerta tipo="error">{t(error)}</Alerta></div>}
       {link && (
         <div className="mt-4">
-          <Alerta tipo="success">
-            Listo, quedó registrado.{actualizando && " Actualizando datos…"}{" "}
-            <a href={link} target="_blank" rel="noreferrer" className="font-semibold underline">
-              Ver comprobante público
-            </a>
+          <Alerta tipo="success">{t("Listo, quedó registrado.")}{actualizando && t("Actualizando datos…")}{" "}
+            <a href={link} target="_blank" rel="noreferrer" className="font-semibold underline">{t("Ver comprobante público")}</a>
           </Alerta>
         </div>
       )}
@@ -389,6 +380,7 @@ export function SolicitudEnCurso({
 }
 
 function Paso({ n, hecho, titulo, desc, children }: { n: number; hecho: boolean; titulo: string; desc: string; children?: React.ReactNode }) {
+  const t = useT();
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-4">
       <div className="flex items-start gap-3">
@@ -400,8 +392,8 @@ function Paso({ n, hecho, titulo, desc, children }: { n: number; hecho: boolean;
           {hecho ? "✓" : n}
         </span>
         <div>
-          <p className="font-medium text-ink">{titulo}</p>
-          <p className="text-sm text-ink/60">{desc}</p>
+          <p className="font-medium text-ink">{t(titulo)}</p>
+          <p className="text-sm text-ink/60">{t(desc)}</p>
         </div>
       </div>
       {children}
@@ -419,6 +411,7 @@ function mensajeInvitacion(codigo: string) {
 }
 
 function CodigoParaCompartir({ codigo }: { codigo: string }) {
+  const t = useT();
   const [copiado, setCopiado] = useState(false);
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -429,21 +422,20 @@ function CodigoParaCompartir({ codigo }: { codigo: string }) {
         className="px-3 py-1.5"
         onClick={async () => setCopiado(await copiar(mensajeInvitacion(codigo)))}
       >
-        {copiado ? "Copiado" : "Copiar"}
+        {copiado ? t("Copiado") : t("Copiar")}
       </Boton>
       <a
         href={`https://wa.me/?text=${encodeURIComponent(mensajeInvitacion(codigo))}`}
         target="_blank"
         rel="noreferrer"
         className="inline-flex items-center rounded-xl bg-lime px-3 py-1.5 text-sm font-bold text-white nb-shadow-sm"
-      >
-        Enviar por WhatsApp
-      </a>
+      >{t("Enviar por WhatsApp")}</a>
     </div>
   );
 }
 
 function InvitarGarante() {
+  const t = useT();
   const [invitaciones, setInvitaciones] = useState<Invitacion[]>([]);
   const [email, setEmail] = useState("");
   const [nuevo, setNuevo] = useState("");
@@ -477,23 +469,16 @@ function InvitarGarante() {
   const pendientes = invitaciones.filter((i) => i.status === "pending" && i.code !== nuevo);
 
   return (
-    <Tarjeta titulo="Tu garante">
+    <Tarjeta titulo={t("Tu garante")}>
       {aceptado ? (
         <p className="text-sm text-ink/70">
-          <strong className="text-ink">{aceptado.guarantor?.full_name ?? aceptado.guarantor_email}</strong> es tu garante:
-          puede apartar la garantía por ti desde su cuenta.
-        </p>
+          <strong className="text-ink">{aceptado.guarantor?.full_name ?? aceptado.guarantor_email}</strong>{" "}{t("es tu garante: puede apartar la garantía por ti desde su cuenta.")}</p>
       ) : (
-        <p className="text-sm text-ink/70">
-          Un familiar puede poner la garantía por ti. Genera un código y compártelo: esa persona crea su cuenta y lo
-          escribe en Respaldos.
-        </p>
+        <p className="text-sm text-ink/70">{t("Un familiar puede poner la garantía por ti. Genera un código y compártelo: esa persona crea su cuenta y lo escribe en Respaldos.")}</p>
       )}
 
       <form onSubmit={generar} className="mt-3 space-y-2">
-        <label htmlFor="email-garante" className="block text-xs font-semibold text-ink/60">
-          Email de tu garante (solo para reconocerlo; no le enviamos correo)
-        </label>
+        <label htmlFor="email-garante" className="block text-xs font-semibold text-ink/60">{t("Email de tu garante (solo para reconocerlo; no le enviamos correo)")}</label>
         <div className="flex gap-2">
           <input
             id="email-garante"
@@ -505,27 +490,24 @@ function InvitarGarante() {
             required
           />
           <Boton type="submit" variant="secondary" className="shrink-0 px-4" disabled={creando}>
-            {creando && <Spinner />} Generar código
-          </Boton>
+            {creando && <Spinner />}{" "}{t("Generar código")}</Boton>
         </div>
       </form>
-      {error && <p className="mt-2 text-xs font-semibold text-coral">{error}</p>}
+      {error && <p className="mt-2 text-xs font-semibold text-coral">{t(error)}</p>}
 
       {nuevo && (
         <div className="mt-3 space-y-2 rounded-xl border border-dashed border-brand/30 bg-brand/5 p-3">
-          <p className="text-xs font-semibold text-ink/70">Compártelo con tu garante:</p>
+          <p className="text-xs font-semibold text-ink/70">{t("Compártelo con tu garante:")}</p>
           <CodigoParaCompartir codigo={nuevo} />
         </div>
       )}
 
       {pendientes.length > 0 && (
         <div className="mt-3 space-y-2">
-          <p className="text-xs font-semibold text-ink/60">Códigos sin usar</p>
+          <p className="text-xs font-semibold text-ink/60">{t("Códigos sin usar")}</p>
           {pendientes.map((i) => (
             <div key={i.code} className="rounded-xl border border-line p-2.5">
-              <p className="mb-1 text-xs text-ink/60">
-                Para {i.guarantor_email} · vence {fecha(i.expires_at)}
-              </p>
+              <p className="mb-1 text-xs text-ink/60">{t("Para {0} · vence {1}", { 0: i.guarantor_email, 1: fecha(i.expires_at) })}</p>
               <CodigoParaCompartir codigo={i.code} />
             </div>
           ))}
@@ -549,70 +531,61 @@ function ResumenFirma({
   firmando: boolean;
   onFirmar: () => void;
 }) {
+  const t = useT();
   const [acepto, setAcepto] = useState(false);
   const sim = simular(Number(s.amount_usd), s.installments, { ...PARAMETROS_BASE, rate_bps: s.rate_bps });
   const cada = periodo ? ` (una cada ${duracion(periodo)})` : "";
 
   return (
     <div className="mt-4 space-y-3 rounded-xl bg-cream p-4">
-      <p className="font-bold text-ink">Antes de confirmar, revisa tu crédito</p>
+      <p className="font-bold text-ink">{t("Antes de confirmar, revisa tu crédito")}</p>
       <dl className="space-y-1.5 text-sm">
         <div className="flex flex-wrap justify-between gap-2">
-          <dt className="text-ink/70">Recibes en tu cuenta</dt>
-          <dd className="font-bold text-ink">{dolares(sim.recibes)} <span className="font-normal text-ink/60">(el monto menos 1% de comisión)</span></dd>
+          <dt className="text-ink/70">{t("Recibes en tu cuenta")}</dt>
+          <dd className="font-bold text-ink">{t(dolares(sim.recibes))} <span className="font-normal text-ink/60">{t("(el monto menos 1% de comisión)")}</span></dd>
         </div>
         <div className="flex flex-wrap justify-between gap-2">
-          <dt className="text-ink/70">Pagas</dt>
-          <dd className="text-right font-bold text-ink">
-            {s.installments} cuotas{cada}; la primera de {dolares(sim.calendario[0]?.total ?? 0)}
+          <dt className="text-ink/70">{t("Pagas")}</dt>
+          <dd className="text-right font-bold text-ink">{t("{0} cuotas{1}; la primera de", { 0: s.installments, 1: cada })}{" "}{t(dolares(sim.calendario[0]?.total ?? 0))}
           </dd>
         </div>
         <div className="flex flex-wrap justify-between gap-2">
-          <dt className="text-ink/70">Interés total si pagas a tiempo</dt>
-          <dd className="font-bold text-ink">{dolares(sim.interesTotal)}</dd>
+          <dt className="text-ink/70">{t("Interés total si pagas a tiempo")}</dt>
+          <dd className="font-bold text-ink">{t(dolares(sim.interesTotal))}</dd>
         </div>
         <div className="flex flex-wrap justify-between gap-2">
-          <dt className="text-ink/70">Cada cuota te devuelve</dt>
-          <dd className="font-bold text-ink">una parte de la garantía</dd>
+          <dt className="text-ink/70">{t("Cada cuota te devuelve")}</dt>
+          <dd className="font-bold text-ink">{t("una parte de la garantía")}</dd>
         </div>
       </dl>
       <p className="rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink/80">
-        <strong className="text-ink">Si no pagas una cuota:</strong> pasado el plazo de gracia se cobra lo que debes (más un
-        recargo del 2% sobre lo vencido) de la garantía, y el resto vuelve a quien la depositó.
-      </p>
+        <strong className="text-ink">{t("Si no pagas una cuota:")}</strong>{" "}{t("pasado el plazo de gracia se cobra lo que debes (más un recargo del 2% sobre lo vencido) de la garantía, y el resto vuelve a quien la depositó.")}</p>
       <label className="flex items-start gap-2 text-sm text-ink">
-        <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#0fb5a1]" checked={acepto} onChange={(e) => setAcepto(e.target.checked)} />
-        Entiendo y acepto estas condiciones.
-      </label>
+        <input type="checkbox" className="mt-0.5 h-4 w-4 accent-brand" checked={acepto} onChange={(e) => setAcepto(e.target.checked)} />{t("Entiendo y acepto estas condiciones.")}</label>
       <Boton onClick={onFirmar} disabled={!acepto || ocupado}>
-        {firmando && <Spinner />} Confirmar y recibir el dinero
-      </Boton>
+        {firmando && <Spinner />}{" "}{t("Confirmar y recibir el dinero")}</Boton>
     </div>
   );
 }
 
 /* -------- Terminó de pagar -------- */
 function TerminasteDePagar({ prestamo, wallet }: { prestamo: Prestamo; wallet: string }) {
+  const t = useT();
   const [copiado, setCopiado] = useState(false);
   return (
     <section className="rounded-2xl bg-lime/10 p-5 nb-shadow-sm sm:p-6">
-      <p className="text-xl font-bold text-ink">Terminaste de pagar tu préstamo #{prestamo.onchain_loan_id}</p>
-      <p className="mt-1 text-sm text-ink/80">
-        Recuperaste toda tu garantía y ganaste tu credencial de buen pagador: cualquiera puede verificar que pagaste, y te
-        sirve como historial para tu próximo crédito.
-      </p>
+      <p className="text-xl font-bold text-ink">{t("Terminaste de pagar tu préstamo #{0}", { 0: prestamo.onchain_loan_id })}</p>
+      <p className="mt-1 text-sm text-ink/80">{t("Recuperaste toda tu garantía y ganaste tu credencial de buen pagador: cualquiera puede verificar que pagaste, y te sirve como historial para tu próximo crédito.")}</p>
       <div className="mt-4 flex flex-wrap gap-2">
         <Link
           href={`/verificar/${wallet}`}
           className="inline-flex items-center rounded-xl border border-line bg-white px-4 py-2 text-sm font-bold text-ink nb-shadow-sm"
-        >
-          Ver mi credencial
-        </Link>
+        >{t("Ver mi credencial")}</Link>
         <Boton
           variant="secondary"
           onClick={async () => setCopiado(await copiar(`${window.location.origin}/verificar/${wallet}`))}
         >
-          {copiado ? "Link copiado" : "Copiar link para compartir"}
+          {copiado ? t("Link copiado") : t("Copiar link para compartir")}
         </Boton>
       </div>
     </section>

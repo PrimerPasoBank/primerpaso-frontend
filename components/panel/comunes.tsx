@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/idioma/idioma";
 // Piezas compartidas por los paneles — estilo "minimal fintech".
 import { useState, type ReactNode } from "react";
 import { fmt } from "@/lib/creditos/calculos";
@@ -7,8 +8,9 @@ import { cortarDir } from "@/lib/comun/format";
 
 /** Esqueleto de carga del panel: la silueta del dashboard, no un spinner suelto. */
 export function EsqueletoPanel() {
+  const t = useT();
   return (
-    <div className="animate-pulse space-y-6" aria-busy="true" aria-label="Cargando">
+    <div className="animate-pulse space-y-6" aria-busy="true" aria-label={t("Cargando")}>
       <div className="h-7 w-48 rounded-lg bg-ink/10" />
       <div className="h-36 rounded-3xl bg-ink/10 sm:h-40" />
       <div className="grid gap-4 lg:grid-cols-3">
@@ -30,12 +32,13 @@ export function Tarjeta({
   children: ReactNode;
   className?: string;
 }) {
+  const t = useT();
   return (
     <section className={`nb-card p-5 sm:p-6 ${className}`}>
       {(titulo || accion) && (
         <div className="mb-4 flex items-center justify-between gap-3">
-          {titulo && <h2 className="text-base font-bold text-ink">{titulo}</h2>}
-          {accion}
+          {titulo && <h2 className="text-base font-bold text-ink">{t(titulo)}</h2>}
+          {t(accion)}
         </div>
       )}
       {children}
@@ -54,13 +57,14 @@ export function Dato({
   sub?: ReactNode;
   destacado?: boolean;
 }) {
+  const t = useT();
   return (
     <div>
-      <p className="text-xs font-bold uppercase tracking-wide text-ink/50">{label}</p>
+      <p className="text-xs font-bold uppercase tracking-wide text-ink/50">{t(label)}</p>
       <p className={`mt-1 font-bold ${destacado ? "text-2xl text-brandink" : "text-lg text-ink"}`}>
-        {valor}
+        {t(valor)}
       </p>
-      {sub && <p className="mt-0.5 text-xs text-ink/60">{sub}</p>}
+      {sub && <p className="mt-0.5 text-xs text-ink/60">{t(sub)}</p>}
     </div>
   );
 }
@@ -111,11 +115,12 @@ export function SaldoHero({
   /** Acciones rápidas o aviso corto, debajo del saldo. */
   children?: ReactNode;
 }) {
+  const t = useT();
   return (
     <section className="rounded-3xl bg-gradient-to-br from-brand to-brandink p-6 text-white nb-shadow-lg sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-white/75">Tu saldo</p>
+          <p className="text-sm font-medium text-white/75">{t("Tu saldo")}</p>
           <p className="mt-1 break-all text-3xl font-bold tracking-tight sm:text-5xl">
             {saldo === null ? "…" : usdc(saldo, 2)}
           </p>
@@ -123,7 +128,7 @@ export function SaldoHero({
         </div>
         {puntaje != null && (
           <div className="shrink-0 rounded-2xl bg-white/15 px-4 py-2 text-right">
-            <p className="text-[11px] font-medium uppercase tracking-wide text-white/70">Puntaje</p>
+            <p className="text-[11px] font-medium uppercase tracking-wide text-white/70">{t("Puntaje")}</p>
             <p className="text-xl font-bold">{puntaje}</p>
           </div>
         )}
@@ -135,6 +140,7 @@ export function SaldoHero({
 
 /** Chip para copiar la dirección de la wallet (recibir fondos a esa cuenta). */
 function CopiarWallet({ wallet }: { wallet: string }) {
+  const t = useT();
   const [copiado, setCopiado] = useState(false);
   return (
     <button
@@ -149,7 +155,7 @@ function CopiarWallet({ wallet }: { wallet: string }) {
         <rect x="9" y="9" width="12" height="12" rx="2" stroke="currentColor" strokeWidth="2" />
         <path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" stroke="currentColor" strokeWidth="2" />
       </svg>
-      {copiado ? "Copiada" : cortarDir(wallet)}
+      {copiado ? t("Copiada") : cortarDir(wallet)}
     </button>
   );
 }
@@ -183,15 +189,17 @@ const ESTADOS: Record<string, { txt: string; clase: string }> = {
 };
 
 export function Estado({ status }: { status: string }) {
+  const t = useT();
   const e = ESTADOS[status] ?? { txt: status, clase: "bg-ink/5 text-ink/60" };
   return (
     <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${e.clase}`}>
-      {e.txt}
+      {t(e.txt)}
     </span>
   );
 }
 
 export function LinkTx({ hash, texto }: { hash?: string | null; texto?: string }) {
+  const t = useT();
   if (!hash) return null;
   return (
     <a
@@ -200,7 +208,7 @@ export function LinkTx({ hash, texto }: { hash?: string | null; texto?: string }
       rel="noreferrer"
       className="font-mono text-xs font-bold text-brandink hover:underline"
     >
-      {texto ?? "Comprobante"} ↗
+      {t(texto) ?? t("Comprobante")} ↗
     </a>
   );
 }

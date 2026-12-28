@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "@/lib/idioma/idioma";
 // Primitivos de interfaz reutilizables — estilo "minimal fintech" (tema claro).
 import { ReactNode } from "react";
 
@@ -14,17 +17,18 @@ export function Campo({
   hint?: string;
   children: ReactNode;
 }) {
+  const t = useT();
   return (
     <div>
       <label
         htmlFor={htmlFor}
         className="mb-1.5 block text-sm font-semibold text-ink"
       >
-        {label}
+        {t(label)}
       </label>
       {children}
-      {hint && !error && <p className="mt-1 text-xs text-ink/50">{hint}</p>}
-      {error && <p className="mt-1 text-xs font-semibold text-coral">{error}</p>}
+      {hint && !error && <p className="mt-1 text-xs text-ink/50">{t(hint)}</p>}
+      {error && <p className="mt-1 text-xs font-semibold text-coral">{t(error)}</p>}
     </div>
   );
 }
@@ -41,7 +45,7 @@ export function Boton({
   variant?: "primary" | "secondary" | "ghost" | "sun" | "coral";
 } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   const base =
-    "inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60";
+    "inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60";
   const estilos = {
     primary: "bg-brandink text-white nb-shadow-sm nb-press hover:opacity-90",
     secondary: "border border-line bg-white text-ink nb-shadow-sm nb-press hover:bg-cream",
@@ -63,6 +67,7 @@ export function Alerta({
   tipo?: "info" | "error" | "success";
   children: ReactNode;
 }) {
+  const t = useT();
   const estilos = {
     info: "bg-azure/10 text-azure",
     error: "bg-coral/10 text-coral",
@@ -73,7 +78,7 @@ export function Alerta({
       className={`rounded-xl px-4 py-3 text-sm font-medium ${estilos[tipo]}`}
       role={tipo === "error" ? "alert" : undefined}
     >
-      {children}
+      {t(children)}
     </div>
   );
 }

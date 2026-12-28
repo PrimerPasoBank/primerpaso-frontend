@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/idioma/idioma";
 
 import { useCallback, useEffect, useState } from "react";
 import { api, firmarYEnviar, useRecargarTrasIndexar } from "@/lib/comun/cliente";
@@ -85,6 +86,7 @@ export default function DetallePrestamo({
   wallet: string | null;
   onCambio?: () => void;
 }) {
+  const t = useT();
   const [d, setD] = useState<Detalle | null>(null);
   const [error, setError] = useState("");
   const [pagando, setPagando] = useState(false);
@@ -144,7 +146,7 @@ export default function DetallePrestamo({
   if (!d) {
     return (
       <Tarjeta>
-        {error ? <Alerta tipo="error">{error}</Alerta> : <Spinner className="h-5 w-5 text-ink/40" />}
+        {error ? <Alerta tipo="error">{t(error)}</Alerta> : <Spinner className="h-5 w-5 text-ink/40" />}
       </Tarjeta>
     );
   }
@@ -158,27 +160,27 @@ export default function DetallePrestamo({
   return (
     <div className="space-y-4">
       <Tarjeta
-        titulo={`Préstamo #${p.onchain_loan_id}`}
+        titulo={t("Préstamo #{0}", { 0: p.onchain_loan_id })}
         accion={<Estado status={q?.enMora ? "mora" : p.status} />}
       >
         <div className="grid gap-5 sm:grid-cols-4">
-          <Dato label="Monto" valor={dolares(p.principal)} sub={`Recibiste ${dolares(Number(p.principal) - Number(p.origination_fee))}`} />
-          <Dato label="Saldo de capital" valor={dolares(p.outstanding)} sub={`${p.installments} cuotas · ${p.rate_bps / 100}% anual`} />
-          <Dato label="Garantía apartada" valor={dolares(p.collateral_locked)} sub={`de ${dolares(p.collateral_initial)}`} />
-          <Dato label="Interés pagado" valor={dolares(p.interest_paid)} />
+          <Dato label={t("Monto")} valor={dolares(p.principal)} sub={t("Recibiste {0}", { 0: dolares(Number(p.principal) - Number(p.origination_fee)) })} />
+          <Dato label={t("Saldo de capital")} valor={dolares(p.outstanding)} sub={t("{0} cuotas · {1}% anual", { 0: p.installments, 1: p.rate_bps / 100 })} />
+          <Dato label={t("Garantía apartada")} valor={dolares(p.collateral_locked)} sub={t("de {0}", { 0: dolares(p.collateral_initial) })} />
+          <Dato label={t("Interés pagado")} valor={dolares(p.interest_paid)} />
         </div>
 
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
           <div>
             <div className="mb-1.5 flex justify-between text-xs text-ink/60">
-              <span>Capital pagado</span>
+              <span>{t("Capital pagado")}</span>
               <span className="font-semibold text-ink/80">{pctCapital.toFixed(0)}%</span>
             </div>
-            <Barra pct={pctCapital} color="from-sky-500 to-teal-500" />
+            <Barra pct={pctCapital} color="from-sky-500 to-brand" />
           </div>
           <div>
             <div className="mb-1.5 flex justify-between text-xs text-ink/60">
-              <span>Garantía devuelta o pendiente · {dolares(garantiaLiberada)}</span>
+              <span>{t("Garantía devuelta o pendiente · {0}", { 0: dolares(garantiaLiberada) })}</span>
               <span className="font-semibold text-brandink">{pctGarantia.toFixed(0)}%</span>
             </div>
             <Barra pct={pctGarantia} />
@@ -190,41 +192,32 @@ export default function DetallePrestamo({
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p className={`text-sm font-medium ${q.enMora ? "text-rose-700" : "text-brandink"}`}>
-                  {q.enMora ? "Cuota vencida" : "Próxima cuota"} · vence {fecha(q.vence)}
-                </p>
-                <p className="mt-1 text-2xl font-bold text-ink">{dolares(q.totalProximaCuota)}</p>
-                <p className="text-xs text-ink/60">
-                  Capital {dolares(q.capitalProximaCuota)} + interés {dolares(q.interes)} · libera{" "}
-                  {dolares((q.capitalProximaCuota / Number(p.principal)) * Number(p.collateral_initial))} de garantía
-                </p>
+                  {q.enMora ? t("Cuota vencida") : t("Próxima cuota")}{" "}{t("· vence {0}", { 0: fecha(q.vence) })}</p>
+                <p className="mt-1 text-2xl font-bold text-ink">{t(dolares(q.totalProximaCuota))}</p>
+                <p className="text-xs text-ink/60">{t("Capital {0} + interés {1} · libera {2} de garantía", { 0: dolares(q.capitalProximaCuota), 1: dolares(q.interes), 2: dolares((q.capitalProximaCuota / Number(p.principal)) * Number(p.collateral_initial)) })}</p>
                 {q.enMora && (
                   <p className="mt-1 text-sm font-semibold text-rose-700">
                     {q.liquidable || !q.cobroDesde ? (
-                      "Pasó el plazo de gracia: si no pagas ahora, se puede cobrar lo que debes de tu garantía."
+                      t("Pasó el plazo de gracia: si no pagas ahora, se puede cobrar lo que debes de tu garantía.")
                     ) : (
-                      <>
-                        Te quedan <CuentaRegresiva hasta={q.cobroDesde} /> para pagar antes de que se cobre de tu garantía.
-                      </>
+                      <>{t("Te quedan")}{" "}<CuentaRegresiva hasta={q.cobroDesde} />{" "}{t("para pagar antes de que se cobre de tu garantía.")}</>
                     )}
                   </p>
                 )}
               </div>
               <Boton onClick={pagar} disabled={pagando || actualizando}>
-                {pagando && <Spinner />} Pagar cuota
-              </Boton>
+                {pagando && <Spinner />}{" "}{t("Pagar cuota")}</Boton>
             </div>
           </div>
         )}
 
-        {error && <div className="mt-4"><Alerta tipo="error">{error}</Alerta></div>}
+        {error && <div className="mt-4"><Alerta tipo="error">{t(error)}</Alerta></div>}
         {ok && (
           <div className="mt-4">
             <Alerta tipo="success">
-              {ok.kind === "payment" ? "Listo, tu pago quedó registrado." : "Listo, tu rescate fue enviado."}{actualizando && " Actualizando datos…"}{" "}
+              {ok.kind === "payment" ? t("Listo, tu pago quedó registrado.") : t("Listo, tu rescate fue enviado.")}{actualizando && t("Actualizando datos…")}{" "}
               {ok.link && (
-                <a href={ok.link} target="_blank" rel="noreferrer" className="font-semibold underline">
-                  Ver comprobante público
-                </a>
+                <a href={ok.link} target="_blank" rel="noreferrer" className="font-semibold underline">{t("Ver comprobante público")}</a>
               )}
             </Alerta>
           </div>
@@ -232,10 +225,8 @@ export default function DetallePrestamo({
       </Tarjeta>
 
       {d.reclamos.length > 0 && (
-        <Tarjeta titulo="Rescates de garantía">
-          <p className="mb-3 text-sm text-ink/60">
-            El rescate puede tardar si la estrategia no tiene liquidez. El monto final puede variar con el valor de las participaciones.
-          </p>
+        <Tarjeta titulo={t("Rescates de garantía")}>
+          <p className="mb-3 text-sm text-ink/60">{t("El rescate puede tardar si la estrategia no tiene liquidez. El monto final puede variar con el valor de las participaciones.")}</p>
           <ul className="divide-y divide-ink/10">
             {d.reclamos.map((claim) => {
               const esDepositante = wallet === claim.depositor_address;
@@ -244,22 +235,20 @@ export default function DetallePrestamo({
                   <IconoMovimiento tipo={claim.status === "pending" ? "alerta" : "entra"} />
                   <div className="min-w-48 flex-1">
                     <p className="font-medium text-ink">
-                      {claim.status === "pending" ? "Pendiente" : "Rescatado"} · base {dolares(claim.basis_usd)}
-                    </p>
+                      {claim.status === "pending" ? t("Pendiente") : t("Rescatado")}{" "}{t("· base {0}", { 0: dolares(claim.basis_usd) })}</p>
                     <p className="text-xs text-ink/60">
                       {claim.status === "paid" && claim.depositor_share_usd !== null
-                        ? `Recibiste ${dolares(claim.depositor_share_usd)} · `
+                        ? t("Recibiste {0} · ", { 0: dolares(claim.depositor_share_usd) })
                         : ""}
                       {fecha(claim.settled_at ?? claim.created_at)}
                     </p>
                   </div>
                   {claim.status === "pending" && esDepositante && (
                     <Boton onClick={() => rescatar(claim.onchain_claim_id)} disabled={rescatando !== null || actualizando}>
-                      {rescatando === claim.onchain_claim_id && <Spinner />} Rescatar garantía
-                    </Boton>
+                      {rescatando === claim.onchain_claim_id && <Spinner />}{" "}{t("Rescatar garantía")}</Boton>
                   )}
                   {claim.status === "pending" && !esDepositante && (
-                    <span className="text-xs text-ink/50">Solo puede rescatar quien depositó</span>
+                    <span className="text-xs text-ink/50">{t("Solo puede rescatar quien depositó")}</span>
                   )}
                 </li>
               );
@@ -268,25 +257,25 @@ export default function DetallePrestamo({
         </Tarjeta>
       )}
 
-      <Tarjeta titulo="Calendario de cuotas">
+      <Tarjeta titulo={t("Calendario de cuotas")}>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[520px] text-sm">
             <thead>
               <tr className="text-left text-xs uppercase tracking-wide text-ink/50">
                 <th className="pb-2 font-medium">#</th>
-                <th className="pb-2 font-medium">Vence</th>
-                <th className="pb-2 font-medium">Capital</th>
-                <th className="pb-2 font-medium">Interés (est.)</th>
-                <th className="pb-2 font-medium">Estado</th>
+                <th className="pb-2 font-medium">{t("Vence")}</th>
+                <th className="pb-2 font-medium">{t("Capital")}</th>
+                <th className="pb-2 font-medium">{t("Interés (est.)")}</th>
+                <th className="pb-2 font-medium">{t("Estado")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-ink/10">
               {d.cuotas.map((c) => (
                 <tr key={c.id} className="text-ink/80">
-                  <td className="py-2 font-medium">{c.number}</td>
+                  <td className="py-2 font-medium">{t(c.number)}</td>
                   <td className="py-2">{fecha(c.due_at)}</td>
-                  <td className="py-2">{dolares(c.principal_due)}</td>
-                  <td className="py-2">{dolares(c.interest_due)}</td>
+                  <td className="py-2">{t(dolares(c.principal_due))}</td>
+                  <td className="py-2">{t(dolares(c.interest_due))}</td>
                   <td className="py-2">
                     <Estado status={c.status === "pending" && new Date(c.due_at) < new Date() && p.status === "active" ? "mora" : c.status} />
                   </td>
@@ -298,9 +287,9 @@ export default function DetallePrestamo({
       </Tarjeta>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Tarjeta titulo="Pagos">
+        <Tarjeta titulo={t("Pagos")}>
           {d.pagos.length === 0 ? (
-            <p className="text-sm text-ink/60">Aún no hay pagos.</p>
+            <p className="text-sm text-ink/60">{t("Aún no hay pagos.")}</p>
           ) : (
             <ul className="divide-y divide-ink/10 text-sm">
               {d.pagos.map((x) => (
@@ -308,13 +297,11 @@ export default function DetallePrestamo({
                   <IconoMovimiento tipo="sale" />
                   <div className="flex-1">
                     <p className="font-medium text-ink">
-                      {dolares(Number(x.principal) + Number(x.interest))}{" "}
-                      <span className="text-xs font-normal text-ink/50">
-                        (capital {dolares(x.principal)} + interés {dolares(x.interest)})
-                      </span>
+                      {t(dolares(Number(x.principal) + Number(x.interest)))}{" "}
+                      <span className="text-xs font-normal text-ink/50">{t("(capital {0} + interés {1})", { 0: dolares(x.principal), 1: dolares(x.interest) })}</span>
                     </p>
                     <p className="text-xs text-ink/60">
-                      {fecha(x.created_at)} · {x.on_time === false ? "con atraso" : "a tiempo"}
+                      {fecha(x.created_at)} · {x.on_time === false ? t("con atraso") : t("a tiempo")}
                     </p>
                   </div>
                   <LinkTx hash={x.tx_hash} />
@@ -324,14 +311,14 @@ export default function DetallePrestamo({
           )}
         </Tarjeta>
 
-        <Tarjeta titulo="Movimientos de la garantía">
+        <Tarjeta titulo={t("Movimientos de la garantía")}>
           <ul className="divide-y divide-ink/10 text-sm">
             {d.garantia.map((g) => (
               <li key={g.id} className="flex items-center gap-3 py-2">
                 <IconoMovimiento tipo={ICONO_GARANTIA[g.type] ?? "sale"} />
                 <div className="flex-1">
                   <p className="font-medium text-ink">
-                    {TIPO_GARANTIA[g.type] ?? g.type} · {dolares(g.amount)}
+                    {TIPO_GARANTIA[g.type] ?? g.type} · {t(dolares(g.amount))}
                   </p>
                   <p className="text-xs text-ink/60">{fecha(g.created_at)}</p>
                 </div>
@@ -341,7 +328,7 @@ export default function DetallePrestamo({
             {p.opened_tx_hash && (
               <li className="flex items-center gap-3 py-2">
                 <IconoMovimiento tipo="entra" />
-                <p className="flex-1 text-ink/70">Apertura del préstamo · {fecha(p.opened_at)}</p>
+                <p className="flex-1 text-ink/70">{t("Apertura del préstamo · {0}", { 0: fecha(p.opened_at) })}</p>
                 <LinkTx hash={p.opened_tx_hash} />
               </li>
             )}
@@ -354,6 +341,7 @@ export default function DetallePrestamo({
 
 /** Tiempo que falta hasta `hasta`, actualizado cada 15 segundos. */
 function CuentaRegresiva({ hasta }: { hasta: string }) {
+  const t = useT();
   const [ahora, setAhora] = useState<number | null>(null);
   useEffect(() => {
     const tick = () => setAhora(Date.now());
@@ -365,5 +353,5 @@ function CuentaRegresiva({ hasta }: { hasta: string }) {
     };
   }, []);
   if (ahora === null) return <strong>…</strong>;
-  return <strong>{restante(Date.parse(hasta) - ahora) ?? "unos instantes"}</strong>;
+  return <strong>{restante(Date.parse(hasta) - ahora) ?? t("unos instantes")}</strong>;
 }

@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "@/lib/idioma/idioma";
 // Lo que la persona tiene que hacer, arriba en el Inicio: una tarjeta por
 // tarea, con una sola acción. Los pedidos de dinero tienen la suya
 // (PedidosRecibidos) porque se pagan o rechazan ahí mismo.
@@ -38,17 +41,18 @@ export function tareasDe(p: Pick<TPendientes, "identidad" | "sinPasskey">): Tare
 }
 
 export default function Pendientes({ pendientes }: { pendientes: Pick<TPendientes, "identidad" | "sinPasskey"> }) {
+  const t = useT();
   const tareas = tareasDe(pendientes);
   if (tareas.length === 0) return null;
   return (
-    <section aria-label="Pendientes" className="grid gap-3 sm:grid-cols-2">
-      {tareas.map((t) => (
-        <div key={t.id} className={`rounded-2xl p-5 text-ink ${t.tono === "sun" ? "bg-sun/15" : "bg-brand/10"}`}>
-          <p className="font-bold">{t.titulo}</p>
-          <p className="mt-1 text-sm text-ink/70">{t.texto}</p>
-          {t.accion && (
-            <Link href={t.accion.href} className="mt-3 inline-flex min-h-11 items-center font-semibold text-brandink underline underline-offset-2">
-              {t.accion.txt}
+    <section aria-label={t("Pendientes")} className="grid gap-3 sm:grid-cols-2">
+      {tareas.map((tarea) => (
+        <div key={tarea.id} className={`rounded-2xl p-5 text-ink ${tarea.tono === "sun" ? "bg-sun/15" : "bg-brand/10"}`}>
+          <p className="font-bold">{t(tarea.titulo)}</p>
+          <p className="mt-1 text-sm text-ink/70">{t(tarea.texto)}</p>
+          {tarea.accion && (
+            <Link href={tarea.accion.href} className="mt-3 inline-flex min-h-11 items-center font-semibold text-brandink underline underline-offset-2">
+              {t(tarea.accion.txt)}
             </Link>
           )}
         </div>

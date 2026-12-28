@@ -13,7 +13,7 @@ export default async function Pagina() {
   return (
     <>
       {user.congelada && <AvisoCongelada />}
-      <Cobrar perfilId={user.id} />
+      <Cobrar />
     </>
   );
 }

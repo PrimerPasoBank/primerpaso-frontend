@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/idioma/idioma";
 import Link from "next/link";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { saludo } from "@/lib/comun/tiempo";
@@ -47,20 +48,21 @@ const ACCESOS = [
 ];
 
 function AccesosRapidos() {
+  const t = useT();
   return (
-    <nav aria-label="Accesos rápidos" className="mt-8 grid grid-cols-4 gap-2 sm:max-w-md sm:gap-3">
+    <nav aria-label={t("Accesos rápidos")} className="mt-8 grid grid-cols-4 gap-2 sm:max-w-md sm:gap-3">
       {ACCESOS.map((a) => (
         <Link
           key={a.txt}
           href={a.href}
           className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
-            a.principal ? "bg-brand hover:bg-brandink" : "bg-white/10 hover:bg-white/20"
+            a.principal ? "bg-accent !text-ink hover:opacity-90" : "bg-white/15 hover:bg-white/25"
           }`}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d={a.d} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          {a.txt}
+          {t(a.txt)}
         </Link>
       ))}
     </nav>
@@ -71,7 +73,8 @@ const sinSuscripcion = () => () => {};
 /** "Buenos días" con la hora del navegador; en el servidor, "Hola" (no conoce la hora local). */
 const useSaludo = () => useSyncExternalStore(sinSuscripcion, () => saludo(), () => "Hola");
 
-export default function Inicio({ nombre, handle, perfilId }: { nombre: string; handle: string | null; perfilId: string }) {
+export default function Inicio({ nombre, handle }: { nombre: string; handle: string | null }) {
+  const t = useT();
   // Al volver al Inicio se ve al instante el último saldo y se actualiza por detrás.
   const [datos, setDatos] = useState<Resumen | null>(() => enCache<Resumen>(RESUMEN) ?? null);
   const [error, setError] = useState("");
@@ -88,9 +91,9 @@ export default function Inicio({ nombre, handle, perfilId }: { nombre: string; h
     [],
   );
 
-  // Se actualiza sola: al instante cuando llega o sale dinero, o cuando te piden.
-  // Los pedidos por pagar vienen en el resumen: ya no hay un segundo pedido.
-  useEnVivo(perfilId, ["account_movements", "transfers", "payment_requests"], cargar);
+  // Se actualiza sola: cada minuto y al volver a la pantalla. Los pedidos por
+  // pagar vienen en el resumen.
+  useEnVivo(cargar);
 
   const [enteros, centavos] = datos ? partirMonto(stroopsATexto(BigInt(datos.saldo))) : ["", ""];
   const cotizacion = useCotizacion();
@@ -102,28 +105,25 @@ export default function Inicio({ nombre, handle, perfilId }: { nombre: string; h
       <header className="flex items-center justify-between gap-4">
         <div className="min-w-0">
           <h1 className="break-words font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            {hola}, {nombre}
+            {t(hola)}, {nombre}
           </h1>
           {handle ? (
             <div className="mt-1 flex flex-wrap items-center gap-2 text-ink/60">
-              <span>
-                Tu usuario es <strong className="text-ink">@{handle}</strong>
+              <span>{t("Tu usuario es")}{" "}<strong className="text-ink">@{handle}</strong>
               </span>
-              <BotonCopiar texto={`@${handle}`}>Copiar</BotonCopiar>
+              <BotonCopiar texto={`@${handle}`}>{t("Copiar")}</BotonCopiar>
             </div>
           ) : (
-            <p className="mt-1 text-ink/60">{SECCIONES.inicio.detalle}</p>
+            <p className="mt-1 text-ink/60">{t(SECCIONES.inicio.detalle)}</p>
           )}
         </div>
-        <Notificaciones perfilId={perfilId} />
+        <Notificaciones />
       </header>
 
       {error && (
         <Alerta tipo="error">
-          <p>{error}</p>
-          <Boton variant="secondary" className="mt-3 min-h-11" onClick={() => void cargar()}>
-            Intentar de nuevo
-          </Boton>
+          <p>{t(error)}</p>
+          <Boton variant="secondary" className="mt-3 min-h-11" onClick={() => void cargar()}>{t("Intentar de nuevo")}</Boton>
         </Alerta>
       )}
 
@@ -131,14 +131,14 @@ export default function Inicio({ nombre, handle, perfilId }: { nombre: string; h
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-6">
-          <section aria-label="Tu saldo" className="rounded-3xl bg-ink p-6 text-white sm:p-8">
+          <section aria-label={t("Tu saldo")} className="rounded-[1.75rem] bg-brand p-6 text-white sm:p-8">
             <div className="flex items-center justify-between gap-3">
-              <p className="text-sm text-white/60">Saldo disponible</p>
+              <p className="text-sm text-white/85">{t("Saldo disponible")}</p>
               <button
                 type="button"
                 onClick={alternarOculto}
                 aria-pressed={oculto}
-                aria-label={oculto ? "Mostrar saldo" : "Ocultar saldo"}
+                aria-label={oculto ? t("Mostrar saldo") : t("Ocultar saldo")}
                 className="grid h-11 w-11 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -151,28 +151,26 @@ export default function Inicio({ nombre, handle, perfilId }: { nombre: string; h
             {datos && oculto ? (
               <p className="mt-2 font-display text-5xl font-bold tracking-widest sm:text-6xl">
                 <span aria-hidden="true">$ ••••</span>
-                <span className="sr-only">Saldo oculto</span>
+                <span className="sr-only">{t("Saldo oculto")}</span>
               </p>
             ) : datos ? (
               <p className="mt-2 whitespace-nowrap font-display font-bold tracking-tight tabular-nums">
-                <span className="text-5xl sm:text-6xl">$ {enteros}</span>
-                {centavos && <span className="text-2xl text-white/60 sm:text-3xl">,{centavos}</span>}
+                <span className="text-5xl sm:text-6xl">$ {t(enteros)}</span>
+                {centavos && <span className="text-2xl text-white/85 sm:text-3xl">,{t(centavos)}</span>}
               </p>
             ) : (
               <p className="mt-2" role="status">
                 <span className="inline-block h-12 w-48 animate-pulse rounded-xl bg-white/10 sm:h-14" aria-hidden="true" />
-                <span className="sr-only">Buscando tu saldo…</span>
+                <span className="sr-only">{t("Buscando tu saldo…")}</span>
               </p>
             )}
             {datos && cotizacion && !oculto ? (
-              <p className="mt-2 text-sm text-white/70">
-                <span className="font-semibold tabular-nums">{aproximadoBs(BigInt(datos.saldo), cotizacion)}</span>{" "}
-                <span className="text-white/50" title={cotizacion.fuente}>
-                  a Bs {tasaTexto(cotizacion.bobPorUsd)} por dólar
-                </span>
+              <p className="mt-2 text-sm text-white/85">
+                <span className="font-semibold tabular-nums">{t(aproximadoBs(BigInt(datos.saldo), cotizacion))}</span>{" "}
+                <span className="text-white/85" title={cotizacion.fuente}>{t("a Bs {0} por dólar", { 0: tasaTexto(cotizacion.bobPorUsd) })}</span>
               </p>
             ) : (
-              <p className="mt-2 text-sm text-white/60">En dólares, listo para enviar al instante</p>
+              <p className="mt-2 text-sm text-white/85">{t("En dólares, listo para enviar al instante")}</p>
             )}
             <AccesosRapidos />
           </section>
@@ -183,25 +181,23 @@ export default function Inicio({ nombre, handle, perfilId }: { nombre: string; h
 
           {datos && !datos.activa && (
             <div className="rounded-2xl bg-sun/15 p-5 text-ink">
-              <p className="font-bold">Falta activar tu cuenta</p>
-              <p className="mt-1 text-sm">Solo así puedes recibir y enviar dinero.</p>
+              <p className="font-bold">{t("Falta activar tu cuenta")}</p>
+              <p className="mt-1 text-sm">{t("Solo así puedes recibir y enviar dinero.")}</p>
               <div className="mt-3 flex">
-                <Accion href="/app/perfil">Activar mi cuenta</Accion>
+                <Accion href="/app/perfil">{t("Activar mi cuenta")}</Accion>
               </div>
             </div>
           )}
 
-          <section aria-label="Movimientos" className="nb-card px-6 py-4">
+          <section aria-label={t("Movimientos")} className="nb-card px-6 py-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-bold text-ink">Últimos movimientos</h2>
+              <h2 className="font-display text-lg font-bold text-ink">{t("Últimos movimientos")}</h2>
               {datos && datos.movimientos.length > 0 && (
-                <Link href="/app/movimientos" className="inline-flex min-h-11 items-center text-sm font-semibold text-brandink">
-                  Ver todos
-                </Link>
+                <Link href="/app/movimientos" className="inline-flex min-h-11 items-center text-sm font-semibold text-brandink">{t("Ver todos")}</Link>
               )}
             </div>
             {!datos ? (
-              <div className="animate-pulse space-y-3 py-3" role="status" aria-label="Cargando tus movimientos">
+              <div className="animate-pulse space-y-3 py-3" role="status" aria-label={t("Cargando tus movimientos")}>
                 <div className="h-10 rounded-lg bg-ink/5" />
                 <div className="h-10 rounded-lg bg-ink/5" />
               </div>
@@ -209,8 +205,8 @@ export default function Inicio({ nombre, handle, perfilId }: { nombre: string; h
               <ListaMovimientos lista={datos.movimientos} />
             ) : (
               <Vacio
-                titulo="Todavía no tienes movimientos"
-                texto="Comparte tu usuario para que te envíen dinero. Cada envío y cobro aparecerá aquí."
+                titulo={t("Todavía no tienes movimientos")}
+                texto={t("Comparte tu usuario para que te envíen dinero. Cada envío y cobro aparecerá aquí.")}
                 accion={{ href: "/app/recibir", txt: "Ver cómo recibir" }}
               />
             )}
@@ -220,32 +216,22 @@ export default function Inicio({ nombre, handle, perfilId }: { nombre: string; h
         <aside className="space-y-6">
           <ProximaCuota cuota={datos?.proximaCuota ?? null} />
           <section className="nb-card p-6">
-            <h2 className="font-display text-lg font-bold text-ink">Para tener a mano</h2>
+            <h2 className="font-display text-lg font-bold text-ink">{t("Para tener a mano")}</h2>
             <ul className="mt-2 divide-y divide-line text-sm">
               <li>
-                <Link href="/app/recibir" className="flex min-h-11 items-center text-ink hover:text-brandink">
-                  Compartir mi usuario para recibir
-                </Link>
+                <Link href="/app/recibir" className="flex min-h-11 items-center text-ink hover:text-brandink">{t("Compartir mi usuario para recibir")}</Link>
               </li>
               <li>
-                <Link href="/app/cobrar" className="flex min-h-11 items-center text-ink hover:text-brandink">
-                  Crear un cobro con enlace o QR
-                </Link>
+                <Link href="/app/cobrar" className="flex min-h-11 items-center text-ink hover:text-brandink">{t("Crear un cobro con enlace o QR")}</Link>
               </li>
               <li>
-                <Link href="/app/familia" className="flex min-h-11 items-center text-ink hover:text-brandink">
-                  Pedir dinero a mi familia
-                </Link>
+                <Link href="/app/familia" className="flex min-h-11 items-center text-ink hover:text-brandink">{t("Pedir dinero a mi familia")}</Link>
               </li>
               <li>
-                <Link href="/app/movimientos" className="flex min-h-11 items-center text-ink hover:text-brandink">
-                  Ver todos mis movimientos
-                </Link>
+                <Link href="/app/movimientos" className="flex min-h-11 items-center text-ink hover:text-brandink">{t("Ver todos mis movimientos")}</Link>
               </li>
               <li>
-                <Link href="/app/perfil" className="flex min-h-11 items-center text-ink hover:text-brandink">
-                  Mis datos y seguridad
-                </Link>
+                <Link href="/app/perfil" className="flex min-h-11 items-center text-ink hover:text-brandink">{t("Mis datos y seguridad")}</Link>
               </li>
             </ul>
           </section>

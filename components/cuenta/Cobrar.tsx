@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/idioma/idioma";
 // Cobrar: crear un cobro y compartir su enlace o QR; a la derecha, los cobros
 // propios, que pasan a "Pagado" solos en cuanto alguien paga.
 import { useCallback, useState } from "react";
@@ -23,7 +24,8 @@ const TONOS = { brand: "bg-brand/10 text-brandink", lime: "bg-lime/15 text-lime"
 
 const enlace = (codigo: string) => enlaceDeCobro(window.location.origin, codigo);
 
-export default function Cobrar({ perfilId }: { perfilId: string }) {
+export default function Cobrar() {
+  const t = useT();
   const [creado, setCreado] = useState<Cobro | null>(null);
   const [lista, setLista] = useState<CobroPropio[] | null>(() => enCache<{ cobros: CobroPropio[] }>("/api/cobros")?.cobros ?? null);
   const [errorLista, setErrorLista] = useState("");
@@ -39,11 +41,11 @@ export default function Cobrar({ perfilId }: { perfilId: string }) {
       ),
     [],
   );
-  useEnVivo(perfilId, ["payment_requests"], cargar);
+  useEnVivo(cargar);
 
   return (
     <>
-      <Encabezado titulo={SECCIONES.cobrar.nombre} detalle={SECCIONES.cobrar.detalle} />
+      <Encabezado titulo={SECCIONES.cobrar.nombre} detalle={t(SECCIONES.cobrar.detalle)} />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         <section className="nb-card p-6 sm:p-8">
           {creado ? (
@@ -59,22 +61,20 @@ export default function Cobrar({ perfilId }: { perfilId: string }) {
         </section>
 
         <section className="nb-card p-6 sm:p-8" aria-labelledby="tus-cobros">
-          <h2 id="tus-cobros" className="font-display text-lg font-bold text-ink">
-            Tus cobros
-          </h2>
+          <h2 id="tus-cobros" className="font-display text-lg font-bold text-ink">{t("Tus cobros")}</h2>
           {errorLista && (
             <div className="mt-4">
-              <Alerta tipo="error">{errorLista}</Alerta>
+              <Alerta tipo="error">{t(errorLista)}</Alerta>
             </div>
           )}
           {lista === null && !errorLista && (
             <div role="status">
               <Spinner className="mt-6 h-6 w-6 text-ink/40" />
-              <span className="sr-only">Cargando tus cobros</span>
+              <span className="sr-only">{t("Cargando tus cobros")}</span>
             </div>
           )}
           {lista?.length === 0 && (
-            <Vacio titulo="Todavía no creaste cobros" texto="Crea uno con el formulario y comparte el link o el QR. Aquí verás si ya te pagaron." />
+            <Vacio titulo={t("Todavía no creaste cobros")} texto={t("Crea uno con el formulario y comparte el link o el QR. Aquí verás si ya te pagaron.")} />
           )}
           {lista && lista.length > 0 && <ListaCobros lista={lista} onCambio={cargar} />}
         </section>
@@ -84,6 +84,7 @@ export default function Cobrar({ perfilId }: { perfilId: string }) {
 }
 
 function NuevoCobro({ onCreado }: { onCreado: (c: Cobro) => void }) {
+  const t = useT();
   const [concepto, setConcepto] = useState("");
   const [monto, setMonto] = useState("");
   const [dias, setDias] = useState<number>(7);
@@ -106,8 +107,8 @@ function NuevoCobro({ onCreado }: { onCreado: (c: Cobro) => void }) {
 
   return (
     <form onSubmit={crear} className="space-y-5">
-      <h2 className="font-display text-lg font-bold text-ink">Nuevo cobro</h2>
-      <Campo label="¿Por qué cobras?" htmlFor="concepto" hint="Lo ve quien paga. Ej.: almuerzo del viernes">
+      <h2 className="font-display text-lg font-bold text-ink">{t("Nuevo cobro")}</h2>
+      <Campo label={t("¿Por qué cobras?")} htmlFor="concepto" hint={t("Lo ve quien paga. Ej.: almuerzo del viernes")}>
         <input
           id="concepto"
           className={`${inputClase} min-h-12`}
@@ -117,7 +118,7 @@ function NuevoCobro({ onCreado }: { onCreado: (c: Cobro) => void }) {
           required
         />
       </Campo>
-      <Campo label="Monto (opcional)" htmlFor="monto-cobro" hint="Déjalo vacío para que quien paga elija cuánto.">
+      <Campo label={t("Monto (opcional)")} htmlFor="monto-cobro" hint={t("Déjalo vacío para que quien paga elija cuánto.")}>
         <div className="flex items-center gap-2">
           <span className="font-bold text-ink/50" aria-hidden="true">
             $
@@ -134,7 +135,7 @@ function NuevoCobro({ onCreado }: { onCreado: (c: Cobro) => void }) {
         </div>
       </Campo>
       <fieldset>
-        <legend className="mb-1.5 text-sm font-semibold text-ink">Se puede pagar durante</legend>
+        <legend className="mb-1.5 text-sm font-semibold text-ink">{t("Se puede pagar durante")}</legend>
         <div className="flex flex-wrap gap-2">
           {DURACIONES.map((d) => (
             <label
@@ -144,20 +145,20 @@ function NuevoCobro({ onCreado }: { onCreado: (c: Cobro) => void }) {
               }`}
             >
               <input type="radio" name="dias" className="sr-only" checked={dias === d.dias} onChange={() => setDias(d.dias)} />
-              {d.txt}
+              {t(d.txt)}
             </label>
           ))}
         </div>
       </fieldset>
-      {error && <Alerta tipo="error">{error}</Alerta>}
+      {error && <Alerta tipo="error">{t(error)}</Alerta>}
       <Boton type="submit" className="min-h-12 w-full" disabled={ocupado || !concepto.trim()}>
-        {ocupado && <Spinner />} Crear cobro
-      </Boton>
+        {ocupado && <Spinner />}{" "}{t("Crear cobro")}</Boton>
     </form>
   );
 }
 
 function Compartir({ cobro, onOtro }: { cobro: Cobro; onOtro: () => void }) {
+  const t = useT();
   const url = enlace(cobro.codigo);
   const [compartido, setCompartido] = useState(false);
   const puedeCompartir = typeof navigator !== "undefined" && "share" in navigator;
@@ -173,33 +174,30 @@ function Compartir({ cobro, onOtro }: { cobro: Cobro; onOtro: () => void }) {
 
   return (
     <div aria-live="polite">
-      <h2 className="font-display text-lg font-bold text-ink">Cobro listo</h2>
+      <h2 className="font-display text-lg font-bold text-ink">{t("Cobro listo")}</h2>
       <p className="mt-1 text-ink/70">
-        {cobro.concepto} · <strong className="text-ink">{montoDeCobro(cobro)}</strong>
+        {t(cobro.concepto)} · <strong className="text-ink">{t(montoDeCobro(cobro))}</strong>
       </p>
-      <p className="mt-2 text-sm text-ink/60">
-        Muestra el QR para que lo escaneen con la cámara, o envía el enlace por WhatsApp. Te avisamos cuando te paguen.
-      </p>
+      <p className="mt-2 text-sm text-ink/60">{t("Muestra el QR para que lo escaneen con la cámara, o envía el enlace por WhatsApp. Te avisamos cuando te paguen.")}</p>
       <div className="mt-6 grid place-items-center rounded-2xl bg-cream p-6">
-        <QRCodeSVG value={url} size={200} marginSize={2} title={`QR para pagar: ${cobro.concepto}`} className="rounded-xl bg-white" />
+        <QRCodeSVG value={url} size={200} marginSize={2} title={t("QR para pagar: {0}", { 0: cobro.concepto })} className="rounded-xl bg-white" />
       </div>
       <p className="mt-4 break-all rounded-xl border border-line px-3 py-2 font-mono text-sm text-ink">{url}</p>
       <div className="mt-4 flex flex-wrap gap-2">
-        <BotonCopiar texto={url}>Copiar enlace</BotonCopiar>
+        <BotonCopiar texto={url}>{t("Copiar enlace")}</BotonCopiar>
         {puedeCompartir && (
           <Boton type="button" variant="secondary" className="min-h-11" onClick={() => void compartir()}>
-            {compartido ? "Enlace compartido" : "Compartir enlace"}
+            {compartido ? t("Enlace compartido") : t("Compartir enlace")}
           </Boton>
         )}
       </div>
-      <Boton type="button" variant="ghost" className="mt-6 min-h-11 px-0" onClick={onOtro}>
-        Crear otro cobro
-      </Boton>
+      <Boton type="button" variant="ghost" className="mt-6 min-h-11 px-0" onClick={onOtro}>{t("Crear otro cobro")}</Boton>
     </div>
   );
 }
 
 function ListaCobros({ lista, onCambio }: { lista: CobroPropio[]; onCambio: () => Promise<void> }) {
+  const t = useT();
   const ahora = new Date();
   return (
     <ul className="mt-4 divide-y divide-line">
@@ -208,14 +206,14 @@ function ListaCobros({ lista, onCambio }: { lista: CobroPropio[]; onCambio: () =
         return (
           <li key={c.codigo} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
             <div className="min-w-0">
-              <p className="truncate font-semibold text-ink">{c.concepto}</p>
+              <p className="truncate font-semibold text-ink">{t(c.concepto)}</p>
               <p className="text-sm text-ink/60">
-                {montoDeCobro(c)}
-                {c.pagadoPor && ` · pagó ${c.pagadoPor.nombre}`}
+                {t(montoDeCobro(c))}
+                {c.pagadoPor && t(" · pagó {0}", { 0: c.pagadoPor.nombre })}
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className={`rounded-full px-3 py-1 text-xs font-semibold ${TONOS[etiqueta.tono]}`}>{etiqueta.txt}</span>
+              <span className={`rounded-full px-3 py-1 text-xs font-semibold ${TONOS[etiqueta.tono]}`}>{t(etiqueta.txt)}</span>
               {etiqueta.tono === "brand" && <AccionesAbierto codigo={c.codigo} onCambio={onCambio} />}
             </div>
           </li>
@@ -226,6 +224,7 @@ function ListaCobros({ lista, onCambio }: { lista: CobroPropio[]; onCambio: () =
 }
 
 function AccionesAbierto({ codigo, onCambio }: { codigo: string; onCambio: () => Promise<void> }) {
+  const t = useT();
   const [confirmar, setConfirmar] = useState(false);
   const [error, setError] = useState("");
 
@@ -243,24 +242,18 @@ function AccionesAbierto({ codigo, onCambio }: { codigo: string; onCambio: () =>
   if (confirmar) {
     return (
       <span className="flex items-center gap-1">
-        <Boton type="button" variant="coral" className="min-h-10 px-3" onClick={() => void cancelar()}>
-          Sí, cancelar
-        </Boton>
-        <Boton type="button" variant="ghost" className="min-h-10 px-2" onClick={() => setConfirmar(false)}>
-          No
-        </Boton>
+        <Boton type="button" variant="coral" className="min-h-10 px-3" onClick={() => void cancelar()}>{t("Sí, cancelar")}</Boton>
+        <Boton type="button" variant="ghost" className="min-h-10 px-2" onClick={() => setConfirmar(false)}>{t("No")}</Boton>
       </span>
     );
   }
   return (
     <span className="flex items-center gap-1">
-      <BotonCopiar texto={enlace(codigo)}>Copiar enlace</BotonCopiar>
-      <Boton type="button" variant="ghost" className="min-h-10 px-2" onClick={() => setConfirmar(true)}>
-        Cancelar
-      </Boton>
+      <BotonCopiar texto={enlace(codigo)}>{t("Copiar enlace")}</BotonCopiar>
+      <Boton type="button" variant="ghost" className="min-h-10 px-2" onClick={() => setConfirmar(true)}>{t("Cancelar")}</Boton>
       {error && (
         <span role="alert" className="text-xs font-semibold text-coral">
-          {error}
+          {t(error)}
         </span>
       )}
     </span>

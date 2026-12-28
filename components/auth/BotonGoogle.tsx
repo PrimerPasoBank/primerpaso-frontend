@@ -1,27 +1,29 @@
 "use client";
-// Ingreso o registro con Google (solo estudiantes y garantes). Se muestra
-// únicamente si Google está configurado en Supabase.
+import { useT } from "@/lib/idioma/idioma";
+// Ingreso o registro con Google (solo estudiantes y garantes). El botón se ve
+// siempre; mientras Google no esté configurado en Supabase, avisa y no sale de
+// la página.
 import { useState } from "react";
-import { supabaseNavegador } from "@/lib/supabase/client";
+import { api } from "@/lib/comun/cliente";
 import { Alerta, Boton, Spinner } from "@/components/comun/ui";
-import { urlApi } from "@/lib/comun/url-api";
 
 export const GOOGLE_HABILITADO = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
 
 export default function BotonGoogle({ texto = "Continuar con Google" }: { texto?: string }) {
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
-  if (!GOOGLE_HABILITADO) return null;
-
+  const t = useT();
   async function entrar() {
     setError("");
+    if (!GOOGLE_HABILITADO) {
+      setError("Google todavía no está disponible. Usa tu correo.");
+      return;
+    }
     setCargando(true);
-    const { error } = await supabaseNavegador().auth.signInWithOAuth({
-      provider: "google",
-      // El backend cambia el código por la sesión y vuelve a esta web.
-      options: { redirectTo: urlApi("/auth/callback") },
-    });
-    if (error) {
+    try {
+      const { url } = await api<{ url: string }>("/api/auth/google", undefined, "POST");
+      window.location.assign(url);
+    } catch {
       setError("No se pudo abrir Google. Intenta de nuevo.");
       setCargando(false);
     }
@@ -40,11 +42,11 @@ export default function BotonGoogle({ texto = "Continuar con Google" }: { texto?
             <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
           </svg>
         )}
-        {texto}
+        {t(texto)}
       </Boton>
-      {error && <Alerta tipo="error">{error}</Alerta>}
+      {error && <Alerta tipo="error">{t(error)}</Alerta>}
       <div className="flex items-center gap-3 text-xs font-semibold uppercase text-ink/40">
-        <span className="h-px flex-1 bg-ink/15" /> o con tu email <span className="h-px flex-1 bg-ink/15" />
+        <span className="h-px flex-1 bg-ink/15" /> {t("o con tu correo")} <span className="h-px flex-1 bg-ink/15" />
       </div>
     </div>
   );
