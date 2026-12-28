@@ -22,6 +22,7 @@ export default defineConfig({
       // Valores ficticios solo para pruebas locales, sin Supabase ni backend reales:
       // el servidor falso atiende la sesión y lo demás de /api se simula en cada prueba.
       env: {
+        PRUEBAS_E2E: "1",
         NEXT_PUBLIC_API_URL: "http://127.0.0.1:54321",
         NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321",
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "clave-publica-de-pruebas",

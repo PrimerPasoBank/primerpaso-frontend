@@ -14,6 +14,9 @@ const SEGURIDAD = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // En las pruebas de navegador, el aviso de desarrollo de Next tapa la barra
+  // inferior en pantallas angostas y se lleva los toques.
+  devIndicators: process.env.PRUEBAS_E2E ? false : undefined,
   async headers() {
     return [{ source: "/(.*)", headers: SEGURIDAD }];
   },
