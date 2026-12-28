@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Logo from "@/components/comun/Logo";
+import Icono from "@/components/comun/Icono";
 import { cortarDir } from "@/lib/comun/format";
 import { pedirApi } from "@/lib/comun/url-api";
 import { olvidarConsultas } from "@/lib/comun/consulta";
@@ -44,9 +45,10 @@ export default function TopBar({
           </div>
           <button
             onClick={salir}
-            className="rounded-full border border-line px-4 py-1.5 text-sm font-semibold text-ink/70 transition hover:border-rose-300 hover:text-coral"
+            className="flex min-h-11 items-center gap-1.5 rounded-full bg-cream px-4 text-sm font-bold text-brandink transition hover:bg-brand/10"
           >
             Salir
+            <Icono d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4M10 8l-4 4 4 4M6 12h10" size={18} />
           </button>
         </div>
       </div>

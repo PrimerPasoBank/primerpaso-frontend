@@ -1,5 +1,5 @@
 // Navegación del área del cliente: barra lateral en escritorio, barra inferior
-// en pantallas angostas, atajos, títulos de pestaña, 404 y acceso sin sesión.
+// y menús en pantallas angostas, atajos, títulos de pestaña, 404 y acceso sin sesión.
 import { expect, test, type Page } from "@playwright/test";
 import { bienvenidaVista, entrar, simularApi } from "./sesion";
 
@@ -62,20 +62,26 @@ test("escritorio: Tab llega primero a la barra lateral, con foco visible", async
   expect(contorno).not.toBe("none");
 });
 
-test("pantalla angosta: barra inferior con lo principal y Más con el resto", async ({ page, context }) => {
+test("pantalla angosta: barra inferior, Pagos y el menú de la cuenta", async ({ page, context }) => {
   test.skip(ancho(page), "solo en pantallas angostas");
   await entrar(context);
   await preparar(page);
   await page.goto("/app");
   const abajo = page.getByRole("navigation", { name: "Principal" });
-  for (const s of ["Inicio", "Enviar", "Cobrar", "Movimientos"]) await expect(abajo.getByRole("link", { name: s })).toBeVisible();
+  for (const s of ["Inicio", "Movimientos", "Crédito", "Familia"]) await expect(abajo.getByRole("link", { name: s })).toBeVisible();
   await expect(abajo.getByRole("link", { name: "Inicio" })).toHaveAttribute("aria-current", "page");
 
-  await abajo.getByText("Más").click();
-  await abajo.getByRole("link", { name: "Ayuda" }).click();
+  const pagos = abajo.getByRole("button", { name: "Pagos" });
+  await pagos.click();
+  for (const s of ["Enviar", "Recibir", "Cobrar"]) await expect(abajo.getByRole("link", { name: s })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(abajo.getByRole("link", { name: "Cobrar" })).toBeHidden();
+
+  await page.getByRole("button", { name: "Tu cuenta" }).click();
+  await page.getByRole("link", { name: "Ayuda" }).first().click();
   await expect(page).toHaveURL(/\/app\/ayuda$/);
   // Al cambiar de sección el menú se cierra solo.
-  await expect(abajo.getByRole("link", { name: "Ayuda" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Tu cuenta" })).toHaveAttribute("aria-expanded", "false");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 

@@ -1,10 +1,11 @@
 "use client";
 // Navegación de la cuenta en la web: barra lateral fija en escritorio y, en
-// pantallas angostas, barra inferior con lo principal. La app del celular es
+// pantallas angostas, NavegacionCelular. La app del celular es
 // aparte (primerpaso-mobile).
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Logo from "@/components/comun/Logo";
+import NavegacionCelular from "@/components/cuenta/NavegacionCelular";
 import { pedirApi } from "@/lib/comun/url-api";
 import { olvidarConsultas } from "@/lib/comun/consulta";
 import { SECCIONES as S } from "@/lib/negocio/textos";
@@ -24,11 +25,6 @@ const SECCIONES: Seccion[] = [
   { href: S.credito.href, txt: S.credito.nombre, d: "M4 18h5v-5h5V8h6" },
   { href: S.perfil.href, txt: S.perfil.nombre, d: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0" },
 ];
-
-// En pantallas angostas caben 4 secciones abajo; el resto va en "Más".
-const PRINCIPALES_HREF: string[] = [S.inicio.href, S.enviar.href, S.cobrar.href, S.movimientos.href];
-const PRINCIPALES = SECCIONES.filter((s) => PRINCIPALES_HREF.includes(s.href));
-const MAS = SECCIONES.filter((s) => !PRINCIPALES_HREF.includes(s.href));
 
 const teclaDe = (href: string) => ATAJOS.find((a) => a.href === href)?.tecla;
 
@@ -64,7 +60,6 @@ export default function Navegacion() {
   const ruta = usePathname();
   const router = useRouter();
   useAtajos(router.push);
-  const enMas = [...MAS.map((s) => s.href), S.ayuda.href].some((h) => activa(ruta, h));
 
   async function salir() {
     await pedirApi("/api/auth/logout", { method: "POST" }).catch(() => {});
@@ -120,66 +115,7 @@ export default function Navegacion() {
         </button>
       </aside>
 
-      {/* Pantallas angostas */}
-      <header className="border-b-[3px] border-accent bg-white lg:hidden">
-        <div className="flex items-center justify-between px-3.5 py-2">
-          <Link href="/app" aria-label="PrimerPaso, ir a Inicio">
-            <Logo />
-          </Link>
-          <button type="button" onClick={() => void salir()} className="min-h-11 px-2 text-sm font-semibold text-ink/60">
-            Salir
-          </button>
-        </div>
-      </header>
-
-      {/* Pantallas angostas: barra inferior con lo principal, al alcance del pulgar. */}
-      <nav aria-label="Principal" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
-        <ul className="grid grid-cols-5">
-          {PRINCIPALES.map((s) => {
-            const es = activa(ruta, s.href);
-            return (
-              <li key={s.href}>
-                <Link
-                  href={s.href}
-                  aria-current={es ? "page" : undefined}
-                  className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand ${
-                    es ? "text-brandink shadow-[inset_0_3px_0_var(--color-accent)]" : "text-ink/60"
-                  }`}
-                >
-                  <Icono d={s.d} />
-                  {s.txt}
-                </Link>
-              </li>
-            );
-          })}
-          <li>
-            {/* key={ruta}: al cambiar de sección el menú se cierra solo. */}
-            <details key={ruta} className="group h-full">
-              <summary
-                className={`flex min-h-16 cursor-pointer list-none flex-col items-center justify-center gap-1 text-xs font-semibold [&::-webkit-details-marker]:hidden ${
-                  enMas ? "text-brandink" : "text-ink/60"
-                }`}
-              >
-                <Icono d="M5 12h.01M12 12h.01M19 12h.01" />
-                Más
-              </summary>
-              <ul className="absolute bottom-full right-2 mb-2 w-56 rounded-2xl border border-line bg-white p-2 shadow-lg">
-                {[...MAS, { href: S.ayuda.href, txt: S.ayuda.nombre }].map((s) => (
-                  <li key={s.href}>
-                    <Link
-                      href={s.href}
-                      aria-current={activa(ruta, s.href) ? "page" : undefined}
-                      className="flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-ink/80 hover:bg-cream aria-[current=page]:text-brandink"
-                    >
-                      {s.txt}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          </li>
-        </ul>
-      </nav>
+      <NavegacionCelular ruta={ruta} salir={() => void salir()} />
     </>
   );
 }
