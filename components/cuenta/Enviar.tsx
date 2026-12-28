@@ -52,7 +52,7 @@ export default function Enviar({ inicial }: { inicial?: { handle?: string; monto
 
   // Cada paso empieza arriba: si no, el recibo aparece con el título fuera de la pantalla.
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, [paso]);
 
   useSeguirEnvio(paso === "resultado" && envio?.estado === "pending" ? envio.id : undefined, setEnvio);

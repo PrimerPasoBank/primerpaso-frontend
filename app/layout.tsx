@@ -36,6 +36,8 @@ export default function RootLayout({
   return (
     <html
       lang="es"
+      // Next quita el desplazamiento suave al cambiar de página: cada pantalla empieza arriba al instante.
+      data-scroll-behavior="smooth"
       className={`${inter.variable} ${geistMono.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-cream text-ink">

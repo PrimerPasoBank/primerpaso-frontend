@@ -46,7 +46,7 @@ export default function Movimientos() {
   }, [lista, hayMas]);
   useEffect(() => {
     const y = recuerdo.leer()?.y;
-    if (y) window.scrollTo({ top: y });
+    if (y) window.scrollTo({ top: y, behavior: "instant" });
     return () => {
       const { lista: l, hayMas: h } = actual.current;
       if (l) recuerdo.guardar({ lista: l, hayMas: h, y: window.scrollY });
