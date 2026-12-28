@@ -1012,4 +1012,16 @@ export const EN: Record<string, string> = {
   "Tu credencial de buen pagador": "Your good-payer credential",
   "Tus datos y accesos": "Your details and sign-in methods",
   "¿Qué quieres hacer?": "What would you like to do?",
+  // Recibir: pantalla nueva del Día 3.
+  "Envíame {0} por PrimerPaso a @{1}: {2}": "Send me {0} on PrimerPaso at @{1}: {2}",
+  "Envíame por PrimerPaso a @{0}: {1}": "Send me money on PrimerPaso at @{0}: {1}",
+  "Envíame a @{0}": "Send to me at @{0}",
+  "Enlace copiado": "Link copied",
+  "QR descargado": "QR downloaded",
+  "Muestra tu QR": "Show your QR",
+  "Quien te paga lo escanea con la cámara y llega directo a enviarte.": "Whoever pays you scans it with their camera and goes straight to sending you money.",
+  "QR para enviarle a @{0}": "QR to send money to @{0}",
+  "(opcional)": "(optional)",
+  "Lo elige quien paga": "The payer chooses",
+  "Descargar QR": "Download QR",
 };
