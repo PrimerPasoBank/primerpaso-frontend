@@ -5,6 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/lib/database.types";
 import { opcionesDeCookie } from "@/lib/supabase/cookies";
+import { rutaDeVuelta } from "@/lib/sesion/volver";
 
 const PRIVADAS = ["/panel", "/app"];
 
@@ -35,8 +36,11 @@ export async function proxy(request: NextRequest) {
 
   const ruta = request.nextUrl.pathname;
   if (!conSesion && PRIVADAS.some((p) => ruta === p || ruta.startsWith(`${p}/`))) {
+    // Vuelve a donde iba (ej. el QR de alguien) si es una ruta conocida; si no, al Inicio.
+    const vuelta = rutaDeVuelta(`${ruta}${request.nextUrl.search}`);
     const url = request.nextUrl.clone();
     url.pathname = "/ingresar";
+    url.search = vuelta && vuelta !== "/app" ? `?volver=${encodeURIComponent(vuelta)}` : "";
     return NextResponse.redirect(url);
   }
   return response;
