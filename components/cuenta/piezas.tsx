@@ -6,6 +6,7 @@ import { copiar } from "@/lib/comun/cliente";
 import { dinero } from "@/lib/pagos/montos";
 import { cuandoFue, horaDe, tituloDeDia } from "@/lib/comun/tiempo";
 import { agruparPorDia } from "@/lib/pagos/lista";
+import { iniciales } from "@/lib/pagos/enviar";
 import type { Movimiento } from "@/lib/pagos/describir";
 
 /** Título de una sección de la cuenta. La navegación está en la barra lateral. */
@@ -165,5 +166,17 @@ export function Migas({ camino }: { camino: { href?: string; txt: string }[] }) 
         ))}
       </ol>
     </nav>
+  );
+}
+
+/** Círculo con las iniciales de la persona: se reconoce de un vistazo, como en el celular. */
+export function Avatar({ nombre, grande }: { nombre: string; grande?: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`grid shrink-0 place-items-center rounded-full bg-brand/15 font-display font-bold text-brandink ${grande ? "h-20 w-20 text-2xl" : "h-12 w-12 text-base"}`}
+    >
+      {iniciales(nombre)}
+    </span>
   );
 }
