@@ -84,7 +84,7 @@ export function SelectorIdioma({ flotante = false, encimaDeBarra = false }: { fl
     document.documentElement.lang = idioma;
   }, [idioma]);
   return (
-    <div role="group" aria-label={idioma === "en" ? "Language" : "Idioma"} className={`flex rounded-full border border-line bg-white p-0.5 text-xs font-bold ${flotante ? "fixed bottom-4 left-4 z-50 shadow-lg" : ""} ${encimaDeBarra ? "max-lg:bottom-[calc(5rem+env(safe-area-inset-bottom))]" : ""}`}>
+    <div role="group" aria-label={idioma === "en" ? "Language" : "Idioma"} className={`flex rounded-full border border-line bg-white p-0.5 text-xs font-bold ${flotante ? "fixed bottom-4 left-4 z-50 shadow-lg" : ""} ${encimaDeBarra ? "max-lg:z-10 max-lg:bottom-[calc(5rem+env(safe-area-inset-bottom))]" : ""}`}>
       {(["es", "en"] as const).map((i) => (
         <button
           key={i}
