@@ -6,6 +6,19 @@ movimientos, perfil), Crédito, el verificador público y el panel del equipo.
 Next.js 16 · React 19 · Tailwind 4. Los datos y las operaciones los da
 [primerpaso-backend](https://github.com/PrimerPasoBank/primerpaso-backend).
 
+> [!IMPORTANT]
+> ## 🔑 Para probar el proyecto: variables de entorno y cuentas
+>
+> **Todo lo necesario está en esta carpeta de Drive:**
+> **<https://drive.google.com/drive/folders/10z6VcMzWkpR8wzvzT1bnrTJo89CmB-zS?usp=sharing>**
+>
+> - `frontend-env-local.txt` → guárdalo como `.env.local` en la raíz de este repo.
+> - `backend-env-local.txt` → guárdalo como `.env.local` en la raíz del [backend](https://github.com/PrimerPasoBank/primerpaso-backend).
+> - `LEEME.txt` → los pasos para correrlo, las cuentas de prueba y su contraseña.
+>
+> Todo es de **prueba (Stellar Testnet)**. Los pasos están abajo, en
+> [Para evaluar el proyecto](#para-evaluar-el-proyecto).
+
 ## Para evaluar el proyecto
 
 Primero levanta el [backend](https://github.com/PrimerPasoBank/primerpaso-backend)
@@ -13,8 +26,9 @@ siguiendo su README (sección *Para evaluar el proyecto*): ahí están los
 pasos, las cuentas de prueba y qué permite ver cada una. Luego, con Node 22.12
 o más:
 
-1. Copia el archivo de variables que te enviamos como `.env.local` en la raíz
-   de este repo (o copia `.env.example`: con el backend en
+1. Descarga `frontend-env-local.txt` de la
+   [carpeta de Drive](https://drive.google.com/drive/folders/10z6VcMzWkpR8wzvzT1bnrTJo89CmB-zS?usp=sharing)
+   y guárdalo como `.env.local` en la raíz de este repo (o copia `.env.example`: con el backend en
    `http://localhost:3100` sus valores ya sirven, porque aquí no hay secretos).
 2. Instala, compila y levanta la web:
 
