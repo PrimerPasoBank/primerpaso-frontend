@@ -33,3 +33,13 @@ export function agruparPorDia(lista: Movimiento[], titular: (iso: string) => str
   }
   return grupos;
 }
+
+/**
+ * Los que llegaron desde la última vez: más nuevos que el primero que ya se
+ * veía. Sin lista previa (la primera carga) no hay nada que resaltar.
+ */
+export function recienLlegados(previa: Movimiento[] | null, nueva: Movimiento[]): string[] {
+  const tope = previa?.[0]?.id;
+  if (!previa || tope === undefined) return [];
+  return nueva.filter((m) => m.id > tope).map((m) => m.id);
+}

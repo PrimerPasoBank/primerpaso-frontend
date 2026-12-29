@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Movimiento } from "@/lib/pagos/describir";
-import { agruparPorDia, juntar } from "@/lib/pagos/lista";
+import { agruparPorDia, juntar, recienLlegados } from "@/lib/pagos/lista";
 
 const mov = (id: string) => ({ id }) as Movimiento;
 const ids = (l: Movimiento[]) => l.map((m) => m.id);
@@ -64,5 +64,17 @@ describe("agruparPorDia en la hora de La Paz", () => {
     expect(g.map((x) => ids(x.movimientos))).toEqual([["3"], ["2", "1"]]);
     expect(g[1].titulo).toBe("Thu Dec 31 2026");
     expect(g[1].total).toBe(2n);
+  });
+});
+
+describe("recienLlegados", () => {
+  it("solo los más nuevos que el primero que ya se veía", () => {
+    expect(recienLlegados(["03", "02"].map(mov), ["05", "04", "03", "02"].map(mov))).toEqual(["05", "04"]);
+    expect(recienLlegados(["03"].map(mov), ["03", "02"].map(mov))).toEqual([]);
+  });
+
+  it("en la primera carga, o con la lista vacía, no resalta nada", () => {
+    expect(recienLlegados(null, ["01"].map(mov))).toEqual([]);
+    expect(recienLlegados([], ["01"].map(mov))).toEqual([]);
   });
 });

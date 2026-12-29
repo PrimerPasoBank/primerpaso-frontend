@@ -11,7 +11,7 @@ import { api } from "@/lib/comun/cliente";
 import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
 import type { Movimiento } from "@/lib/pagos/describir";
-import { juntar } from "@/lib/pagos/lista";
+import { juntar, recienLlegados } from "@/lib/pagos/lista";
 import { filtrando, urlDeLista, vacioDe, VISTA_INICIAL, type Vista } from "@/lib/pagos/movimientos-vista";
 import { crearRecuerdo } from "@/lib/comun/recuerdo";
 import { useAlVerse } from "@/lib/comun/al-verse";
@@ -21,6 +21,8 @@ type Pagina = { movimientos: Movimiento[]; hayMas: boolean };
 const PRIMERA = "/api/movimientos";
 /** Pausa antes de buscar: no se pide una vez por tecla. */
 const PAUSA_BUSQUEDA_MS = 300;
+/** Cuánto dura resaltado un movimiento que acaba de llegar. */
+const RESALTADO_MS = 4000;
 
 /** Lo cargado con "Ver más" y el scroll: al abrir un comprobante y volver, se sigue en el mismo lugar. */
 const recuerdo = crearRecuerdo<{ lista: Movimiento[]; hayMas: boolean; y: number }>(10 * 60_000);
@@ -52,6 +54,18 @@ export default function Movimientos({ ver }: { ver?: string }) {
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
 
+  // Lo que llega en vivo (Realtime o el respaldo de cada minuto) se resalta unos segundos.
+  const [resaltados, setResaltados] = useState<ReadonlySet<string>>(new Set());
+  const visto = useRef(lista);
+  useEffect(() => {
+    visto.current = lista;
+  }, [lista]);
+  const marcar = useCallback((ids: string[]) => {
+    if (!ids.length) return;
+    setResaltados(new Set(ids));
+    setTimeout(() => setResaltados(new Set()), RESALTADO_MS);
+  }, []);
+
   // La vista vigente: una respuesta de una búsqueda anterior no pisa la actual.
   const vigente = useRef(pedida);
   const pedir = useCallback((antesDe?: string) => {
@@ -60,6 +74,7 @@ export default function Movimientos({ ver }: { ver?: string }) {
     return (antesDe || !completa ? api<Pagina>(urlDeLista(v, antesDe)) : consultar<Pagina>(PRIMERA)).then(
       (p) => {
         if (vigente.current !== v) return;
+        if (!antesDe && completa) marcar(recienLlegados(visto.current, p.movimientos));
         setLista((l) => (antesDe ? [...(l ?? []), ...p.movimientos] : completa ? juntar(p.movimientos, l) : p.movimientos));
         // Al refrescar la primera página no se pierde el "Ver más" de lo ya cargado.
         setHayMas((h) => (antesDe || !completa ? p.hayMas : p.hayMas || h));
@@ -71,7 +86,7 @@ export default function Movimientos({ ver }: { ver?: string }) {
         return undefined;
       },
     );
-  }, []);
+  }, [marcar]);
 
   // Al cambiar el filtro o la búsqueda, la lista empieza de nuevo.
   const [vistaDeLaLista, setVistaDeLaLista] = useState(pedida);
@@ -141,7 +156,7 @@ export default function Movimientos({ ver }: { ver?: string }) {
       {lista && (
         <div className="nb-card px-2 py-1 sm:px-3" aria-busy={vista !== pedida}>
           {lista.length ? (
-            <ListaMovimientos lista={lista} totales onAbrir={abrirDetalle} />
+            <ListaMovimientos lista={lista} totales onAbrir={abrirDetalle} resaltados={resaltados} />
           ) : (
             <Vacio titulo={t(vacio.titulo, vacio.datos)} texto={vacio.texto} accion={conFiltros ? undefined : { href: "/app/recibir", txt: "Recibir dinero" }} />
           )}
