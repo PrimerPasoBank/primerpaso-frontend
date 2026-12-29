@@ -49,7 +49,16 @@ export async function simularMovimientos(page: Page, pedidos: string[] = []) {
     if (ruta === "/api/movimientos/exportar") {
       return route.fulfill({
         body: "\uFEFF\"Fecha\";\"Movimiento\"\r\n",
-        headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="primerpaso-movimientos-2026-12.csv"', "X-Filas": "4" },
+        headers: {
+          "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition": 'attachment; filename="primerpaso-movimientos-2026-12.csv"',
+          "X-Filas": "4",
+          // Como el backend real: la web está en otro origen y sin esto el
+          // navegador oculta X-Filas (lib/seguridad/cliente-http.ts del backend).
+          "Access-Control-Allow-Origin": "http://localhost:3200",
+          "Access-Control-Allow-Credentials": "true",
+          "Access-Control-Expose-Headers": "Content-Disposition, X-Filas, X-Recortado, Server-Timing",
+        },
       });
     }
     return route.fulfill({ json: {} });
@@ -134,4 +143,25 @@ test("el enlace ?ver= abre el detalle al llegar y Cerrar vuelve a la lista", asy
   await panel.getByRole("button", { name: "Cerrar" }).click();
   await expect(panel).toBeHidden();
   await expect(page.locator(".nb-card").getByText("Luis Pérez")).toBeVisible();
+});
+
+test("muestra el resumen del mes y descarga el mes en CSV", async ({ page, context }) => {
+  const pedidos: string[] = [];
+  page.on("request", (r) => r.url().includes("/api/movimientos/") && pedidos.push(new URL(r.url()).pathname + new URL(r.url()).search));
+  await abrir(page, context);
+  const resumen = page.getByRole("region", { name: /de 20\d\d/ });
+  await expect(resumen.getByText("+ $ 525,00")).toBeVisible();
+  await expect(resumen.getByText("− $ 60,50")).toBeVisible();
+  await expect(resumen.getByText("+ $ 464,50")).toBeVisible();
+
+  const descarga = page.waitForEvent("download");
+  await resumen.getByRole("button", { name: "Descargar el mes en CSV" }).click();
+  expect((await descarga).suggestedFilename()).toBe("primerpaso-movimientos-2026-12.csv");
+  await expect(resumen.getByText(/Descargaste 4 movimientos/)).toBeVisible();
+
+  // Con la flecha se pide el mes anterior, y no se puede pasar del actual.
+  await expect(resumen.getByRole("button", { name: "Mes siguiente" })).toBeDisabled();
+  await resumen.getByRole("button", { name: "Mes anterior" }).click();
+  await expect.poll(() => pedidos.filter((p) => p.startsWith("/api/movimientos/resumen")).length).toBeGreaterThanOrEqual(2);
+  await expect(resumen.getByRole("button", { name: "Mes siguiente" })).toBeEnabled();
 });
