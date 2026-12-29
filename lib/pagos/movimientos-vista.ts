@@ -64,3 +64,22 @@ export function iconoDe(m: { tipo?: TipoMovimiento; stroops: string }) {
   if (m.tipo) return ICONOS[m.tipo];
   return BigInt(m.stroops) < 0n ? ICONOS.externo_enviado : ICONOS.externo_recibido;
 }
+
+/** El mes ("2026-12") en que cae una fecha según la hora de La Paz (UTC−4). */
+export function mesDe(fecha: Date): string {
+  return new Date(fecha.getTime() - 4 * 3_600_000).toISOString().slice(0, 7);
+}
+
+/** El mes anterior o siguiente: "2027-01" ± 1. */
+export function moverMes(mes: string, pasos: number): string {
+  const [anio, m] = mes.split("-").map(Number);
+  const total = anio * 12 + (m - 1) + pasos;
+  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, "0")}`;
+}
+
+/** "Diciembre de 2026": con mayúscula, como título. */
+export function nombreDelMes(mes: string, idioma: "es" | "en" = "es"): string {
+  const [anio, m] = mes.split("-").map(Number);
+  const texto = new Intl.DateTimeFormat(idioma === "en" ? "en-US" : "es-BO", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(anio, m - 1, 15)));
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}

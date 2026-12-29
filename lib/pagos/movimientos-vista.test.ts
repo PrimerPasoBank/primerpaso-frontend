@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filtrando, iconoDe, ICONOS, urlDeLista, vacioDe, VISTA_INICIAL } from "@/lib/pagos/movimientos-vista";
+import { filtrando, iconoDe, ICONOS, mesDe, moverMes, nombreDelMes, urlDeLista, vacioDe, VISTA_INICIAL } from "@/lib/pagos/movimientos-vista";
 
 describe("urlDeLista", () => {
   it("sin filtros pide la lista de siempre", () => {
@@ -41,5 +41,23 @@ describe("iconoDe", () => {
 
   it("todos los íconos tienen texto alternativo", () => {
     for (const { alt } of Object.values(ICONOS)) expect(alt.length).toBeGreaterThan(2);
+  });
+});
+
+describe("meses", () => {
+  it("mesDe usa la hora de La Paz", () => {
+    expect(mesDe(new Date("2027-01-01T03:59:00Z"))).toBe("2026-12");
+    expect(mesDe(new Date("2027-01-01T04:00:00Z"))).toBe("2027-01");
+  });
+
+  it("moverMes cruza el año en los dos sentidos", () => {
+    expect(moverMes("2027-01", -1)).toBe("2026-12");
+    expect(moverMes("2026-12", 1)).toBe("2027-01");
+    expect(moverMes("2026-12", -12)).toBe("2025-12");
+  });
+
+  it("nombreDelMes en español y en inglés", () => {
+    expect(nombreDelMes("2026-12")).toBe("Diciembre de 2026");
+    expect(nombreDelMes("2027-01", "en")).toBe("January 2027");
   });
 });

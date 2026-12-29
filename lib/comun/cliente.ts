@@ -27,6 +27,38 @@ export async function api<T = Record<string, unknown>>(url: string, body?: unkno
   return data as T;
 }
 
+/** El nombre que propone el servidor en Content-Disposition, o el de respaldo. */
+export function nombreDeArchivo(cabecera: string | null, respaldo: string): string {
+  const nombre = /filename="([^"\\/]+)"/.exec(cabecera ?? "")?.[1];
+  return nombre ?? respaldo;
+}
+
+/**
+ * Descarga un archivo de la API (un CSV, por ejemplo) con la sesión de la
+ * persona y lo guarda con el nombre que da el servidor. Devuelve las
+ * cabeceras para que la pantalla avise, p. ej., si el archivo quedó recortado.
+ */
+export async function descargar(url: string, respaldo: string): Promise<Headers> {
+  let res: Response;
+  try {
+    res = await pedirApi(url);
+  } catch {
+    throw new Error(SIN_CONEXION);
+  }
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error ?? (res.status >= 500 ? SERVIDOR_CAIDO : "No pudimos descargar el archivo. Intenta de nuevo"));
+  }
+  const enlace = URL.createObjectURL(await res.blob());
+  const a = Object.assign(document.createElement("a"), { href: enlace, download: nombreDeArchivo(res.headers.get("Content-Disposition"), respaldo) });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  // Se libera después: algunos navegadores leen el enlace tras el clic.
+  setTimeout(() => URL.revokeObjectURL(enlace), 30_000);
+  return res.headers;
+}
+
 /**
  * Prepara una operación en el servidor, la firma con la passkey y la envía.
  * Las cuentas anteriores (sin passkey) deben crear la nueva en Perfil.
