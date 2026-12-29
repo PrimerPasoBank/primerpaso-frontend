@@ -14,6 +14,7 @@ import type { Movimiento } from "@/lib/pagos/describir";
 import { juntar } from "@/lib/pagos/lista";
 import { filtrando, urlDeLista, vacioDe, VISTA_INICIAL, type Vista } from "@/lib/pagos/movimientos-vista";
 import { crearRecuerdo } from "@/lib/comun/recuerdo";
+import { useAlVerse } from "@/lib/comun/al-verse";
 
 type Pagina = { movimientos: Movimiento[]; hayMas: boolean };
 
@@ -63,9 +64,11 @@ export default function Movimientos({ ver }: { ver?: string }) {
         // Al refrescar la primera página no se pierde el "Ver más" de lo ya cargado.
         setHayMas((h) => (antesDe || !completa ? p.hayMas : p.hayMas || h));
         setError("");
+        return p.movimientos.length;
       },
       (e) => {
         if (vigente.current === v) setError((e as Error).message);
+        return undefined;
       },
     );
   }, []);
@@ -102,11 +105,21 @@ export default function Movimientos({ ver }: { ver?: string }) {
   // Al instante cuando llega o sale dinero (y un respaldo cada minuto).
   useEnVivo(pedir);
 
+  // "Ver más" sigue ahí para teclado y lector de pantalla; además se carga solo
+  // al acercarse al final, y se anuncia cuántos llegaron.
+  const [anuncio, setAnuncio] = useState("");
+  const final = useRef<HTMLDivElement>(null);
+  const cargandoRef = useRef(false);
   async function cargar(antesDe?: string) {
+    if (cargandoRef.current) return;
+    cargandoRef.current = true;
     setCargando(true);
-    await pedir(antesDe);
+    const n = await pedir(antesDe);
+    cargandoRef.current = false;
     setCargando(false);
+    if (antesDe && n !== undefined) setAnuncio(n ? t("Se cargaron {0} movimientos más", { 0: n }) : t("No hay más movimientos"));
   }
+  useAlVerse(final, hayMas && !error && Boolean(lista?.length), () => void cargar(lista?.at(-1)?.id));
 
   // La URL dice qué detalle está abierto: recargar o compartir el enlace lo vuelve a abrir.
   function abrirDetalle(m: Movimiento) {
@@ -139,6 +152,10 @@ export default function Movimientos({ ver }: { ver?: string }) {
           <Alerta tipo="error">{t(error)}</Alerta>
         </div>
       )}
+      <div ref={final} />
+      <p className="sr-only" aria-live="polite">
+        {anuncio}
+      </p>
       {(hayMas || error) && (
         <Boton variant="secondary" className="mt-4 min-h-12 w-full" disabled={cargando} onClick={() => void cargar(lista?.at(-1)?.id)}>
           {cargando && <Spinner />} {error ? t("Intentar de nuevo") : t("Ver más")}
