@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Alerta, Boton, Spinner } from "@/components/comun/ui";
 import { Encabezado, EsqueletoPantalla, ListaMovimientos, Vacio } from "@/components/cuenta/piezas";
 import Filtros from "@/components/cuenta/movimientos/Filtros";
+import ResumenMes from "@/components/cuenta/movimientos/ResumenMes";
 import DetalleMovimiento from "@/components/cuenta/movimientos/DetalleMovimiento";
 import { SECCIONES } from "@/lib/negocio/textos";
 import { api } from "@/lib/comun/cliente";
@@ -121,6 +122,7 @@ export default function Movimientos({ ver }: { ver?: string }) {
   return (
     <>
       <Encabezado titulo={SECCIONES.movimientos.nombre} detalle={t(SECCIONES.movimientos.detalle)} />
+      <ResumenMes />
       <Filtros vista={vista} onCambiar={setVista} />
       {!lista && !error && <EsqueletoPantalla />}
       {lista && (
