@@ -3,53 +3,92 @@ import { useT } from "@/lib/idioma/idioma";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alerta, Boton, Spinner } from "@/components/comun/ui";
 import { Encabezado, EsqueletoPantalla, ListaMovimientos, Vacio } from "@/components/cuenta/piezas";
+import Filtros from "@/components/cuenta/movimientos/Filtros";
 import { SECCIONES } from "@/lib/negocio/textos";
 import { api } from "@/lib/comun/cliente";
 import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
 import type { Movimiento } from "@/lib/pagos/describir";
 import { juntar } from "@/lib/pagos/lista";
+import { filtrando, urlDeLista, vacioDe, VISTA_INICIAL, type Vista } from "@/lib/pagos/movimientos-vista";
 import { crearRecuerdo } from "@/lib/comun/recuerdo";
 
 type Pagina = { movimientos: Movimiento[]; hayMas: boolean };
 
 const PRIMERA = "/api/movimientos";
+/** Pausa antes de buscar: no se pide una vez por tecla. */
+const PAUSA_BUSQUEDA_MS = 300;
 
 /** Lo cargado con "Ver más" y el scroll: al abrir un comprobante y volver, se sigue en el mismo lugar. */
 const recuerdo = crearRecuerdo<{ lista: Movimiento[]; hayMas: boolean; y: number }>(10 * 60_000);
 
+/** La vista con la búsqueda ya asentada: lo que se escribe se manda tras una pausa; un filtro, al instante. */
+function useVistaAsentada(vista: Vista): Vista {
+  const [asentada, setAsentada] = useState(vista);
+  useEffect(() => {
+    if (vista === asentada) return;
+    const t = setTimeout(() => setAsentada(vista), vista.q === asentada.q ? 0 : PAUSA_BUSQUEDA_MS);
+    return () => clearTimeout(t);
+  }, [vista, asentada]);
+  return asentada;
+}
+
 export default function Movimientos() {
   const t = useT();
+  const [vista, setVista] = useState<Vista>(VISTA_INICIAL);
+  const pedida = useVistaAsentada(vista);
+  const conFiltros = filtrando(pedida);
   // Al volver se muestra al instante lo que se veía (todas las páginas), o al menos la primera.
   const [lista, setLista] = useState<Movimiento[] | null>(() => recuerdo.leer()?.lista ?? enCache<Pagina>(PRIMERA)?.movimientos ?? null);
   const [hayMas, setHayMas] = useState(() => recuerdo.leer()?.hayMas ?? enCache<Pagina>(PRIMERA)?.hayMas ?? false);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
 
-  const pedir = useCallback(
-    (antesDe?: string) =>
-      (antesDe ? api<Pagina>(`${PRIMERA}?antesDe=${antesDe}`) : consultar<Pagina>(PRIMERA)).then(
-        (p) => {
-          setLista((l) => (antesDe ? [...(l ?? []), ...p.movimientos] : juntar(p.movimientos, l)));
-          // Al refrescar la primera página no se pierde el "Ver más" de lo ya cargado.
-          setHayMas((h) => (antesDe ? p.hayMas : p.hayMas || h));
-          setError("");
-        },
-        (e) => setError((e as Error).message),
-      ),
-    [],
-  );
-  // Al salir se anota lo visto y la altura; al entrar se vuelve a esa altura.
-  const actual = useRef({ lista, hayMas });
+  // La vista vigente: una respuesta de una búsqueda anterior no pisa la actual.
+  const vigente = useRef(pedida);
+  const pedir = useCallback((antesDe?: string) => {
+    const v = vigente.current;
+    const completa = !filtrando(v);
+    return (antesDe || !completa ? api<Pagina>(urlDeLista(v, antesDe)) : consultar<Pagina>(PRIMERA)).then(
+      (p) => {
+        if (vigente.current !== v) return;
+        setLista((l) => (antesDe ? [...(l ?? []), ...p.movimientos] : completa ? juntar(p.movimientos, l) : p.movimientos));
+        // Al refrescar la primera página no se pierde el "Ver más" de lo ya cargado.
+        setHayMas((h) => (antesDe || !completa ? p.hayMas : p.hayMas || h));
+        setError("");
+      },
+      (e) => {
+        if (vigente.current === v) setError((e as Error).message);
+      },
+    );
+  }, []);
+
+  // Al cambiar el filtro o la búsqueda, la lista empieza de nuevo.
+  const [vistaDeLaLista, setVistaDeLaLista] = useState(pedida);
+  if (vistaDeLaLista !== pedida) {
+    setVistaDeLaLista(pedida);
+    setLista(null);
+    setHayMas(false);
+    setError("");
+  }
   useEffect(() => {
-    actual.current = { lista, hayMas };
-  }, [lista, hayMas]);
+    if (vigente.current === pedida) return;
+    vigente.current = pedida;
+    void pedir();
+  }, [pedida, pedir]);
+
+  // Al salir se anota lo visto y la altura; al entrar se vuelve a esa altura.
+  // Solo la lista completa: una búsqueda no se recuerda.
+  const actual = useRef({ lista, hayMas, conFiltros });
+  useEffect(() => {
+    actual.current = { lista, hayMas, conFiltros };
+  }, [lista, hayMas, conFiltros]);
   useEffect(() => {
     const y = recuerdo.leer()?.y;
     if (y) window.scrollTo({ top: y, behavior: "instant" });
     return () => {
-      const { lista: l, hayMas: h } = actual.current;
-      if (l) recuerdo.guardar({ lista: l, hayMas: h, y: window.scrollY });
+      const { lista: l, hayMas: h, conFiltros: f } = actual.current;
+      if (l && !f) recuerdo.guardar({ lista: l, hayMas: h, y: window.scrollY });
     };
   }, []);
 
@@ -62,16 +101,26 @@ export default function Movimientos() {
     setCargando(false);
   }
 
+  const vacio = vacioDe(pedida);
   return (
     <>
       <Encabezado titulo={SECCIONES.movimientos.nombre} detalle={t(SECCIONES.movimientos.detalle)} />
+      <Filtros vista={vista} onCambiar={setVista} />
       {!lista && !error && <EsqueletoPantalla />}
       {lista && (
-        <div className="nb-card px-4 py-1">
-          {lista.length ? <ListaMovimientos lista={lista} totales /> : <Vacio titulo={t("Todavía no tienes movimientos")} texto={t("Aquí verás cada envío, cobro y cuota, con su fecha y su comprobante.")} accion={{ href: "/app/recibir", txt: "Recibir dinero" }} />}
+        <div className="nb-card px-2 py-1 sm:px-3" aria-busy={vista !== pedida}>
+          {lista.length ? (
+            <ListaMovimientos lista={lista} totales />
+          ) : (
+            <Vacio titulo={t(vacio.titulo, vacio.datos)} texto={vacio.texto} accion={conFiltros ? undefined : { href: "/app/recibir", txt: "Recibir dinero" }} />
+          )}
         </div>
       )}
-      {error && <div className="mt-4"><Alerta tipo="error">{t(error)}</Alerta></div>}
+      {error && (
+        <div className="mt-4">
+          <Alerta tipo="error">{t(error)}</Alerta>
+        </div>
+      )}
       {(hayMas || error) && (
         <Boton variant="secondary" className="mt-4 min-h-12 w-full" disabled={cargando} onClick={() => void cargar(lista?.at(-1)?.id)}>
           {cargando && <Spinner />} {error ? t("Intentar de nuevo") : t("Ver más")}
