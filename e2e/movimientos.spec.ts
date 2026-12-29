@@ -187,3 +187,25 @@ test("al llegar al final carga la página siguiente sola y lo anuncia", async ({
   await expect(page.getByText("Se cargaron 5 movimientos más")).toBeAttached();
   await expect(page.getByRole("button", { name: "Ver más" })).toBeHidden();
 });
+
+test("un movimiento que llega en vivo aparece arriba resaltado unos segundos", async ({ page, context }) => {
+  await entrar(context);
+  await bienvenidaVista(page);
+  const nuevo = { id: "0000000000000000009-0000000001", tipo: "envio_recibido", titulo: "María Quispe", nota: "Fotocopias", stroops: "30000000", fecha: hace(0) };
+  let llego = false;
+  await page.route("**/api/**", (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname !== "/api/movimientos") return route.fulfill({ json: {} });
+    return route.fulfill({ json: { movimientos: llego ? [nuevo, ...MOVIMIENTOS] : MOVIMIENTOS, hayMas: false } });
+  });
+  await page.goto("/app/movimientos");
+  const lista = page.locator(".nb-card");
+  await expect(lista.getByText("Luis Pérez")).toBeVisible();
+
+  llego = true;
+  await page.evaluate(() => window.dispatchEvent(new Event("online")));
+  const fila = lista.locator("li", { has: page.getByText("María Quispe") });
+  await expect(fila).toHaveClass(/nb-recien/);
+  await expect(lista.locator("[data-movimiento]").first()).toHaveAttribute("data-movimiento", nuevo.id);
+  await expect(fila).not.toHaveClass(/nb-recien/, { timeout: 8000 });
+});
