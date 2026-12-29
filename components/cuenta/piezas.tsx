@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { copiar } from "@/lib/comun/cliente";
 import { dinero } from "@/lib/pagos/montos";
-import { cuandoFue, horaDe, tituloDeDia } from "@/lib/comun/tiempo";
+import { horaDe, tituloDeDia } from "@/lib/comun/tiempo";
+import IconoMovimiento from "@/components/cuenta/movimientos/IconoMovimiento";
 import { agruparPorDia } from "@/lib/pagos/lista";
 import { iniciales } from "@/lib/pagos/enviar";
 import type { Movimiento } from "@/lib/pagos/describir";
@@ -49,50 +50,85 @@ export function BotonCopiar({ texto, children }: { texto: string; children: stri
   );
 }
 
-function FilaMovimiento({ m }: { m: Movimiento }) {
+/** Monto con signo y color: lo que entra resalta; lo que sale, en tinta. */
+export function MontoMovimiento({ stroops, className = "" }: { stroops: bigint; className?: string }) {
   const t = useT();
-  const n = BigInt(m.stroops);
-  // Dentro de un día agrupado, la fecha ya está en el título: basta la hora.
+  const entra = stroops > 0n;
   return (
-    <li>
-      <details className="group">
-        <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 py-3 [&::-webkit-details-marker]:hidden">
-          <span className="min-w-0">
-            <span className="block truncate font-semibold text-ink">{t(m.titulo)}</span>
-            <span className="block truncate text-sm text-ink/60">{t(m.nota) || horaDe(m.fecha)}</span>
-          </span>
-          <span className={`shrink-0 font-bold tabular-nums ${n > 0n ? "text-brandink" : "text-ink"}`}>
-            <span className="sr-only">{n > 0n ? t("Entraron") : t("Salieron")}</span>
-            <span aria-hidden="true">{n > 0n ? "+ " : "− "}</span>
-            {dinero(n < 0n ? -n : n)}
-          </span>
-        </summary>
-        <p className="pb-4 text-sm text-ink/70">
-          {t(cuandoFue(m.fecha))}
-          {m.link && (
-            <>
-              {" · "}
-              <a href={m.link} target="_blank" rel="noreferrer" className="font-semibold text-brandink underline underline-offset-2">{t("Ver comprobante")}</a>
-            </>
-          )}
-        </p>
-      </details>
+    <span className={`shrink-0 font-bold tabular-nums ${entra ? "text-brandink" : "text-ink"} ${className}`}>
+      <span className="sr-only">{entra ? t("Entraron") : t("Salieron")}</span>
+      <span aria-hidden="true">{entra ? "+ " : "− "}</span>
+      {dinero(stroops < 0n ? -stroops : stroops)}
+    </span>
+  );
+}
+
+const FILA = "flex min-h-16 w-full items-center gap-3 rounded-xl px-2 py-3 text-left transition-colors hover:bg-cream focus-visible:outline-2 focus-visible:outline-brand";
+
+/**
+ * Una fila abre el detalle: en Movimientos, en el panel lateral (onAbrir); en
+ * otras pantallas, lleva a Movimientos con ?ver=. El comprobante en la red
+ * está solo en el detalle, con su explicación.
+ */
+function FilaMovimiento({ m, onAbrir, resaltado }: { m: Movimiento; onAbrir?: (m: Movimiento) => void; resaltado?: boolean }) {
+  const t = useT();
+  // Dentro de un día agrupado, la fecha ya está en el título: basta la hora.
+  const contenido = (
+    <>
+      <IconoMovimiento m={m} />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-semibold text-ink">{t(m.titulo)}</span>
+        <span className="block truncate text-sm text-ink/60">{t(m.nota) || horaDe(m.fecha)}</span>
+      </span>
+      <MontoMovimiento stroops={BigInt(m.stroops)} />
+    </>
+  );
+  return (
+    <li className={resaltado ? "nb-recien rounded-xl" : undefined}>
+      {onAbrir ? (
+        <button type="button" data-movimiento={m.id} onClick={() => onAbrir(m)} className={FILA}>
+          {contenido}
+        </button>
+      ) : (
+        <Link href={`/app/movimientos?ver=${encodeURIComponent(m.id)}`} data-movimiento={m.id} className={FILA}>
+          {contenido}
+        </Link>
+      )}
     </li>
   );
 }
 
+type PropsLista = {
+  lista: Movimiento[];
+  /** Abre el detalle en la misma pantalla. Sin él, cada fila es un enlace. */
+  onAbrir?: (m: Movimiento) => void;
+  /** Ids recién llegados: se resaltan unos segundos. */
+  resaltados?: ReadonlySet<string>;
+  /** Muestra el total de cada día junto a su título. */
+  totales?: boolean;
+};
+
 /** Movimientos agrupados por día ("Hoy", "Ayer", "Lunes 22 de diciembre"), como un extracto. */
-export function ListaMovimientos({ lista }: { lista: Movimiento[] }) {
+export function ListaMovimientos({ lista, onAbrir, resaltados, totales }: PropsLista) {
   const t = useT();
   const grupos = agruparPorDia(lista, (iso) => tituloDeDia(iso));
   return (
     <div className="space-y-2">
       {grupos.map((g) => (
         <section key={g.dia} aria-label={t(g.titulo)}>
-          <h3 className="pt-3 text-xs font-semibold text-ink/50">{t(g.titulo)}</h3>
-          <ul className="divide-y divide-line">
+          <h3 className="flex items-baseline justify-between gap-3 pt-3 text-xs font-semibold text-ink/50">
+            <span>{t(g.titulo)}</span>
+            {totales && g.total !== 0n && (
+              <span className="tabular-nums">
+                <span className="sr-only">{t("Total del día")}: </span>
+                {g.total > 0n ? "+ " : "− "}
+                {dinero(g.total < 0n ? -g.total : g.total)}
+              </span>
+            )}
+          </h3>
+          <ul>
             {g.movimientos.map((m) => (
-              <FilaMovimiento key={m.id} m={m} />
+              <FilaMovimiento key={m.id} m={m} onAbrir={onAbrir} resaltado={resaltados?.has(m.id)} />
             ))}
           </ul>
         </section>

@@ -68,7 +68,7 @@ export default function Movimientos() {
       {!lista && !error && <EsqueletoPantalla />}
       {lista && (
         <div className="nb-card px-4 py-1">
-          {lista.length ? <ListaMovimientos lista={lista} /> : <Vacio titulo={t("Todavía no tienes movimientos")} texto={t("Aquí verás cada envío, cobro y cuota, con su fecha y su comprobante.")} accion={{ href: "/app/recibir", txt: "Recibir dinero" }} />}
+          {lista.length ? <ListaMovimientos lista={lista} totales /> : <Vacio titulo={t("Todavía no tienes movimientos")} texto={t("Aquí verás cada envío, cobro y cuota, con su fecha y su comprobante.")} accion={{ href: "/app/recibir", txt: "Recibir dinero" }} />}
         </div>
       )}
       {error && <div className="mt-4"><Alerta tipo="error">{t(error)}</Alerta></div>}
