@@ -41,3 +41,21 @@ describe("traducir", () => {
     if (!r.ok) expect(en(r.error)).toMatch(/^You have /);
   });
 });
+
+describe("Movimientos en inglés", () => {
+  it("los filtros, los estados vacíos y los íconos tienen traducción", async () => {
+    const { FILTROS, ICONOS, vacioDe } = await import("@/lib/pagos/movimientos-vista");
+    for (const f of FILTROS) expect(en(f.nombre)).not.toBe(f.nombre);
+    for (const { alt } of Object.values(ICONOS)) expect(en(alt)).not.toBe(alt);
+    for (const filtro of ["todos", "entradas", "salidas", "credito"] as const) {
+      const v = vacioDe({ filtro, q: "" });
+      expect(en(v.titulo)).not.toBe(v.titulo);
+      expect(en(v.texto)).not.toBe(v.texto);
+    }
+    expect(en("Nada coincide con “{0}”", { 0: "pasaje" })).toBe("Nothing matches “pasaje”");
+  });
+
+  it("el aviso de la descarga reconoce la frase armada", () => {
+    expect(en("Descargaste 4 movimientos de December 2026.")).toBe("You downloaded 4 transactions from December 2026.");
+  });
+});
