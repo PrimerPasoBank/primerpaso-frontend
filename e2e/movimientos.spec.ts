@@ -165,3 +165,25 @@ test("muestra el resumen del mes y descarga el mes en CSV", async ({ page, conte
   await expect.poll(() => pedidos.filter((p) => p.startsWith("/api/movimientos/resumen")).length).toBeGreaterThanOrEqual(2);
   await expect(resumen.getByRole("button", { name: "Mes siguiente" })).toBeEnabled();
 });
+
+test("al llegar al final carga la página siguiente sola y lo anuncia", async ({ page, context }) => {
+  await entrar(context);
+  await bienvenidaVista(page);
+  const fila = (n: number) => ({ id: `${String(n).padStart(19, "0")}-0000000001`, tipo: "externo_recibido", titulo: `Pago ${n}`, nota: null, stroops: "10000000", fecha: hace(n) });
+  await page.route("**/api/**", (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname !== "/api/movimientos") return route.fulfill({ json: {} });
+    const antes = url.searchParams.get("antesDe");
+    const ns = antes ? [5, 4, 3, 2, 1] : Array.from({ length: 20 }, (_, i) => 25 - i);
+    return route.fulfill({ json: { movimientos: ns.map(fila), hayMas: !antes } });
+  });
+  await page.goto("/app/movimientos");
+  const lista = page.locator(".nb-card");
+  await expect(lista.getByText("Pago 25", { exact: true })).toBeVisible();
+  await expect(lista.locator("[data-movimiento]")).toHaveCount(20);
+  await lista.getByText("Pago 6", { exact: true }).scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 2000);
+  await expect(lista.locator("[data-movimiento]")).toHaveCount(25);
+  await expect(page.getByText("Se cargaron 5 movimientos más")).toBeAttached();
+  await expect(page.getByRole("button", { name: "Ver más" })).toBeHidden();
+});
