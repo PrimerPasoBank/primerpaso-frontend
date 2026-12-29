@@ -209,3 +209,19 @@ test("un movimiento que llega en vivo aparece arriba resaltado unos segundos", a
   await expect(lista.locator("[data-movimiento]").first()).toHaveAttribute("data-movimiento", nuevo.id);
   await expect(fila).not.toHaveClass(/nb-recien/, { timeout: 8000 });
 });
+
+test("con el teclado: flechas recorren la lista y Enter abre el detalle", async ({ page, context }, info) => {
+  test.skip(info.project.name !== "escritorio", "teclado físico solo en escritorio");
+  await abrir(page, context);
+  const filas = page.locator(".nb-card [data-movimiento]");
+  await filas.first().focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(filas.nth(1)).toBeFocused();
+  await page.keyboard.press("End");
+  await expect(filas.last()).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(filas.first()).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Ana Rojas" })).toBeVisible();
+});
