@@ -1,105 +1,106 @@
 # PrimerPaso · Frontend
 
-Web de PrimerPaso: la landing, el registro, la cuenta (inicio, enviar, recibir,
-movimientos, perfil), Crédito, el verificador público y el panel del equipo.
+PrimerPaso web app: the landing page, sign-up, the account (home, send,
+receive, transactions, profile), Loans, the public verifier and the team panel.
 
-Next.js 16 · React 19 · Tailwind 4. Los datos y las operaciones los da
+Next.js 16 · React 19 · Tailwind 4. Data and operations come from
 [primerpaso-backend](https://github.com/PrimerPasoBank/primerpaso-backend).
 
 > [!IMPORTANT]
-> ## 🔑 Para probar el proyecto: variables de entorno y cuentas
+> ## 🔑 To test the project: environment variables and accounts
 >
-> **Todo lo necesario está en esta carpeta de Drive:**
+> **Everything you need is in this Google Drive folder:**
 > **<https://drive.google.com/drive/folders/10z6VcMzWkpR8wzvzT1bnrTJo89CmB-zS?usp=sharing>**
 >
-> - `frontend-env-local.txt` → guárdalo como `.env.local` en la raíz de este repo.
-> - `backend-env-local.txt` → guárdalo como `.env.local` en la raíz del [backend](https://github.com/PrimerPasoBank/primerpaso-backend).
-> - `LEEME.txt` → los pasos para correrlo, las cuentas de prueba y su contraseña.
+> - `frontend-env-local.txt` → save it as `.env.local` in the root of this repo.
+> - `backend-env-local.txt` → save it as `.env.local` in the root of the [backend](https://github.com/PrimerPasoBank/primerpaso-backend).
+> - `README.txt` → how to run it, the test accounts and their password.
 >
-> Todo es de **prueba (Stellar Testnet)**. Los pasos están abajo, en
-> [Para evaluar el proyecto](#para-evaluar-el-proyecto).
+> Everything is **test data (Stellar Testnet)**. The steps are below, in
+> [How to evaluate the project](#how-to-evaluate-the-project).
 
-## Para evaluar el proyecto
+## How to evaluate the project
 
-Primero levanta el [backend](https://github.com/PrimerPasoBank/primerpaso-backend)
-siguiendo su README (sección *Para evaluar el proyecto*): ahí están los
-pasos, las cuentas de prueba y qué permite ver cada una. Luego, con Node 22.12
-o más:
+First start the [backend](https://github.com/PrimerPasoBank/primerpaso-backend)
+following its README (section *How to evaluate the project*): it has the
+steps, the test accounts and what each one shows. Then, with Node 22.12 or
+newer:
 
-1. Descarga `frontend-env-local.txt` de la
-   [carpeta de Drive](https://drive.google.com/drive/folders/10z6VcMzWkpR8wzvzT1bnrTJo89CmB-zS?usp=sharing)
-   y guárdalo como `.env.local` en la raíz de este repo (o copia `.env.example`: con el backend en
-   `http://localhost:3100` sus valores ya sirven, porque aquí no hay secretos).
-2. Instala, compila y levanta la web:
+1. Download `frontend-env-local.txt` from the
+   [Drive folder](https://drive.google.com/drive/folders/10z6VcMzWkpR8wzvzT1bnrTJo89CmB-zS?usp=sharing)
+   and save it as `.env.local` in the root of this repo (or copy
+   `.env.example`: with the backend at `http://localhost:3100` its values
+   already work, because there are no secrets here).
+2. Install, build and start the web app:
 
    ```sh
    npm ci
    npm run build
-   npm start                # http://localhost:3000 (o, para desarrollo: npm run dev)
+   npm start                # http://localhost:3000 (or, for development: npm run dev)
    ```
 
-3. Entra en <http://localhost:3000/ingresar> con el correo y la contraseña
-   de una cuenta de prueba. El botón ES | EN cambia el idioma.
+3. Go to <http://localhost:3000/ingresar> and sign in with the email and
+   password of a test account. The ES | EN button switches the language.
 
-## Cómo habla con el backend
+## How it talks to the backend
 
-- El navegador llama directo a la API (`NEXT_PUBLIC_API_URL`) con la cookie de
-  sesión (`credentials: "include"`). Así el backend ve la IP real de cada
-  persona para sus límites de intentos.
-- El backend administra la sesión y comparte su cookie con la web.
-  - en local, `localhost` la comparte entre puertos;
-  - en producción, con la web en `app.tudominio` y la API en `api.tudominio`,
-    `COOKIE_DOMAIN` en el backend vale `.tudominio`.
-- Antes de renderizar una pantalla privada, `proxy.ts` reenvía al navegador
-  las cookies que renueva el backend. Las pantallas piden el usuario a
-  `GET /api/auth/me` y redirigen según el rol y el registro pendiente.
-- El login con Google vuelve a `NEXT_PUBLIC_API_URL/auth/callback`: agregar esa
-  dirección en Supabase → Authentication → URL Configuration.
+- The browser calls the API directly (`NEXT_PUBLIC_API_URL`) with the session
+  cookie (`credentials: "include"`), so the backend sees each person's real IP
+  for its rate limits.
+- The backend manages the session and shares its cookie with the web app:
+  - locally, `localhost` shares it across ports;
+  - in production, with the web at `app.yourdomain` and the API at
+    `api.yourdomain`, the backend's `COOKIE_DOMAIN` is `.yourdomain`.
+- Before rendering a private screen, `proxy.ts` forwards the cookies the
+  backend renews to the browser. Screens fetch the user from
+  `GET /api/auth/me` and redirect based on the role and any pending sign-up.
+- Google sign-in returns to `NEXT_PUBLIC_API_URL/auth/callback`: add that URL
+  in Supabase → Authentication → URL Configuration.
 
-## Uso local
+## Local development
 
-Con el backend corriendo en `http://localhost:3100` (`npm run dev` allá, con
-`CORS_ORIGINS=http://localhost:3000` y `FRONTEND_URL=http://localhost:3000`):
+With the backend running at `http://localhost:3100` (`npm run dev` there, with
+`CORS_ORIGINS=http://localhost:3000` and `FRONTEND_URL=http://localhost:3000`):
 
 ```sh
-cp .env.example .env.local   # si aún no existe
+cp .env.example .env.local   # if it doesn't exist yet
 npm ci
 npm run dev                  # http://localhost:3000
 ```
 
-## Comprobaciones
+## Checks
 
 ```sh
 npm run lint
 npm run typecheck
-npm test          # reglas de la interfaz (montos, crédito, sesión)
+npm test          # UI rules (amounts, loans, session)
 npm run build
-npm run test:e2e  # Playwright, con respuestas de la API simuladas
+npm run test:e2e  # Playwright, with mocked API responses
 ```
 
-## Estructura
+## Structure
 
-| Carpeta | Contenido |
+| Folder | Contents |
 | --- | --- |
-| `app/` | Pantallas: `/`, `/ingresar`, `/registro`, `/app/*`, `/panel`, `/verificar/[address]` |
-| `components/` | Piezas de cada zona: `landing`, `auth`, `registro`, `cuenta`, `credito`, `panel`, `comun` |
-| `lib/comun` | Llamadas a la API y firma con la wallet |
-| `lib/sesion` | Usuario de la sesión y a qué pantalla va cada uno |
-| `lib/pagos`, `lib/creditos`, `lib/cuenta` | Reglas de la interfaz (copias de las del backend que solo muestran datos) |
-| `lib/database.types.ts` | Tipos de la base, copiados del backend (`npm run db:types` allá) |
-| `e2e/` | Pruebas de navegador |
+| `app/` | Screens: `/`, `/ingresar`, `/registro`, `/app/*`, `/panel`, `/verificar/[address]` |
+| `components/` | Pieces for each area: `landing`, `auth`, `registro`, `cuenta`, `credito`, `panel`, `comun` |
+| `lib/comun` | API calls and wallet signing |
+| `lib/sesion` | Session user and which screen each one goes to |
+| `lib/pagos`, `lib/creditos`, `lib/cuenta` | UI rules (display-only copies of the backend's) |
+| `lib/database.types.ts` | Database types, copied from the backend (`npm run db:types` there) |
+| `e2e/` | Browser tests |
 
-## Ramas
+## Branches
 
-- `dev`: aquí se trabaja.
-- `main`: lo que está listo. Solo recibe cambios por pull request desde `dev`,
-  con las comprobaciones en verde.
+- `dev`: day-to-day work.
+- `main`: what is ready. It only receives changes through pull requests from
+  `dev`, with all checks passing.
 
-## Relación con los demás repos
+## Related repos
 
 - [primerpaso-backend](https://github.com/PrimerPasoBank/primerpaso-backend):
-  la API que usa esta web.
-- [primerpaso-mobile](https://github.com/PrimerPasoBank/primerpaso-mobile): la
-  app, que usa la misma API.
-- [PrimerPaso](https://github.com/PrimerPasoBank/PrimerPaso): el repo original
-  donde empezó el proyecto. Conserva el historial completo de estas pantallas.
+  the API this web app uses.
+- [primerpaso-mobile](https://github.com/PrimerPasoBank/primerpaso-mobile): the
+  mobile app, which uses the same API.
+- [PrimerPaso](https://github.com/PrimerPasoBank/PrimerPaso): the original repo
+  where the project started. It keeps the full history of these screens.
