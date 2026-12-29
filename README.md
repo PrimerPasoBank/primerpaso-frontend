@@ -6,6 +6,27 @@ movimientos, perfil), Crédito, el verificador público y el panel del equipo.
 Next.js 16 · React 19 · Tailwind 4. Los datos y las operaciones los da
 [primerpaso-backend](https://github.com/PrimerPasoBank/primerpaso-backend).
 
+## Para evaluar el proyecto
+
+Primero levanta el [backend](https://github.com/PrimerPasoBank/primerpaso-backend)
+siguiendo su README (sección *Para evaluar el proyecto*): ahí están los
+pasos, las cuentas de prueba y qué permite ver cada una. Luego, con Node 22.12
+o más:
+
+1. Copia el archivo de variables que te enviamos como `.env.local` en la raíz
+   de este repo (o copia `.env.example`: con el backend en
+   `http://localhost:3100` sus valores ya sirven, porque aquí no hay secretos).
+2. Instala, compila y levanta la web:
+
+   ```sh
+   npm ci
+   npm run build
+   npm start                # http://localhost:3000 (o, para desarrollo: npm run dev)
+   ```
+
+3. Entra en <http://localhost:3000/ingresar> con el correo y la contraseña
+   de una cuenta de prueba. El botón ES | EN cambia el idioma.
+
 ## Cómo habla con el backend
 
 - El navegador llama directo a la API (`NEXT_PUBLIC_API_URL`) con la cookie de

@@ -159,3 +159,34 @@ h3 {
 @media (max-width: 767px) {
   section[id] { scroll-margin-top: 64px; }
 }
+
+/* Panel lateral del detalle de un movimiento: entra desde la derecha. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.nb-panel[open] {
+    animation: nb-panel-entra 200ms ease-out;
+  }
+  @keyframes nb-panel-entra {
+    from {
+      transform: translateX(24px);
+      opacity: 0;
+    }
+  }
+}
+
+/* Movimiento recién llegado: se resalta y se apaga solo. Sin animación, solo el fondo. */
+.nb-recien {
+  background: color-mix(in srgb, var(--color-brand) 10%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nb-recien {
+    animation: nb-recien-apaga 4s ease-out forwards;
+  }
+  @keyframes nb-recien-apaga {
+    from {
+      background: color-mix(in srgb, var(--color-brand) 18%, transparent);
+    }
+    to {
+      background: transparent;
+    }
+  }
+}

@@ -7,7 +7,9 @@ export const metadata = { title: `${SECCIONES.movimientos.nombre} · ${MARCA}` }
 // Lee la sesión (cookies) en cada petición: ruta dinámica, no prerenderizable.
 export const instant = false;
 
-export default async function Pagina() {
+// ?ver=<id> abre el detalle de ese movimiento (llega desde la lista de Inicio).
+export default async function Pagina({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await clienteDePagina();
-  return <Movimientos />;
+  const { ver } = await searchParams;
+  return <Movimientos ver={typeof ver === "string" ? ver.slice(0, 40) : undefined} />;
 }

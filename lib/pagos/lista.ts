@@ -12,11 +12,13 @@ export function juntar(nueva: Movimiento[], previa: Movimiento[] | null): Movimi
   return [...nueva, ...previa.filter((m) => !ids.has(m.id) && m.id < corte)];
 }
 
-export type GrupoDeDia = { dia: string; titulo: string; movimientos: Movimiento[] };
+/** `total`: lo que entró menos lo que salió ese día, en stroops (con signo). */
+export type GrupoDeDia = { dia: string; titulo: string; total: bigint; movimientos: Movimiento[] };
 
 /**
  * Agrupa por día local, en el orden en que llegan (del más nuevo al más
- * viejo), como en el extracto de un banco. `titular` pone el nombre del día.
+ * viejo), como en el extracto de un banco. `titular` pone el nombre del día y
+ * cada grupo lleva el total del día.
  */
 export function agruparPorDia(lista: Movimiento[], titular: (iso: string) => string): GrupoDeDia[] {
   const grupos: GrupoDeDia[] = [];
@@ -24,8 +26,20 @@ export function agruparPorDia(lista: Movimiento[], titular: (iso: string) => str
     const f = new Date(m.fecha);
     const dia = `${f.getFullYear()}-${f.getMonth() + 1}-${f.getDate()}`;
     const ultimo = grupos.at(-1);
-    if (ultimo?.dia === dia) ultimo.movimientos.push(m);
-    else grupos.push({ dia, titulo: titular(m.fecha), movimientos: [m] });
+    if (ultimo?.dia === dia) {
+      ultimo.movimientos.push(m);
+      ultimo.total += BigInt(m.stroops);
+    } else grupos.push({ dia, titulo: titular(m.fecha), total: BigInt(m.stroops), movimientos: [m] });
   }
   return grupos;
+}
+
+/**
+ * Los que llegaron desde la última vez: más nuevos que el primero que ya se
+ * veía. Sin lista previa (la primera carga) no hay nada que resaltar.
+ */
+export function recienLlegados(previa: Movimiento[] | null, nueva: Movimiento[]): string[] {
+  const tope = previa?.[0]?.id;
+  if (!previa || tope === undefined) return [];
+  return nueva.filter((m) => m.id > tope).map((m) => m.id);
 }

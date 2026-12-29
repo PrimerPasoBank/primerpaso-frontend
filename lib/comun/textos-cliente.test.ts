@@ -29,6 +29,7 @@ const CARPETAS = [
   "lib/pagos/enviar.ts",
   "lib/pagos/recibir.ts",
   "lib/cuenta/passkey.ts",
+  "lib/pagos/movimientos-vista.ts",
 ];
 const JERGA = /\b(stellar|soroban|usdc|xdr|wallet|trustline|stroops?|testnet|mvp|hash|blockchain|on-?chain|ledger|smart contract|contrato inteligente|ltv)\b/i;
 

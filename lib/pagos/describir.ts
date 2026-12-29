@@ -1,8 +1,28 @@
 // Convierte un movimiento de la red en algo que cualquiera entiende.
 import { cortarDir } from "@/lib/comun/format";
 
+/** Qué fue cada movimiento (lo decide el backend; ver docs/api-movimientos.md). */
+export type TipoMovimiento =
+  | "envio_enviado"
+  | "envio_recibido"
+  | "credito_recibido"
+  | "cuota_pagada"
+  | "garantia_bloqueada"
+  | "garantia_devuelta"
+  | "dinero_de_prueba"
+  | "externo_recibido"
+  | "externo_enviado";
+
 /** Lo que recibe la pantalla. El monto va en stroops, con signo y como texto. */
-export type Movimiento = { id: string; titulo: string; nota: string | null; stroops: string; fecha: string; link?: string };
+export type Movimiento = { id: string; tipo?: TipoMovimiento; titulo: string; nota: string | null; stroops: string; fecha: string; link?: string };
+
+/** El detalle (GET /api/movimientos/{id}): lo de la lista y lo que sirve para soporte. */
+export type DetalleMovimiento = Movimiento & {
+  codigo: string;
+  contraparte: { nombre: string; handle: string | null } | { cuenta: string } | null;
+  envioId: string | null;
+  hash: string;
+};
 
 export type Contexto = {
   /** Envíos hechos en la app, por hash. */

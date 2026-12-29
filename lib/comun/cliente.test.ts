@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.stubEnv("NEXT_PUBLIC_API_URL", "https://api.ejemplo.test/");
-const { api } = await import("@/lib/comun/cliente");
+const { api, descargar, nombreDeArchivo } = await import("@/lib/comun/cliente");
 
 const respuesta = (status: number, body: unknown) => new Response(JSON.stringify(body), { status });
 
@@ -41,5 +41,38 @@ describe("api", () => {
   it("si el servidor falla sin mensaje, pide intentar más tarde", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("<html>", { status: 502 })));
     await expect(api("/api/cuenta/resumen")).rejects.toThrow("Intenta de nuevo en unos minutos");
+  });
+});
+
+describe("descargar", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("toma el nombre de Content-Disposition sin aceptar rutas", () => {
+    expect(nombreDeArchivo('attachment; filename="primerpaso-movimientos-2026-12.csv"', "x.csv")).toBe("primerpaso-movimientos-2026-12.csv");
+    expect(nombreDeArchivo('attachment; filename="../../etc/passwd"', "x.csv")).toBe("x.csv");
+    expect(nombreDeArchivo(null, "x.csv")).toBe("x.csv");
+  });
+
+  it("guarda el archivo con la sesión y devuelve las cabeceras", async () => {
+    const clic = vi.fn();
+    const enlace = { click: clic, remove: vi.fn(), href: "", download: "" };
+    vi.stubGlobal("document", { createElement: () => enlace, body: { append: vi.fn() } });
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:1");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    const fetch = vi.fn().mockResolvedValue(new Response("a;b", { headers: { "Content-Disposition": 'attachment; filename="m.csv"', "X-Recortado": "true" } }));
+    vi.stubGlobal("fetch", fetch);
+    const cabeceras = await descargar("/api/movimientos/exportar?mes=2026-12", "respaldo.csv");
+    expect(fetch.mock.calls[0][1]).toMatchObject({ credentials: "include" });
+    expect(enlace.download).toBe("m.csv");
+    expect(clic).toHaveBeenCalled();
+    expect(cabeceras.get("X-Recortado")).toBe("true");
+  });
+
+  it("si el servidor rechaza, muestra su mensaje y no descarga nada", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(respuesta(429, { error: "Demasiados intentos. Espera un minuto e intenta de nuevo." })));
+    await expect(descargar("/api/movimientos/exportar", "x.csv")).rejects.toThrow("Demasiados intentos");
   });
 });
