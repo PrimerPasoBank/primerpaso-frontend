@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Alerta, Boton, Spinner } from "@/components/comun/ui";
 import { Encabezado, EsqueletoPantalla, ListaMovimientos, Vacio } from "@/components/cuenta/piezas";
 import Filtros from "@/components/cuenta/movimientos/Filtros";
+import DetalleMovimiento from "@/components/cuenta/movimientos/DetalleMovimiento";
 import { SECCIONES } from "@/lib/negocio/textos";
 import { api } from "@/lib/comun/cliente";
 import { consultar, enCache } from "@/lib/comun/consulta";
@@ -33,8 +34,13 @@ function useVistaAsentada(vista: Vista): Vista {
   return asentada;
 }
 
-export default function Movimientos() {
+/** El id de un movimiento como lo da la red: lo que llega en ?ver= se revisa. */
+const ID_VALIDO = /^\d{19}-\d{10}$/;
+
+export default function Movimientos({ ver }: { ver?: string }) {
   const t = useT();
+  // El detalle abierto: desde una fila (con lo que ya se ve) o desde ?ver=.
+  const [abierto, setAbierto] = useState<{ id: string; base?: Movimiento } | null>(() => (ver && ID_VALIDO.test(ver) ? { id: ver } : null));
   const [vista, setVista] = useState<Vista>(VISTA_INICIAL);
   const pedida = useVistaAsentada(vista);
   const conFiltros = filtrando(pedida);
@@ -101,6 +107,16 @@ export default function Movimientos() {
     setCargando(false);
   }
 
+  // La URL dice qué detalle está abierto: recargar o compartir el enlace lo vuelve a abrir.
+  function abrirDetalle(m: Movimiento) {
+    setAbierto({ id: m.id, base: m });
+    window.history.replaceState(null, "", `/app/movimientos?ver=${encodeURIComponent(m.id)}`);
+  }
+  function cerrarDetalle() {
+    setAbierto(null);
+    window.history.replaceState(null, "", "/app/movimientos");
+  }
+
   const vacio = vacioDe(pedida);
   return (
     <>
@@ -110,7 +126,7 @@ export default function Movimientos() {
       {lista && (
         <div className="nb-card px-2 py-1 sm:px-3" aria-busy={vista !== pedida}>
           {lista.length ? (
-            <ListaMovimientos lista={lista} totales />
+            <ListaMovimientos lista={lista} totales onAbrir={abrirDetalle} />
           ) : (
             <Vacio titulo={t(vacio.titulo, vacio.datos)} texto={vacio.texto} accion={conFiltros ? undefined : { href: "/app/recibir", txt: "Recibir dinero" }} />
           )}
@@ -126,6 +142,7 @@ export default function Movimientos() {
           {cargando && <Spinner />} {error ? t("Intentar de nuevo") : t("Ver más")}
         </Boton>
       )}
+      {abierto && <DetalleMovimiento key={abierto.id} id={abierto.id} base={abierto.base ?? lista?.find((m) => m.id === abierto.id)} onCerrar={cerrarDetalle} />}
     </>
   );
 }

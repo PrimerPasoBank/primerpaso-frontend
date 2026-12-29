@@ -159,3 +159,16 @@ h3 {
 @media (max-width: 767px) {
   section[id] { scroll-margin-top: 64px; }
 }
+
+/* Panel lateral del detalle de un movimiento: entra desde la derecha. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.nb-panel[open] {
+    animation: nb-panel-entra 200ms ease-out;
+  }
+  @keyframes nb-panel-entra {
+    from {
+      transform: translateX(24px);
+      opacity: 0;
+    }
+  }
+}
