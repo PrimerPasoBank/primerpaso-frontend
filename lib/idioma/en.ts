@@ -1071,7 +1071,7 @@ export const EN: Record<string, string> = {
   "Cerrar": "Close",
   "Si necesitas ayuda con este movimiento, comparte este código con soporte.": "If you need help with this transaction, share this code with support.",
   "Comprobante en la red": "Proof on the network",
-  "Cada movimiento queda en el registro público de Stellar. Ahí cualquiera puede confirmar que ocurrió, sin ver tu nombre.": "Every transaction is kept in Stellar's public record. Anyone can confirm it happened there, without seeing your name.",
+  "Cada movimiento queda en un registro público. Ahí cualquiera puede confirmar que ocurrió, sin ver tu nombre.": "Every transaction is kept in a public record. Anyone can confirm it happened there, without seeing your name.",
   "Ver en la red": "View on the network",
   "se abre en otra pestaña": "opens in a new tab",
   "Tipo": "Type",

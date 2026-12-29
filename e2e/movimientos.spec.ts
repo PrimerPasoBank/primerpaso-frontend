@@ -123,7 +123,7 @@ test("abre el detalle en un panel, con código y comprobante, y vuelve a la fila
   await expect(panel.getByText("PP-1A2B3C4D")).toBeVisible();
   await expect(panel.getByText("@ana")).toBeVisible();
   // El enlace a la red vive solo aquí, con su explicación.
-  await expect(panel.getByText("registro público de Stellar", { exact: false })).toBeVisible();
+  await expect(panel.getByText("registro público", { exact: false })).toBeVisible();
   await expect(panel.getByRole("link", { name: /Ver en la red/ })).toHaveAttribute("href", DETALLE.link);
   await expect(page.locator(".nb-card").getByRole("link", { name: /Ver en la red|Ver comprobante/ })).toHaveCount(0);
 

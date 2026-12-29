@@ -124,7 +124,7 @@ export default function DetalleMovimiento({ id, base, onCerrar }: Props) {
                   {t("Comprobante en la red")}
                 </h3>
                 <p className="mt-1 text-sm text-ink/70">
-                  {t("Cada movimiento queda en el registro público de Stellar. Ahí cualquiera puede confirmar que ocurrió, sin ver tu nombre.")}
+                  {t("Cada movimiento queda en un registro público. Ahí cualquiera puede confirmar que ocurrió, sin ver tu nombre.")}
                 </p>
                 <a
                   href={m.link}

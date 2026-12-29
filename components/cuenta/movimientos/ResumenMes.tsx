@@ -12,15 +12,15 @@ type Resumen = { mes: string; entro: string; salio: string; diferencia: string; 
 /** Hasta dónde se puede ir hacia atrás: dos años. */
 const MESES_ATRAS = 24;
 
-function Cifra({ nombre, stroops, signo }: { nombre: string; stroops?: bigint; signo: "+" | "−" | "±" }) {
+function Cifra({ nombre, monto, signo }: { nombre: string; monto?: bigint; signo: "+" | "−" | "±" }) {
   const t = useT();
-  const s = stroops ?? 0n;
+  const s = monto ?? 0n;
   const simbolo = signo === "±" ? (s < 0n ? "− " : "+ ") : `${signo} `;
   return (
     <div className="flex min-w-0 items-baseline justify-between gap-3 sm:block">
       <dt className="text-sm text-ink/60">{t(nombre)}</dt>
       <dd className="font-display text-lg font-bold tabular-nums text-ink sm:mt-1 sm:truncate sm:text-xl">
-        {stroops === undefined ? <span className="inline-block h-6 w-20 animate-pulse rounded bg-ink/5" /> : `${simbolo}${dinero(s < 0n ? -s : s)}`}
+        {monto === undefined ? <span className="inline-block h-6 w-20 animate-pulse rounded bg-ink/5" /> : `${simbolo}${dinero(s < 0n ? -s : s)}`}
       </dd>
     </div>
   );
@@ -113,9 +113,9 @@ export default function ResumenMes() {
         <p className="mt-4 text-center text-sm text-coral">{t(error)}</p>
       ) : (
         <dl className="mt-4 grid gap-2 sm:grid-cols-3 sm:gap-3 sm:text-center">
-          <Cifra nombre="Entró" stroops={delMes ? BigInt(delMes.entro) : undefined} signo="+" />
-          <Cifra nombre="Salió" stroops={delMes ? BigInt(delMes.salio) : undefined} signo="−" />
-          <Cifra nombre="Diferencia" stroops={delMes ? BigInt(delMes.diferencia) : undefined} signo="±" />
+          <Cifra signo="+" monto={delMes ? BigInt(delMes.entro) : undefined} nombre="Entró" />
+          <Cifra signo="−" monto={delMes ? BigInt(delMes.salio) : undefined} nombre="Salió" />
+          <Cifra signo="±" monto={delMes ? BigInt(delMes.diferencia) : undefined} nombre="Diferencia" />
         </dl>
       )}
 
