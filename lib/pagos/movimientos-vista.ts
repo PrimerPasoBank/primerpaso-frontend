@@ -83,3 +83,23 @@ export function nombreDelMes(mes: string, idioma: "es" | "en" = "es"): string {
   const texto = new Intl.DateTimeFormat(idioma === "en" ? "en-US" : "es-BO", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(anio, m - 1, 15)));
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
+
+/**
+ * A qué fila pasa el foco con cada tecla: flechas de a una (sin dar la vuelta),
+ * Inicio y Fin a los extremos. null = la tecla no es de la lista.
+ */
+export function filaConTecla(actual: number, total: number, tecla: string): number | null {
+  if (total === 0) return null;
+  switch (tecla) {
+    case "ArrowDown":
+      return Math.min(actual + 1, total - 1);
+    case "ArrowUp":
+      return Math.max(actual - 1, 0);
+    case "Home":
+      return 0;
+    case "End":
+      return total - 1;
+    default:
+      return null;
+  }
+}

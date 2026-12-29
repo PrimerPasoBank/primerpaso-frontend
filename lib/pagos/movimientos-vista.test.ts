@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filtrando, iconoDe, ICONOS, mesDe, moverMes, nombreDelMes, urlDeLista, vacioDe, VISTA_INICIAL } from "@/lib/pagos/movimientos-vista";
+import { filaConTecla, filtrando, iconoDe, ICONOS, mesDe, moverMes, nombreDelMes, urlDeLista, vacioDe, VISTA_INICIAL } from "@/lib/pagos/movimientos-vista";
 
 describe("urlDeLista", () => {
   it("sin filtros pide la lista de siempre", () => {
@@ -59,5 +59,20 @@ describe("meses", () => {
   it("nombreDelMes en español y en inglés", () => {
     expect(nombreDelMes("2026-12")).toBe("Diciembre de 2026");
     expect(nombreDelMes("2027-01", "en")).toBe("January 2027");
+  });
+});
+
+describe("filaConTecla", () => {
+  it("las flechas mueven de a una sin dar la vuelta", () => {
+    expect(filaConTecla(0, 3, "ArrowDown")).toBe(1);
+    expect(filaConTecla(2, 3, "ArrowDown")).toBe(2);
+    expect(filaConTecla(0, 3, "ArrowUp")).toBe(0);
+  });
+
+  it("Inicio y Fin van a los extremos; otras teclas no son de la lista", () => {
+    expect(filaConTecla(1, 3, "Home")).toBe(0);
+    expect(filaConTecla(1, 3, "End")).toBe(2);
+    expect(filaConTecla(1, 3, "Enter")).toBeNull();
+    expect(filaConTecla(0, 0, "ArrowDown")).toBeNull();
   });
 });

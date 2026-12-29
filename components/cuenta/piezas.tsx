@@ -8,6 +8,7 @@ import { dinero } from "@/lib/pagos/montos";
 import { horaDe, tituloDeDia } from "@/lib/comun/tiempo";
 import IconoMovimiento from "@/components/cuenta/movimientos/IconoMovimiento";
 import { agruparPorDia } from "@/lib/pagos/lista";
+import { filaConTecla } from "@/lib/pagos/movimientos-vista";
 import { iniciales } from "@/lib/pagos/enviar";
 import type { Movimiento } from "@/lib/pagos/describir";
 
@@ -112,8 +113,18 @@ type PropsLista = {
 export function ListaMovimientos({ lista, onAbrir, resaltados, totales }: PropsLista) {
   const t = useT();
   const grupos = agruparPorDia(lista, (iso) => tituloDeDia(iso));
+  // Flechas, Inicio y Fin recorren las filas; Enter abre la que tiene el foco.
+  function alTeclear(e: React.KeyboardEvent<HTMLDivElement>) {
+    const filas = [...e.currentTarget.querySelectorAll<HTMLElement>("[data-movimiento]")];
+    const actual = filas.indexOf(e.target as HTMLElement);
+    if (actual < 0) return;
+    const siguiente = filaConTecla(actual, filas.length, e.key);
+    if (siguiente === null) return;
+    e.preventDefault();
+    filas[siguiente].focus();
+  }
   return (
-    <div className="space-y-2">
+    <div className="space-y-2" onKeyDown={alTeclear}>
       {grupos.map((g) => (
         <section key={g.dia} aria-label={t(g.titulo)}>
           <h3 className="flex items-baseline justify-between gap-3 pt-3 text-xs font-semibold text-ink/50">
