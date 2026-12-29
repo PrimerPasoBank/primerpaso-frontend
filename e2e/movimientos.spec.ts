@@ -103,3 +103,35 @@ test("busca por nombre o nota tras una pausa y dice qué no encontró", async ({
   await expect(buscar).toHaveValue("");
   await expect(lista.getByText("Luis Pérez")).toBeVisible();
 });
+
+test("abre el detalle en un panel, con código y comprobante, y vuelve a la fila", async ({ page, context }) => {
+  await abrir(page, context);
+  const fila = page.locator(`[data-movimiento="${DETALLE.id}"]`);
+  await fila.click();
+  const panel = page.getByRole("dialog", { name: "Ana Rojas" });
+  await expect(panel).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`\\?ver=${DETALLE.id}$`));
+  await expect(panel.getByText("PP-1A2B3C4D")).toBeVisible();
+  await expect(panel.getByText("@ana")).toBeVisible();
+  // El enlace a la red vive solo aquí, con su explicación.
+  await expect(panel.getByText("registro público de Stellar", { exact: false })).toBeVisible();
+  await expect(panel.getByRole("link", { name: /Ver en la red/ })).toHaveAttribute("href", DETALLE.link);
+  await expect(page.locator(".nb-card").getByRole("link", { name: /Ver en la red|Ver comprobante/ })).toHaveCount(0);
+
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(page).toHaveURL(/\/app\/movimientos$/);
+  await expect(fila).toBeFocused();
+});
+
+test("el enlace ?ver= abre el detalle al llegar y Cerrar vuelve a la lista", async ({ page, context }) => {
+  await entrar(context);
+  await simularMovimientos(page);
+  await bienvenidaVista(page);
+  await page.goto(`/app/movimientos?ver=${DETALLE.id}`);
+  const panel = page.getByRole("dialog", { name: "Ana Rojas" });
+  await expect(panel.getByText("PP-1A2B3C4D")).toBeVisible();
+  await panel.getByRole("button", { name: "Cerrar" }).click();
+  await expect(panel).toBeHidden();
+  await expect(page.locator(".nb-card").getByText("Luis Pérez")).toBeVisible();
+});
