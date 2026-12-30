@@ -76,3 +76,13 @@ describe("confirmar la cancelación de un cobro", () => {
     expect(en("Cobrar de nuevo")).toBe("Request again");
   });
 });
+
+describe("resumen de Cobrar", () => {
+  it("los textos armados del resumen se leen en inglés", async () => {
+    const { resumenParaVer } = await import("@/lib/cobros/cobro");
+    const v = resumenParaVer({ mes: "2026-12", cobrado: "237000000", pagos: 3, abiertos: 4, porCobrar: "350000000" });
+    expect([v.pagos, v.abiertos, v.porCobrar].map((x) => en(x!))).toEqual(["3 payments", "4 open requests", "$ 35,00 to collect"]);
+    expect(en("Cobrado en {0}", { 0: "December 2026" })).toBe("Collected in December 2026");
+    expect(en("1 cobro abierto")).toBe("1 open request");
+  });
+});

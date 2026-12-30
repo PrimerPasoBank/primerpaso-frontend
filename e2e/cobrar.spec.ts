@@ -108,3 +108,16 @@ test("un cobro anterior se repite con un toque: llena el concepto y el monto", a
   expect(pedidos.creados).toEqual([{ concepto: "Almuerzo del viernes", monto: "25,50", dias: 7 }]);
   await sinDesborde(page);
 });
+
+test("el resumen dice cuánto le pagaron en el mes y qué sigue abierto", async ({ page, context }, info) => {
+  await entrar(context);
+  await simular(page, { lista: [cobro()], resumen: { mes: "2026-12", cobrado: "237000000", pagos: 3, abiertos: 1, porCobrar: "255000000" } });
+  await page.goto("/app/cobrar");
+  const resumen = page.getByRole("region", { name: "Cobrado en Diciembre de 2026" });
+  await expect(resumen.getByText("$ 23,70")).toBeVisible();
+  await expect(resumen.getByText("3 pagos")).toBeVisible();
+  await expect(resumen.getByText("1 cobro abierto")).toBeVisible();
+  await expect(resumen.getByText("$ 25,50 por cobrar")).toBeVisible();
+  await sinDesborde(page);
+  await page.screenshot({ path: info.outputPath("resumen.png"), fullPage: true });
+});

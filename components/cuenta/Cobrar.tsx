@@ -7,6 +7,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui";
 import { BotonCopiar, Encabezado, Vacio } from "@/components/cuenta/piezas";
 import Confirmar from "@/components/comun/Confirmar";
+import ResumenCobros from "@/components/cuenta/cobros/ResumenCobros";
 import { SECCIONES } from "@/lib/negocio/textos";
 import { api } from "@/lib/comun/cliente";
 import { consultar, enCache } from "@/lib/comun/consulta";
@@ -22,6 +23,7 @@ import {
   type Cobro,
   type CobroPropio,
   type Plantilla,
+  type ResumenCobros as Resumen,
 } from "@/lib/cobros/cobro";
 
 const TONOS = { brand: "bg-brand/10 text-brandink", lime: "bg-lime/15 text-lime", neutro: "bg-ink/5 text-ink/60" } as const;
@@ -33,18 +35,19 @@ export default function Cobrar() {
   const [creado, setCreado] = useState<Cobro | null>(null);
   const [lista, setLista] = useState<CobroPropio[] | null>(() => enCache<{ cobros: CobroPropio[] }>("/api/cobros")?.cobros ?? null);
   const [errorLista, setErrorLista] = useState("");
+  const [resumen, setResumen] = useState<Resumen | null>(() => enCache<{ resumen: Resumen }>("/api/cobros/resumen")?.resumen ?? null);
 
-  const cargar = useCallback(
-    () =>
-      consultar<{ cobros: CobroPropio[] }>("/api/cobros").then(
-        (r) => {
-          setLista(r.cobros);
-          setErrorLista("");
-        },
-        (e: Error) => setErrorLista(e.message),
-      ),
-    [],
-  );
+  const cargar = useCallback(async () => {
+    // El resumen es un extra: si falla, la lista se ve igual.
+    void consultar<{ resumen: Resumen }>("/api/cobros/resumen").then((r) => setResumen(r.resumen), () => {});
+    await consultar<{ cobros: CobroPropio[] }>("/api/cobros").then(
+      (r) => {
+        setLista(r.cobros);
+        setErrorLista("");
+      },
+      (e: Error) => setErrorLista(e.message),
+    );
+  }, []);
   useEnVivo(cargar);
 
   return (
@@ -65,24 +68,27 @@ export default function Cobrar() {
           )}
         </section>
 
-        <section className="nb-card p-6 sm:p-8" aria-labelledby="tus-cobros">
-          <h2 id="tus-cobros" className="font-display text-lg font-bold text-ink">{t("Tus cobros")}</h2>
-          {errorLista && (
-            <div className="mt-4">
-              <Alerta tipo="error">{t(errorLista)}</Alerta>
-            </div>
-          )}
-          {lista === null && !errorLista && (
-            <div role="status">
-              <Spinner className="mt-6 h-6 w-6 text-ink/40" />
-              <span className="sr-only">{t("Cargando tus cobros")}</span>
-            </div>
-          )}
-          {lista?.length === 0 && (
-            <Vacio titulo={t("Todavía no creaste cobros")} texto={t("Crea uno con el formulario y comparte el link o el QR. Aquí verás si ya te pagaron.")} />
-          )}
-          {lista && lista.length > 0 && <ListaCobros lista={lista} onCambio={cargar} />}
-        </section>
+        <div className="grid gap-6">
+          <ResumenCobros resumen={resumen} />
+          <section className="nb-card p-6 sm:p-8" aria-labelledby="tus-cobros">
+            <h2 id="tus-cobros" className="font-display text-lg font-bold text-ink">{t("Tus cobros")}</h2>
+            {errorLista && (
+              <div className="mt-4">
+                <Alerta tipo="error">{t(errorLista)}</Alerta>
+              </div>
+            )}
+            {lista === null && !errorLista && (
+              <div role="status">
+                <Spinner className="mt-6 h-6 w-6 text-ink/40" />
+                <span className="sr-only">{t("Cargando tus cobros")}</span>
+              </div>
+            )}
+            {lista?.length === 0 && (
+              <Vacio titulo={t("Todavía no creaste cobros")} texto={t("Crea uno con el formulario y comparte el link o el QR. Aquí verás si ya te pagaron.")} />
+            )}
+            {lista && lista.length > 0 && <ListaCobros lista={lista} onCambio={cargar} />}
+          </section>
+        </div>
       </div>
     </>
   );

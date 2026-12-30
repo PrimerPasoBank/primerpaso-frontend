@@ -2,7 +2,7 @@
 // backend) y cómo se muestra.
 import { restante } from "@/lib/comun/tiempo";
 import { EN } from "@/lib/idioma/en";
-import { stroopsATexto } from "@/lib/pagos/montos";
+import { dinero, stroopsATexto } from "@/lib/pagos/montos";
 
 export type EstadoCobro = "abierto" | "pagado" | "cancelado" | "rechazado" | "vencido";
 export type Cobro = {
@@ -88,4 +88,19 @@ export function paraRepetir(lista: Pick<Cobro, "concepto" | "stroops">[], maximo
     if (r.length === maximo) break;
   }
   return r;
+}
+
+/** Lo que devuelve GET /api/cobros/resumen. Montos en stroops como texto. */
+export type ResumenCobros = { mes: string; cobrado: string; pagos: number; abiertos: number; porCobrar: string };
+
+/** Textos del resumen del mes: cuánto le pagaron y qué sigue abierto, en palabras. */
+export function resumenParaVer(r: ResumenCobros) {
+  const porCobrar = BigInt(r.porCobrar);
+  return {
+    cobrado: dinero(r.cobrado),
+    pagos: r.pagos === 0 ? "Todavía no te pagaron este mes" : r.pagos === 1 ? "1 pago" : `${r.pagos} pagos`,
+    abiertos: r.abiertos === 0 ? "Ningún cobro abierto" : r.abiertos === 1 ? "1 cobro abierto" : `${r.abiertos} cobros abiertos`,
+    // Los cobros de monto libre no suman: no se sabe cuánto van a pagar.
+    porCobrar: porCobrar > 0n ? `${dinero(porCobrar)} por cobrar` : null,
+  };
 }

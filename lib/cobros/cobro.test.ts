@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enlaceDeCobro, enlaceWhatsApp, etiquetaDeEstado, mensajeParaCompartir, montoDeCobro, paraRepetir } from "@/lib/cobros/cobro";
+import { enlaceDeCobro, enlaceWhatsApp, etiquetaDeEstado, mensajeParaCompartir, montoDeCobro, paraRepetir, resumenParaVer } from "@/lib/cobros/cobro";
 
 const AHORA = new Date("2026-12-01T12:00:00Z");
 const en = (horas: number) => new Date(AHORA.getTime() + horas * 3_600_000).toISOString();
@@ -71,5 +71,30 @@ describe("repetir un cobro anterior", () => {
 
   it("sin cobros anteriores no ofrece nada", () => {
     expect(paraRepetir([])).toEqual([]);
+  });
+});
+
+describe("resumen del mes en Cobrar", () => {
+  const r = (cambio = {}) => ({ mes: "2026-12", cobrado: "237000000", pagos: 3, abiertos: 4, porCobrar: "350000000", ...cambio });
+
+  it("dice cuánto le pagaron, en cuántos pagos, y cuánto falta de lo abierto", () => {
+    expect(resumenParaVer(r())).toEqual({ cobrado: "$ 23,70", pagos: "3 pagos", abiertos: "4 cobros abiertos", porCobrar: "$ 35,00 por cobrar" });
+  });
+
+  it("usa el singular con uno", () => {
+    expect(resumenParaVer(r({ pagos: 1, abiertos: 1 }))).toMatchObject({ pagos: "1 pago", abiertos: "1 cobro abierto" });
+  });
+
+  it("sin pagos ni abiertos lo dice con palabras, y no muestra un monto por cobrar en cero", () => {
+    expect(resumenParaVer(r({ cobrado: "0", pagos: 0, abiertos: 0, porCobrar: "0" }))).toEqual({
+      cobrado: "$ 0,00",
+      pagos: "Todavía no te pagaron este mes",
+      abiertos: "Ningún cobro abierto",
+      porCobrar: null,
+    });
+  });
+
+  it("si los abiertos son de monto libre, no inventa un monto por cobrar", () => {
+    expect(resumenParaVer(r({ abiertos: 2, porCobrar: "0" })).porCobrar).toBeNull();
   });
 });
