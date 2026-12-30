@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enlaceDeCobro, enlaceWhatsApp, etiquetaDeEstado, mensajeParaCompartir, montoDeCobro } from "@/lib/cobros/cobro";
+import { enlaceDeCobro, enlaceWhatsApp, etiquetaDeEstado, mensajeParaCompartir, montoDeCobro, paraRepetir } from "@/lib/cobros/cobro";
 
 const AHORA = new Date("2026-12-01T12:00:00Z");
 const en = (horas: number) => new Date(AHORA.getTime() + horas * 3_600_000).toISOString();
@@ -46,5 +46,30 @@ describe("cobros en la web", () => {
     expect(enlaceWhatsApp("Hola. Te cobro «Pan & café»: https://x/pagar/A?b=1")).toBe(
       "https://wa.me/?text=Hola.%20Te%20cobro%20%C2%ABPan%20%26%20caf%C3%A9%C2%BB%3A%20https%3A%2F%2Fx%2Fpagar%2FA%3Fb%3D1",
     );
+  });
+});
+
+describe("repetir un cobro anterior", () => {
+  const c = (concepto: string, stroops: string | null) => ({ concepto, stroops });
+
+  it("ofrece los últimos cobros distintos, del más nuevo al más viejo, hasta 3", () => {
+    const lista = [c("Almuerzo", "255000000"), c("Pasaje", "30000000"), c("Almuerzo", "255000000"), c("Vaquita", null), c("Fotocopias", "50000000")];
+    expect(paraRepetir(lista)).toEqual([
+      { concepto: "Almuerzo", monto: "25,50" },
+      { concepto: "Pasaje", monto: "3,00" },
+      { concepto: "Vaquita", monto: "" },
+    ]);
+  });
+
+  it("el mismo concepto con otro monto cuenta como otro cobro", () => {
+    expect(paraRepetir([c("Almuerzo", "255000000"), c("Almuerzo", "300000000")])).toHaveLength(2);
+  });
+
+  it("el monto va sin separador de miles, listo para el campo", () => {
+    expect(paraRepetir([c("Matrícula", "12500000000")])).toEqual([{ concepto: "Matrícula", monto: "1250,00" }]);
+  });
+
+  it("sin cobros anteriores no ofrece nada", () => {
+    expect(paraRepetir([])).toEqual([]);
   });
 });

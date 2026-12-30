@@ -18,8 +18,10 @@ import {
   etiquetaDeEstado,
   mensajeParaCompartir,
   montoDeCobro,
+  paraRepetir,
   type Cobro,
   type CobroPropio,
+  type Plantilla,
 } from "@/lib/cobros/cobro";
 
 const TONOS = { brand: "bg-brand/10 text-brandink", lime: "bg-lime/15 text-lime", neutro: "bg-ink/5 text-ink/60" } as const;
@@ -54,6 +56,7 @@ export default function Cobrar() {
             <Compartir cobro={creado} onOtro={() => setCreado(null)} />
           ) : (
             <NuevoCobro
+              plantillas={paraRepetir(lista ?? [])}
               onCreado={(c) => {
                 setCreado(c);
                 void cargar();
@@ -85,7 +88,7 @@ export default function Cobrar() {
   );
 }
 
-function NuevoCobro({ onCreado }: { onCreado: (c: Cobro) => void }) {
+function NuevoCobro({ plantillas, onCreado }: { plantillas: Plantilla[]; onCreado: (c: Cobro) => void }) {
   const t = useT();
   const [concepto, setConcepto] = useState("");
   const [monto, setMonto] = useState("");
@@ -110,6 +113,28 @@ function NuevoCobro({ onCreado }: { onCreado: (c: Cobro) => void }) {
   return (
     <form onSubmit={crear} className="space-y-5">
       <h2 className="font-display text-lg font-bold text-ink">{t("Nuevo cobro")}</h2>
+      {plantillas.length > 0 && (
+        <div role="group" aria-labelledby="cobrar-de-nuevo">
+          <p id="cobrar-de-nuevo" className="mb-2 text-sm font-semibold text-ink/70">
+            {t("Cobrar de nuevo")}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {plantillas.map((p) => (
+              <button
+                key={`${p.concepto}|${p.monto}`}
+                type="button"
+                onClick={() => {
+                  setConcepto(p.concepto);
+                  setMonto(p.monto);
+                }}
+                className="min-h-10 max-w-full truncate rounded-full border border-line bg-white px-3 text-sm font-semibold text-ink hover:bg-cream"
+              >
+                {t(p.concepto)} · {p.monto ? `$ ${p.monto}` : t("Monto libre")}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <Campo label={t("¿Por qué cobras?")} htmlFor="concepto" hint={t("Lo ve quien paga. Ej.: almuerzo del viernes")}>
         <input
           id="concepto"

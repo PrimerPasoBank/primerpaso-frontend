@@ -93,3 +93,18 @@ test("crear un cobro, compartirlo por WhatsApp y cancelarlo después de confirma
   await expect(lista.getByText("Cancelado", { exact: true })).toBeVisible();
   expect(pedidos.cancelados).toEqual([CODIGO]);
 });
+
+test("un cobro anterior se repite con un toque: llena el concepto y el monto", async ({ page, context }) => {
+  await entrar(context);
+  const pedidos = await simular(page, { lista: [cobro({ estado: "pagado" }), cobro({ codigo: "Zzzzzzzz23", concepto: "Vaquita", stroops: null })] });
+  await page.goto("/app/cobrar");
+  const repetir = page.getByRole("group", { name: "Cobrar de nuevo" });
+  await expect(repetir.getByRole("button")).toHaveCount(2);
+  await repetir.getByRole("button", { name: "Almuerzo del viernes · $ 25,50" }).click();
+  await expect(page.getByLabel("¿Por qué cobras?")).toHaveValue("Almuerzo del viernes");
+  await expect(page.getByLabel("Monto (opcional)")).toHaveValue("25,50");
+  await page.getByRole("button", { name: "Crear cobro" }).click();
+  await expect(page.getByRole("heading", { name: "Cobro listo" })).toBeVisible();
+  expect(pedidos.creados).toEqual([{ concepto: "Almuerzo del viernes", monto: "25,50", dias: 7 }]);
+  await sinDesborde(page);
+});

@@ -290,6 +290,7 @@ export const EN: Record<string, string> = {
   "Todavía no creaste cobros": "You haven't created any requests yet",
   "Crea uno con el formulario y comparte el link o el QR. Aquí verás si ya te pagaron.": "Create one with the form and share the link or QR. Here you'll see whether you've been paid.",
   "Nuevo cobro": "New request",
+  "Cobrar de nuevo": "Request again",
   "¿Por qué cobras?": "What are you requesting it for?",
   "Lo ve quien paga. Ej.: almuerzo del viernes": "The payer sees it. E.g.: Friday lunch",
   "Monto (opcional)": "Amount (optional)",

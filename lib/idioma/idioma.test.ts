@@ -73,5 +73,6 @@ describe("confirmar la cancelación de un cobro", () => {
     expect(en("¿Cancelar el cobro “{0}”?", { 0: "Fotocopias" })).toBe("Cancel the request “Fotocopias”?");
     expect(en("Sí, cancelar el cobro")).toBe("Yes, cancel the request");
     expect(en("No, mantenerlo")).toBe("No, keep it");
+    expect(en("Cobrar de nuevo")).toBe("Request again");
   });
 });

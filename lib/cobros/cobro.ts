@@ -69,3 +69,23 @@ export function mensajeParaCompartir(c: Pick<Cobro, "concepto" | "stroops">, enl
 
 /** Abre WhatsApp con el mensaje listo; la persona elige a quién mandarlo. */
 export const enlaceWhatsApp = (mensaje: string) => `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
+
+export type Plantilla = { concepto: string; monto: string };
+
+/**
+ * Cobros anteriores para repetir con un toque: los últimos distintos (por
+ * concepto y monto), del más nuevo al más viejo. El monto va como se escribe
+ * en el campo, sin separador de miles; vacío si era libre.
+ */
+export function paraRepetir(lista: Pick<Cobro, "concepto" | "stroops">[], maximo = 3): Plantilla[] {
+  const vistos = new Set<string>();
+  const r: Plantilla[] = [];
+  for (const c of lista) {
+    const clave = `${c.concepto}\u0000${c.stroops ?? ""}`;
+    if (vistos.has(clave)) continue;
+    vistos.add(clave);
+    r.push({ concepto: c.concepto, monto: c.stroops === null ? "" : stroopsATexto(BigInt(c.stroops)).replace(/\./g, "") });
+    if (r.length === maximo) break;
+  }
+  return r;
+}
