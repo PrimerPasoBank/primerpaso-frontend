@@ -1,5 +1,5 @@
 "use client";
-import { useT } from "@/lib/idioma/idioma";
+import { useIdioma, useT } from "@/lib/idioma/idioma";
 // Cobrar: crear un cobro y compartir su enlace o QR; a la derecha, los cobros
 // propios, que pasan a "Pagado" solos en cuanto alguien paga.
 import { useCallback, useState } from "react";
@@ -13,6 +13,7 @@ import { useEnVivo } from "@/lib/comun/en-vivo";
 import {
   DURACIONES,
   enlaceDeCobro,
+  enlaceWhatsApp,
   etiquetaDeEstado,
   mensajeParaCompartir,
   montoDeCobro,
@@ -159,13 +160,15 @@ function NuevoCobro({ onCreado }: { onCreado: (c: Cobro) => void }) {
 
 function Compartir({ cobro, onOtro }: { cobro: Cobro; onOtro: () => void }) {
   const t = useT();
+  const idioma = useIdioma();
   const url = enlace(cobro.codigo);
+  const mensaje = mensajeParaCompartir(cobro, url, idioma);
   const [compartido, setCompartido] = useState(false);
   const puedeCompartir = typeof navigator !== "undefined" && "share" in navigator;
 
   async function compartir() {
     try {
-      await navigator.share({ title: cobro.concepto, text: mensajeParaCompartir(cobro, url) });
+      await navigator.share({ title: cobro.concepto, text: mensaje });
       setCompartido(true);
     } catch {
       /* La persona cerró el menú: no pasa nada. */
@@ -184,6 +187,15 @@ function Compartir({ cobro, onOtro }: { cobro: Cobro; onOtro: () => void }) {
       </div>
       <p className="mt-4 break-all rounded-xl border border-line px-3 py-2 font-mono text-sm text-ink">{url}</p>
       <div className="mt-4 flex flex-wrap gap-2">
+        <a
+          href={enlaceWhatsApp(mensaje)}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brandink px-4 text-sm font-semibold text-white hover:opacity-90"
+        >
+          {t("Enviar por WhatsApp")}
+          <span className="sr-only"> ({t("se abre en otra pestaña")})</span>
+        </a>
         <BotonCopiar texto={url}>{t("Copiar enlace")}</BotonCopiar>
         {puedeCompartir && (
           <Boton type="button" variant="secondary" className="min-h-11" onClick={() => void compartir()}>

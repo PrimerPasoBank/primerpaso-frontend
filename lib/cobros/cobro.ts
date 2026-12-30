@@ -1,6 +1,7 @@
 // Cobros en el navegador: la forma que devuelve la API (docs/api-cobros.md del
 // backend) y cómo se muestra.
 import { restante } from "@/lib/comun/tiempo";
+import { EN } from "@/lib/idioma/en";
 import { stroopsATexto } from "@/lib/pagos/montos";
 
 export type EstadoCobro = "abierto" | "pagado" | "cancelado" | "rechazado" | "vencido";
@@ -50,6 +51,21 @@ export function etiquetaDeEstado(c: Pick<Cobro, "estado" | "vence">, ahora: Date
   }
 }
 
-/** Texto para compartir junto al enlace. */
-export const mensajeParaCompartir = (c: Pick<Cobro, "concepto" | "stroops">, enlace: string) =>
-  c.stroops === null ? `${c.concepto}. Págame aquí: ${enlace}` : `${c.concepto}: ${montoDeCobro(c)}. Págame aquí: ${enlace}`;
+const MENSAJE = {
+  fijo: "Hola. Te cobro «{0}» por {1}. Puedes pagarlo aquí, sin costo: {2}",
+  libre: "Hola. Te cobro «{0}». Elige cuánto pagar aquí, sin costo: {1}",
+} as const;
+
+/**
+ * Texto para compartir junto al enlace, en el idioma de quien cobra: saluda,
+ * dice por qué y cuánto, y que pagar no cuesta.
+ */
+export function mensajeParaCompartir(c: Pick<Cobro, "concepto" | "stroops">, enlace: string, idioma: "es" | "en" = "es"): string {
+  const clave = c.stroops === null ? MENSAJE.libre : MENSAJE.fijo;
+  const datos = c.stroops === null ? [c.concepto, enlace] : [c.concepto, montoDeCobro(c), enlace];
+  const plantilla = idioma === "en" ? (EN[clave] ?? clave) : clave;
+  return plantilla.replace(/\{(\d)\}/g, (_, i: string) => datos[Number(i)]);
+}
+
+/** Abre WhatsApp con el mensaje listo; la persona elige a quién mandarlo. */
+export const enlaceWhatsApp = (mensaje: string) => `https://wa.me/?text=${encodeURIComponent(mensaje)}`;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enlaceDeCobro, etiquetaDeEstado, mensajeParaCompartir, montoDeCobro } from "@/lib/cobros/cobro";
+import { enlaceDeCobro, enlaceWhatsApp, etiquetaDeEstado, mensajeParaCompartir, montoDeCobro } from "@/lib/cobros/cobro";
 
 const AHORA = new Date("2026-12-01T12:00:00Z");
 const en = (horas: number) => new Date(AHORA.getTime() + horas * 3_600_000).toISOString();
@@ -21,8 +21,30 @@ describe("cobros en la web", () => {
     expect(etiquetaDeEstado({ estado: "rechazado", vence: en(3) }, AHORA)).toEqual({ txt: "Rechazado", tono: "neutro" });
   });
 
-  it("el mensaje para compartir lleva el concepto, el monto si lo hay y el enlace", () => {
-    expect(mensajeParaCompartir({ concepto: "Almuerzo", stroops: "100000000" }, "e")).toBe("Almuerzo: $ 10,00. Págame aquí: e");
-    expect(mensajeParaCompartir({ concepto: "Vaquita", stroops: null }, "e")).toBe("Vaquita. Págame aquí: e");
+  it("el mensaje para compartir saluda, dice por qué y cuánto, y que pagar no cuesta", () => {
+    expect(mensajeParaCompartir({ concepto: "Almuerzo", stroops: "100000000" }, "https://x/pagar/A")).toBe(
+      "Hola. Te cobro «Almuerzo» por $ 10,00. Puedes pagarlo aquí, sin costo: https://x/pagar/A",
+    );
+  });
+
+  it("si el monto es libre, invita a elegir cuánto pagar", () => {
+    expect(mensajeParaCompartir({ concepto: "Vaquita", stroops: null }, "https://x/pagar/A")).toBe(
+      "Hola. Te cobro «Vaquita». Elige cuánto pagar aquí, sin costo: https://x/pagar/A",
+    );
+  });
+
+  it("el mensaje sale en el idioma de quien cobra", () => {
+    expect(mensajeParaCompartir({ concepto: "Almuerzo", stroops: "100000000" }, "https://x/pagar/A", "en")).toBe(
+      "Hi. I'm requesting $ 10,00 for “Almuerzo”. You can pay here, at no cost: https://x/pagar/A",
+    );
+    expect(mensajeParaCompartir({ concepto: "Vaquita", stroops: null }, "https://x/pagar/A", "en")).toBe(
+      "Hi. I'm requesting money for “Vaquita”. Choose how much to pay here, at no cost: https://x/pagar/A",
+    );
+  });
+
+  it("el enlace de WhatsApp lleva el mensaje listo, con los caracteres codificados", () => {
+    expect(enlaceWhatsApp("Hola. Te cobro «Pan & café»: https://x/pagar/A?b=1")).toBe(
+      "https://wa.me/?text=Hola.%20Te%20cobro%20%C2%ABPan%20%26%20caf%C3%A9%C2%BB%3A%20https%3A%2F%2Fx%2Fpagar%2FA%3Fb%3D1",
+    );
   });
 });
