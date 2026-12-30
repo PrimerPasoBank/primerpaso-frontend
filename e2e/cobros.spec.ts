@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { conPasskey } from "./passkey";
 
 const CODIGO = "Abcdefgh23";
 const cobro = (cambio = {}) => ({
@@ -76,4 +77,31 @@ test("un pedido de dinero rechazado explica cómo enviar igual", async ({ page }
   await page.goto(`/pagar/${CODIGO}`);
   await expect(page.getByText("Rechazaste este pedido. Si cambiaste de idea, envía el dinero desde Enviar.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Pagar", exact: true })).toHaveCount(0);
+});
+
+test("con sesión: paga el cobro firmando con la passkey y ve a quién le pagó", async ({ page }, info) => {
+  const passkey = await conPasskey(page);
+  await simular(page, cobro(), { id: "c", handle: "carlos", esStaff: false, pasoPendiente: null });
+  const pedido = passkey.pedido();
+  let enviado: Record<string, unknown> | null = null;
+  await page.route(`**/api/cobros/${CODIGO}/preparar`, (route) => route.fulfill({ json: { id: "t1", estado: "pending", passkey: pedido } }));
+  await page.route("**/api/pagos/enviar", async (route) => {
+    enviado = route.request().postDataJSON();
+    await route.fulfill({ json: { id: "t1", estado: "confirmed", link: "https://stellar.expert/explorer/testnet/tx/h1" } });
+  });
+  await page.goto(`/pagar/${CODIGO}`);
+  await page.getByRole("button", { name: "Pagar $ 25,50" }).click();
+
+  await expect(page.getByText("Pagaste $ 25,50")).toBeVisible();
+  await expect(page.getByText("a Ana Rojas")).toBeVisible();
+  expect(await passkey.firmas()).toBe(1);
+  // Lo que llega al backend es la aserción de la passkey, no una clave.
+  expect(enviado).toMatchObject({ id: "t1", asercion: { authenticatorData: expect.any(String), clientDataJSON: expect.any(String), signature: expect.any(String) } });
+  const { asercion } = enviado as unknown as { asercion: { authenticatorData: string; clientDataJSON: string; signature: string } };
+  expect(passkey.verificar(asercion)).toBe(true);
+  expect(passkey.verificar({ ...asercion, clientDataJSON: Buffer.from("{}").toString("base64url") })).toBe(false);
+  const datos = JSON.parse(Buffer.from(asercion.clientDataJSON, "base64url").toString());
+  expect(datos).toMatchObject({ type: "webauthn.get", challenge: pedido.desafio });
+  await sinDesborde(page);
+  await page.screenshot({ path: info.outputPath("pagado.png"), fullPage: true });
 });
