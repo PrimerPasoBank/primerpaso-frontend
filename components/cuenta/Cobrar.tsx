@@ -196,7 +196,7 @@ function Compartir({ cobro, onOtro }: { cobro: Cobro; onOtro: () => void }) {
           {t("Enviar por WhatsApp")}
           <span className="sr-only"> ({t("se abre en otra pestaña")})</span>
         </a>
-        <BotonCopiar texto={url}>{t("Copiar enlace")}</BotonCopiar>
+        <BotonCopiar texto={url} listo="Enlace copiado">Copiar enlace</BotonCopiar>
         {puedeCompartir && (
           <Boton type="button" variant="secondary" className="min-h-11" onClick={() => void compartir()}>
             {compartido ? t("Enlace compartido") : t("Compartir enlace")}
@@ -261,7 +261,7 @@ function AccionesAbierto({ codigo, onCambio }: { codigo: string; onCambio: () =>
   }
   return (
     <span className="flex items-center gap-1">
-      <BotonCopiar texto={enlace(codigo)}>{t("Copiar enlace")}</BotonCopiar>
+      <BotonCopiar texto={enlace(codigo)} listo="Enlace copiado">Copiar enlace</BotonCopiar>
       <Boton type="button" variant="ghost" className="min-h-10 px-2" onClick={() => setConfirmar(true)}>{t("Cancelar")}</Boton>
       {error && (
         <span role="alert" className="text-xs font-semibold text-coral">
