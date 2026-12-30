@@ -14,3 +14,6 @@ export function rutaDeVuelta(texto: string | null | undefined): string | null {
 
 /** /ingresar con la vuelta a `ruta`. */
 export const ingresarYVolver = (ruta: string) => `/ingresar?volver=${encodeURIComponent(ruta)}`;
+
+/** /registro con la vuelta a `ruta`: al terminar de abrir la cuenta, vuelve ahí. */
+export const registroYVolver = (ruta: string) => `/registro?volver=${encodeURIComponent(ruta)}`;

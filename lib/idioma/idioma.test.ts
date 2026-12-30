@@ -59,3 +59,51 @@ describe("Movimientos en inglés", () => {
     expect(en("Descargaste 4 movimientos de December 2026.")).toBe("You downloaded 4 transactions from December 2026.");
   });
 });
+
+describe("avisos de cobros", () => {
+  it("el aviso de un cobro pagado se lee en inglés", async () => {
+    const { textoAviso } = await import("@/lib/creditos/avisos");
+    const aviso = textoAviso({ type: "request_paid", payload: { de: "Luis Pérez", stroops: "255000000", concepto: "Fotocopias del parcial" } });
+    expect(en(aviso)).toBe("Luis Pérez paid you $ 25,50 for “Fotocopias del parcial”.");
+  });
+});
+
+describe("confirmar la cancelación de un cobro", () => {
+  it("el título con el concepto y los dos botones tienen su versión en inglés", () => {
+    expect(en("¿Cancelar el cobro “{0}”?", { 0: "Fotocopias" })).toBe("Cancel the request “Fotocopias”?");
+    expect(en("Sí, cancelar el cobro")).toBe("Yes, cancel the request");
+    expect(en("No, mantenerlo")).toBe("No, keep it");
+    expect(en("Cobrar de nuevo")).toBe("Request again");
+  });
+});
+
+describe("resumen de Cobrar", () => {
+  it("los textos armados del resumen se leen en inglés", async () => {
+    const { resumenParaVer } = await import("@/lib/cobros/cobro");
+    const v = resumenParaVer({ mes: "2026-12", cobrado: "237000000", pagos: 3, abiertos: 4, porCobrar: "350000000" });
+    expect([v.pagos, v.abiertos, v.porCobrar].map((x) => en(x!))).toEqual(["3 payments", "4 open requests", "$ 35,00 to collect"]);
+    expect(en("Cobrado en {0}", { 0: "December 2026" })).toBe("Collected in December 2026");
+    expect(en("1 cobro abierto")).toBe("1 open request");
+    expect(en("Usar este ejemplo")).toBe("Use this example");
+    expect(en("pagó {0}", { 0: "Luis" })).toBe("paid by Luis");
+    expect([en("Abiertos"), en("Anteriores")]).toEqual(["Open", "Past"]);
+    expect(en("QR para pagar “{0}”: {1}", { 0: "Fotocopias", 1: "https://x/pagar/A" })).toBe("QR to pay “Fotocopias”: https://x/pagar/A");
+    expect(en("Escanea para pagar")).toBe("Scan to pay");
+    expect(en("Crear mi cuenta y pagar")).toBe("Create my account and pay");
+    expect(en("Cobra el almuerzo a tus compañeros")).toBe("Collect lunch money from your classmates");
+    expect(en("Puedes pagarlo durante 5 h más.")).toBe("You can pay it for 5 h more.");
+    expect(en("Abierto · vence en 2 días 3 h")).toBe("Open · expires in 2 days 3 h");
+    expect(en("Puedes pagarlo durante 7 días más.")).toBe("You can pay it for 7 days more.");
+    expect([en("Enviaste"), en("Recibiste"), en("Hecho con PrimerPaso")]).toEqual(["You sent", "You received", "Made with PrimerPaso"]);
+  });
+});
+
+describe("página pública de un cobro cerrado", () => {
+  it("el título y el siguiente paso se leen en inglés, con el nombre de quien cobra", async () => {
+    const { cierreDeCobro } = await import("@/lib/cobros/cobro");
+    const c = cierreDeCobro({ estado: "vencido", cobrador: { nombre: "Ana Rojas", handle: "ana" } })!;
+    expect([en(c.titulo), en(c.texto)]).toEqual(["This request expired", "Ask Ana Rojas for a new request. No money was moved."]);
+    const cancelado = cierreDeCobro({ estado: "cancelado", cobrador: { nombre: "Ana Rojas", handle: "ana" } })!;
+    expect(en(cancelado.texto)).toBe("Ana Rojas cancelled it. If you still owe them, ask for a new one.");
+  });
+});

@@ -27,6 +27,8 @@ export function textoAviso(n: Aviso): string {
       return `Tu crédito #${String(n.payload?.loan_id ?? "")} no se pagó a tiempo y se cobró lo que debías de la garantía. El resto volvió a la cuenta de quien la puso.`;
     case "transfer_received":
       return `${String(n.payload?.de ?? "Alguien")} te envió ${monto(n.payload?.stroops)}${n.payload?.nota ? `: “${String(n.payload.nota)}”` : ""}.`;
+    case "request_paid":
+      return `${String(n.payload?.de ?? "Alguien")} te pagó “${String(n.payload?.concepto ?? "tu cobro")}”: ${monto(n.payload?.stroops)}.`;
     case "account_frozen":
       return "Tu cuenta está en revisión: por ahora no puedes enviar ni cobrar. Tu dinero sigue en tu cuenta. Escríbenos a soporte para resolverlo.";
     case "account_unfrozen":

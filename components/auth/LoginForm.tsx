@@ -1,4 +1,5 @@
 "use client";
+import { registroYVolver } from "@/lib/sesion/volver";
 import { useT } from "@/lib/idioma/idioma";
 
 import { useState } from "react";
@@ -44,7 +45,8 @@ export default function LoginForm({ errorInicial, volver }: { errorInicial?: str
   async function entrar() {
     const res = await pedirApi("/api/auth/me");
     const { user } = await res.json();
-    router.replace(user?.pasoPendiente ? "/registro" : (volver ?? "/panel"));
+    // Si le falta terminar el registro, va ahí, y al terminar vuelve a donde iba.
+    router.replace(user?.pasoPendiente ? (volver ? registroYVolver(volver) : "/registro") : (volver ?? "/panel"));
   }
 
   async function enviar(e: React.FormEvent) {

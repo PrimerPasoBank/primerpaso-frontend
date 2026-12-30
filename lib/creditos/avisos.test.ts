@@ -26,6 +26,12 @@ describe("textos de los avisos", () => {
     expect(textoAviso({ type: "transfer_received", payload: { de: "Ana Rojas", stroops: "205000000", nota: null } })).toBe("Ana Rojas te envió $ 20,50.");
   });
 
+  it("un cobro pagado dice quién pagó, qué cobro y cuánto", () => {
+    expect(textoAviso({ type: "request_paid", payload: { de: "Luis Pérez", stroops: "255000000", concepto: "Almuerzo del viernes" } })).toBe(
+      "Luis Pérez te pagó “Almuerzo del viernes”: $ 25,50.",
+    );
+  });
+
   it("avisa al congelar y al descongelar la cuenta, sin asustar sobre el dinero", () => {
     expect(textoAviso({ type: "account_frozen", payload: {} })).toContain("Tu dinero sigue en tu cuenta");
     expect(textoAviso({ type: "account_unfrozen", payload: {} })).toContain("activa otra vez");

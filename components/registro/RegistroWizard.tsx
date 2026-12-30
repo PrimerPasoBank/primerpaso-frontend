@@ -13,6 +13,7 @@ import { Campo, inputClase, Boton, Alerta, Spinner } from "@/components/comun/ui
 import { api } from "@/lib/comun/cliente";
 import { crearCuentaConPasskey, mensajeDePasskey, passkeyDisponible } from "@/lib/cuenta/passkey";
 import { normalizarHandle, sugerirHandle, validarHandle } from "@/lib/cuenta/usuario";
+import { ingresarYVolver } from "@/lib/sesion/volver";
 
 type Paso = "cuenta" | "usuario" | "llave";
 
@@ -24,9 +25,11 @@ const ETAPAS: { id: Paso; txt: string }[] = [
 
 type Sesion = { user: { fullName: string | null; pasoPendiente: "usuario" | "llave" | null } | null };
 
-export default function RegistroWizard() {
+/** `volver`: a dónde ir al terminar (ya validado con rutaDeVuelta), por ejemplo el cobro que se iba a pagar. */
+export default function RegistroWizard({ volver }: { volver?: string }) {
   const t = useT();
   const router = useRouter();
+  const destino = volver ?? "/app";
   const [paso, setPaso] = useState<Paso>("cuenta");
   const [nombre, setNombre] = useState<string | null>(null);
   const [cargandoInicial, setCargandoInicial] = useState(true);
@@ -38,9 +41,9 @@ export default function RegistroWizard() {
         if (!user) throw new Error("No se pudo abrir tu sesión. Intenta de nuevo.");
         setNombre(user.fullName?.trim() || null);
         if (user.pasoPendiente) setPaso(user.pasoPendiente);
-        else router.replace("/app");
+        else router.replace(destino);
       }),
-    [router],
+    [router, destino],
   );
 
   useEffect(() => {
@@ -65,16 +68,17 @@ export default function RegistroWizard() {
         <Link href="/" className="inline-block">
           <Logo claro />
         </Link>
-        <Link href="/ingresar" className="px-3 py-3 font-semibold">{t("Ya tengo cuenta")}</Link>
+        <Link href={volver ? ingresarYVolver(volver) : "/ingresar"} className="px-3 py-3 font-semibold">{t("Ya tengo cuenta")}</Link>
       </div>
       <div className="mx-auto max-w-[420px] py-6">
 
         <Stepper etapas={ETAPAS} paso={paso} />
+        {volver?.startsWith("/pagar/") && <p className="mt-4 text-center text-sm opacity-80">{t("Al terminar vuelves al cobro para pagarlo.")}</p>}
 
         <div className="mt-8">
           {paso === "cuenta" && <PasoCuenta onNext={retomar} />}
           {paso === "usuario" && <PasoUsuario nombre={nombre} onNext={() => setPaso("llave")} />}
-          {paso === "llave" && <PasoLlave onDone={() => router.replace("/app")} />}
+          {paso === "llave" && <PasoLlave onDone={() => router.replace(destino)} />}
         </div>
       </div>
     </div>

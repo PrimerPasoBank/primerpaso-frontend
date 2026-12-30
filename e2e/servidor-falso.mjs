@@ -51,5 +51,11 @@ createServer((req, res) => {
     const congelada = (req.headers.cookie ?? "").includes("pp-e2e-congelada=1");
     return json(res, 200, { user: conSesion ? { ...USUARIO, congelada } : null });
   }
+  // La vista previa del enlace de un cobro la arma el servidor de la web (e2e/cobros.spec.ts).
+  if (ruta === "/api/cobros/Vistapre23") {
+    return json(res, 200, {
+      cobro: { codigo: "Vistapre23", concepto: "Almuerzo del viernes", stroops: "255000000", estado: "abierto", vence: "2099-01-01T00:00:00Z", cobrador: { nombre: "Ana Rojas", handle: "ana" } },
+    });
+  }
   return json(res, 404, { error: "No existe en el servidor falso" });
 }).listen(PUERTO, "127.0.0.1", () => console.log(`servidor falso en http://127.0.0.1:${PUERTO}`));

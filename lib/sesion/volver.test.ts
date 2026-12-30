@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ingresarYVolver, rutaDeVuelta } from "@/lib/sesion/volver";
+import { ingresarYVolver, registroYVolver, rutaDeVuelta } from "@/lib/sesion/volver";
 
 describe("vuelta después de ingresar", () => {
   it("acepta la página de un cobro y las secciones de la cuenta", () => {
@@ -26,5 +26,9 @@ describe("vuelta después de ingresar", () => {
 
   it("arma el enlace de ingreso con la vuelta codificada", () => {
     expect(ingresarYVolver("/pagar/Abcdefgh23")).toBe("/ingresar?volver=%2Fpagar%2FAbcdefgh23");
+  });
+
+  it("arma el enlace de registro con la vuelta, para pagar apenas termine", () => {
+    expect(registroYVolver("/pagar/Abcdefgh23")).toBe("/registro?volver=%2Fpagar%2FAbcdefgh23");
   });
 });

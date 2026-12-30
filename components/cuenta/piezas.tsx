@@ -2,7 +2,7 @@
 import { useT } from "@/lib/idioma/idioma";
 // Piezas que comparten las pantallas de la cuenta.
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { copiar } from "@/lib/comun/cliente";
 import { dinero } from "@/lib/pagos/montos";
 import { horaDe, tituloDeDia } from "@/lib/comun/tiempo";
@@ -37,16 +37,35 @@ export function Accion({ href, children, secundaria }: { href: string; children:
   );
 }
 
-export function BotonCopiar({ texto, children }: { texto: string; children: string }) {
+/** Cuánto se ve la confirmación de "copiado" antes de volver a ofrecer copiar. */
+const CONFIRMACION_MS = 2_500;
+
+/**
+ * Copia un texto y lo confirma a la vista (un ✓ y `listo`, que dice qué se
+ * copió); a los 2,5 s vuelve a ofrecer copiar.
+ */
+export function BotonCopiar({ texto, children, listo = "Copiado" }: { texto: string; children: string; listo?: string }) {
   const t = useT();
   const [estado, setEstado] = useState<"" | "ok" | "no">("");
+  useEffect(() => {
+    if (!estado) return;
+    const reloj = setTimeout(() => setEstado(""), CONFIRMACION_MS);
+    return () => clearTimeout(reloj);
+  }, [estado]);
   return (
     <button
       type="button"
       onClick={async () => setEstado((await copiar(texto)) ? "ok" : "no")}
-      className="min-h-11 rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink hover:bg-cream"
+      className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors ${
+        estado === "ok" ? "border-lime bg-lime/15 text-ink" : "border-line bg-white text-ink hover:bg-cream"
+      }`}
     >
-      <span aria-live="polite">{estado === "ok" ? t("Copiado") : estado === "no" ? t("No se pudo copiar") : children}</span>
+      {estado === "ok" && (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 12l5 5 9-9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )}
+      <span aria-live="polite">{estado === "ok" ? t(listo) : estado === "no" ? t("No se pudo copiar") : t(children)}</span>
     </button>
   );
 }
@@ -152,16 +171,30 @@ export function ListaMovimientos({ lista, onAbrir, resaltados, totales }: PropsL
  * Lista vacía: dice qué va a aparecer aquí y ofrece el primer paso, en vez
  * de dejar la pantalla en blanco.
  */
-export function Vacio({ titulo, texto, accion }: { titulo: string; texto: string; accion?: { href: string; txt: string } }) {
+/** Pantalla vacía que invita a actuar: un enlace (href) o un botón (onClick). */
+export function Vacio({
+  titulo,
+  texto,
+  accion,
+}: {
+  titulo: string;
+  texto: string;
+  accion?: { href: string; txt: string } | { onClick: () => void; txt: string };
+}) {
   const t = useT();
   return (
     <div className="py-6 text-center">
       <p className="font-semibold text-ink">{t(titulo)}</p>
       <p className="mx-auto mt-1 max-w-sm text-sm text-ink/60">{t(texto)}</p>
-      {accion && (
+      {accion && "href" in accion && (
         <Link href={accion.href} className="mt-3 inline-flex min-h-11 items-center font-semibold text-brandink underline underline-offset-2">
           {t(accion.txt)}
         </Link>
+      )}
+      {accion && "onClick" in accion && (
+        <button type="button" onClick={accion.onClick} className="mt-3 inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink hover:bg-cream">
+          {t(accion.txt)}
+        </button>
       )}
     </div>
   );

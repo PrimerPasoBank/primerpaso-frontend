@@ -190,3 +190,19 @@ h3 {
     }
   }
 }
+
+/* Cartel del QR de un cobro: no se ve en la pantalla; al imprimir es lo único que sale. */
+.nb-solo-impresion {
+  display: none;
+}
+@media print {
+  body > :not(.nb-solo-impresion) {
+    display: none !important;
+  }
+  .nb-solo-impresion {
+    display: flex;
+    min-height: 100vh;
+    justify-content: center;
+    background: white;
+  }
+}
