@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { enlaceDeCobro, enlaceWhatsApp, etiquetaDeEstado, mensajeParaCompartir, montoDeCobro, paraRepetir, resumenParaVer } from "@/lib/cobros/cobro";
+import { enlaceDeCobro, enlaceWhatsApp, etiquetaDeEstado, mensajeParaCompartir, montoDeCobro, paraRepetir, resumenParaVer, separarCobros } from "@/lib/cobros/cobro";
+import type { EstadoCobro } from "@/lib/cobros/cobro";
 
 const AHORA = new Date("2026-12-01T12:00:00Z");
 const en = (horas: number) => new Date(AHORA.getTime() + horas * 3_600_000).toISOString();
@@ -96,5 +97,17 @@ describe("resumen del mes en Cobrar", () => {
 
   it("si los abiertos son de monto libre, no inventa un monto por cobrar", () => {
     expect(resumenParaVer(r({ abiertos: 2, porCobrar: "0" })).porCobrar).toBeNull();
+  });
+});
+
+describe("lista de cobros", () => {
+  const c = (codigo: string, estado: EstadoCobro, vence = en(24)) => ({ codigo, estado, vence });
+
+  it("separa los que se pueden pagar de los que ya terminaron, sin cambiar el orden", () => {
+    const lista = [c("a", "abierto"), c("b", "pagado"), c("c", "abierto", en(-1)), c("d", "abierto"), c("e", "cancelado")];
+    const { abiertos, anteriores } = separarCobros(lista, AHORA);
+    expect(abiertos.map((x) => x.codigo)).toEqual(["a", "d"]);
+    // Un abierto al que se le pasó la hora ya es anterior, aunque la API aún diga "abierto".
+    expect(anteriores.map((x) => x.codigo)).toEqual(["b", "c", "e"]);
   });
 });

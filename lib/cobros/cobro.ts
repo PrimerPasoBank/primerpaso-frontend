@@ -104,3 +104,13 @@ export function resumenParaVer(r: ResumenCobros) {
     porCobrar: porCobrar > 0n ? `${dinero(porCobrar)} por cobrar` : null,
   };
 }
+
+/**
+ * Separa los cobros que todavía se pueden pagar de los que ya terminaron
+ * (pagados, cancelados, rechazados o vencidos), sin cambiar el orden. Un
+ * abierto al que se le pasó la hora ya cuenta como terminado.
+ */
+export function separarCobros<C extends Pick<Cobro, "estado" | "vence">>(lista: C[], ahora: Date): { abiertos: C[]; anteriores: C[] } {
+  const abierto = (c: C) => c.estado === "abierto" && new Date(c.vence) > ahora;
+  return { abiertos: lista.filter(abierto), anteriores: lista.filter((c) => !abierto(c)) };
+}

@@ -134,3 +134,26 @@ test("sin cobros, invita con un ejemplo que llena el formulario", async ({ page,
   await expect(page.getByLabel("¿Por qué cobras?")).toBeFocused();
   await sinDesborde(page);
 });
+
+test("la lista separa lo abierto de lo anterior y cada estado se dice con texto", async ({ page, context }) => {
+  await entrar(context);
+  await simular(page, {
+    lista: [
+      cobro(),
+      cobro({ codigo: "Pagado0023", concepto: "Pasaje", estado: "pagado", pagadoPor: { nombre: "Luis Pérez", handle: "luis_p" } }),
+      cobro({ codigo: "Vencido023", concepto: "Fotocopias", estado: "vencido" }),
+    ],
+  });
+  await page.goto("/app/cobrar");
+  const abiertos = page.getByRole("list", { name: "Abiertos" });
+  const anteriores = page.getByRole("list", { name: "Anteriores" });
+  await expect(abiertos.getByRole("listitem")).toHaveCount(1);
+  await expect(abiertos.getByText("Almuerzo del viernes")).toBeVisible();
+  await expect(anteriores.getByRole("listitem")).toHaveCount(2);
+  await expect(anteriores.getByRole("listitem").filter({ hasText: "Pasaje" }).getByText("Pagado", { exact: true })).toBeVisible();
+  await expect(anteriores.getByText("pagó Luis Pérez")).toBeVisible();
+  await expect(anteriores.getByRole("listitem").filter({ hasText: "Fotocopias" }).getByText("Vencido", { exact: true })).toBeVisible();
+  // Solo lo abierto se puede copiar o cancelar.
+  await expect(anteriores.getByRole("button")).toHaveCount(0);
+  await sinDesborde(page);
+});

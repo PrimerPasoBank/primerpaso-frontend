@@ -20,6 +20,7 @@ import {
   mensajeParaCompartir,
   montoDeCobro,
   paraRepetir,
+  separarCobros,
   type Cobro,
   type CobroPropio,
   type Plantilla,
@@ -263,27 +264,48 @@ function Compartir({ cobro, onOtro }: { cobro: Cobro; onOtro: () => void }) {
 function ListaCobros({ lista, onCambio }: { lista: CobroPropio[]; onCambio: () => Promise<void> }) {
   const t = useT();
   const ahora = new Date();
+  const { abiertos, anteriores } = separarCobros(lista, ahora);
   return (
-    <ul className="mt-4 divide-y divide-line">
-      {lista.map((c) => {
-        const etiqueta = etiquetaDeEstado(c, ahora);
-        return (
-          <li key={c.codigo} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
-            <div className="min-w-0">
-              <p className="truncate font-semibold text-ink">{t(c.concepto)}</p>
-              <p className="text-sm text-ink/60">
-                {t(montoDeCobro(c))}
-                {c.pagadoPor && t(" · pagó {0}", { 0: c.pagadoPor.nombre })}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={`rounded-full px-3 py-1 text-xs font-semibold ${TONOS[etiqueta.tono]}`}>{t(etiqueta.txt)}</span>
-              {etiqueta.tono === "brand" && <AccionesAbierto cobro={c} onCambio={onCambio} />}
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="mt-4 space-y-6">
+      {abiertos.length > 0 && <GrupoCobros titulo={t("Abiertos")} id="cobros-abiertos" lista={abiertos} ahora={ahora} onCambio={onCambio} />}
+      {anteriores.length > 0 && <GrupoCobros titulo={t("Anteriores")} id="cobros-anteriores" lista={anteriores} ahora={ahora} onCambio={onCambio} />}
+    </div>
+  );
+}
+
+type PropsGrupo = { titulo: string; id: string; lista: CobroPropio[]; ahora: Date; onCambio: () => Promise<void> };
+
+function GrupoCobros({ titulo, id, lista, ahora, onCambio }: PropsGrupo) {
+  const t = useT();
+  return (
+    <div>
+      <h3 id={id} className="text-sm font-semibold text-ink/70">
+        {titulo} <span className="tabular-nums text-ink/50">({lista.length})</span>
+      </h3>
+      <ul aria-labelledby={id} className="divide-y divide-line">
+        {lista.map((c) => {
+          const etiqueta = etiquetaDeEstado(c, ahora);
+          return (
+            <li key={c.codigo} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
+              <div className="min-w-0">
+                <p className="truncate font-semibold text-ink">{t(c.concepto)}</p>
+                <p className="text-sm text-ink/60">
+                  {t(montoDeCobro(c))}
+                  {c.pagadoPor && <> · {t("pagó {0}", { 0: c.pagadoPor.nombre })}</>}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${TONOS[etiqueta.tono]}`}>
+                  <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+                  {t(etiqueta.txt)}
+                </span>
+                {etiqueta.tono === "brand" && <AccionesAbierto cobro={c} onCambio={onCambio} />}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 

@@ -85,6 +85,8 @@ describe("resumen de Cobrar", () => {
     expect(en("Cobrado en {0}", { 0: "December 2026" })).toBe("Collected in December 2026");
     expect(en("1 cobro abierto")).toBe("1 open request");
     expect(en("Usar este ejemplo")).toBe("Use this example");
+    expect(en("pagó {0}", { 0: "Luis" })).toBe("paid by Luis");
+    expect([en("Abiertos"), en("Anteriores")]).toEqual(["Open", "Past"]);
     expect(en("Cobra el almuerzo a tus compañeros")).toBe("Collect lunch money from your classmates");
   });
 });
