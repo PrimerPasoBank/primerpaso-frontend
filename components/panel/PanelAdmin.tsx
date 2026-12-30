@@ -10,6 +10,7 @@ import { Dato, Estado, LinkTx, Tarjeta, Vacio, fecha, usdc } from "@/components/
 import Clientes from "@/components/panel/admin/Clientes";
 import Cotizacion from "@/components/panel/admin/Cotizacion";
 import LimiteDiario from "@/components/panel/admin/LimiteDiario";
+import MaximoCobros from "@/components/panel/admin/MaximoCobros";
 import Metricas from "@/components/panel/admin/Metricas";
 import Operacion from "@/components/panel/admin/Operacion";
 
@@ -60,6 +61,7 @@ export default function PanelAdmin({ nombre, adminId }: { nombre: string; adminI
           <Parametros />
           <Cotizacion />
           <LimiteDiario />
+          <MaximoCobros />
         </div>
       )}
       {tab === "kyc" && <RevisionKyc />}
