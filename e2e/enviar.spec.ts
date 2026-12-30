@@ -1,8 +1,10 @@
-// Enviar en 3 pasos con el backend simulado. La firma con la passkey no se
-// puede hacer en el navegador de pruebas: /api/pagos/preparar responde como
-// un envío ya confirmado (el mismo camino que un reintento con la misma clave).
+// Enviar en 3 pasos con el backend simulado. En la mayoría de las pruebas
+// /api/pagos/preparar responde como un envío ya confirmado (el mismo camino que
+// un reintento con la misma clave); la última firma de verdad con una passkey
+// virtual (e2e/passkey.ts).
 import { expect, test, type Page } from "@playwright/test";
 import { bienvenidaVista, entrar, simularApi } from "./sesion";
+import { conPasskey } from "./passkey";
 
 const ID = "1a2b3c4d-0000-4000-8000-000000000001";
 const LUIS = { handle: "luis_p", nombre: "Luis Pérez" };
@@ -104,4 +106,27 @@ test("desde el enlace de un QR llega con la persona y el monto elegidos", async 
   await expect(page.getByText("Paso 2 de 3")).toBeVisible();
   await expect(page.getByText("Carla Mendoza")).toBeVisible();
   await expect(page.getByLabel("¿Cuánto le envías?")).toHaveValue("5");
+});
+
+test("enviar firmando con la passkey: la firma llega al backend y se ve el recibo", async ({ page, context }) => {
+  await entrar(context);
+  const passkey = await conPasskey(page);
+  await preparar(page);
+  const pedido = passkey.pedido();
+  // Esta ruta se registra después: responde en lugar de la de preparar().
+  await page.route("**/api/pagos/preparar", (route) => route.fulfill({ json: { id: ID, estado: "pending", passkey: pedido } }));
+  let asercion: { authenticatorData: string; clientDataJSON: string; signature: string } | null = null;
+  await page.route("**/api/pagos/enviar", async (route) => {
+    asercion = route.request().postDataJSON().asercion;
+    await route.fulfill({ json: { id: ID, estado: "confirmed", hash: "abc", link: "https://ejemplo.test/tx/abc" } });
+  });
+  await page.route("**/api/usuarios/buscar?handle=luis_p", (route) => route.fulfill({ json: { usuario: { ...LUIS, esTuyo: false } } }));
+  await page.goto("/app/enviar?a=luis_p&monto=10");
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByRole("button", { name: "Enviar $ 10,00" }).click();
+
+  await expect(page.getByRole("heading", { name: "Enviaste $ 10,00" })).toBeVisible();
+  expect(await passkey.firmas()).toBe(1);
+  expect(asercion).not.toBeNull();
+  expect(passkey.verificar(asercion!)).toBe(true);
 });
