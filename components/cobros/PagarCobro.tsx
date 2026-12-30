@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui";
 import { api } from "@/lib/comun/cliente";
-import { cierreDeCobro, montoDeCobro, type Cobro } from "@/lib/cobros/cobro";
+import { cierreDeCobro, montoDeCobro, plazoDeCobro, type Cobro } from "@/lib/cobros/cobro";
 import { stroopsATexto, textoAStroops } from "@/lib/pagos/montos";
 import { pagarConPasskey, useSeguirEnvio, type Envio, type EnvioPreparado } from "@/lib/pagos/pagar";
 import { ingresarYVolver, registroYVolver } from "@/lib/sesion/volver";
@@ -47,6 +47,7 @@ export default function PagarCobro() {
   }
 
   const cierre = cierreDeCobro(cobro);
+  const plazo = plazoDeCobro(cobro, new Date());
   return (
     <Tarjeta>
       <p className="text-ink/70">
@@ -57,6 +58,7 @@ export default function PagarCobro() {
       ) : (
         <>
           {cobro.stroops !== null && <p className="mt-4 font-display text-5xl font-bold tabular-nums text-ink">{t(montoDeCobro(cobro))}</p>}
+          {plazo && <p className="mt-2 text-sm text-ink/60">{t(plazo)}</p>}
           <div className="mt-8">
             <Accion cobro={cobro} codigo={codigo} sesion={sesion} />
           </div>

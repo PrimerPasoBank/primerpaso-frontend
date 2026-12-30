@@ -26,6 +26,7 @@ test("sin sesión: muestra quién cobra y cuánto, y lleva a ingresar volviendo 
   await expect(page.getByRole("heading", { name: "Almuerzo del viernes" })).toBeVisible();
   await expect(page.getByText("$ 25,50")).toBeVisible();
   await expect(page.getByText("Ana Rojas")).toBeVisible();
+  await expect(page.getByText(/^Puedes pagarlo durante (24 h|23 h \d+ min) más\.$/)).toBeVisible();
   await sinDesborde(page);
   await page.screenshot({ path: info.outputPath("pagar.png"), fullPage: true });
 

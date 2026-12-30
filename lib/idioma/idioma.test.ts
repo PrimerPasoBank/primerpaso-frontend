@@ -91,6 +91,7 @@ describe("resumen de Cobrar", () => {
     expect(en("Escanea para pagar")).toBe("Scan to pay");
     expect(en("Crear mi cuenta y pagar")).toBe("Create my account and pay");
     expect(en("Cobra el almuerzo a tus compañeros")).toBe("Collect lunch money from your classmates");
+    expect(en("Puedes pagarlo durante 5 h más.")).toBe("You can pay it for 5 h more.");
   });
 });
 

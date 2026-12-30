@@ -134,3 +134,10 @@ export function cierreDeCobro(c: Pick<Cobro, "estado" | "cobrador">): { titulo: 
       return null;
   }
 }
+
+/** Cuánto tiempo queda para pagar, para quien abre el enlace. Null si el cobro ya no se puede pagar. */
+export function plazoDeCobro(c: Pick<Cobro, "estado" | "vence">, ahora: Date): string | null {
+  if (c.estado !== "abierto") return null;
+  const falta = restante(new Date(c.vence).getTime() - ahora.getTime());
+  return falta ? `Puedes pagarlo durante ${falta} más.` : null;
+}

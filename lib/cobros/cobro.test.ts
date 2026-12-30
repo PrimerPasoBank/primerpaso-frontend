@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cierreDeCobro, enlaceDeCobro, enlaceWhatsApp, etiquetaDeEstado, mensajeParaCompartir, montoDeCobro, paraRepetir, resumenParaVer, separarCobros } from "@/lib/cobros/cobro";
+import { cierreDeCobro, enlaceDeCobro, plazoDeCobro, enlaceWhatsApp, etiquetaDeEstado, mensajeParaCompartir, montoDeCobro, paraRepetir, resumenParaVer, separarCobros } from "@/lib/cobros/cobro";
 import type { EstadoCobro } from "@/lib/cobros/cobro";
 
 const AHORA = new Date("2026-12-01T12:00:00Z");
@@ -127,5 +127,15 @@ describe("cobro que ya no se puede pagar", () => {
 
   it("un cobro abierto no tiene cierre", () => {
     expect(cierreDeCobro({ estado: "abierto", cobrador })).toBeNull();
+  });
+
+  it("dice cuánto tiempo queda para pagar un cobro abierto", () => {
+    expect(plazoDeCobro({ estado: "abierto", vence: en(3) }, AHORA)).toBe("Puedes pagarlo durante 3 h más.");
+    expect(plazoDeCobro({ estado: "abierto", vence: en(30) }, AHORA)).toBe("Puedes pagarlo durante 30 h más.");
+  });
+
+  it("sin plazo si ya venció o no está abierto", () => {
+    expect(plazoDeCobro({ estado: "abierto", vence: en(-1) }, AHORA)).toBeNull();
+    expect(plazoDeCobro({ estado: "pagado", vence: en(3) }, AHORA)).toBeNull();
   });
 });
