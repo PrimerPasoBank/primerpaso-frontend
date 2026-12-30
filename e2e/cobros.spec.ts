@@ -137,3 +137,15 @@ test("sin cuenta: un solo paso explica cómo abrirla y el registro vuelve al cob
   await expect(page.getByText("Al terminar vuelves al cobro para pagarlo.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Ya tengo cuenta" })).toHaveAttribute("href", "/ingresar?volver=%2Fpagar%2FAbcdefgh23");
 });
+
+test("el enlace de un cobro trae su vista previa para WhatsApp; uno que no existe, una general", async ({ request }) => {
+  const whatsapp = { "user-agent": "WhatsApp/2.24.1 A" };
+  const html = await (await request.get("/pagar/Vistapre23", { headers: whatsapp })).text();
+  const cabeza = html.slice(0, html.indexOf("</head>"));
+  expect(cabeza).toContain('<meta property="og:title" content="Ana Rojas te cobra $ 25,50"/>');
+  expect(cabeza).toContain('<meta property="og:description" content="Almuerzo del viernes. Págalo con tu cuenta de PrimerPaso, sin costo."/>');
+  expect(cabeza).toContain('<meta name="robots" content="noindex, nofollow"/>');
+
+  const otro = await (await request.get("/pagar/Noexiste23", { headers: whatsapp })).text();
+  expect(otro.slice(0, otro.indexOf("</head>"))).toContain('<meta property="og:title" content="Pagar un cobro"/>');
+});

@@ -1,17 +1,30 @@
 // Página pública de un cobro (/pagar/<codigo>): la abre el enlace o el QR.
-// El código se lee en el navegador; el armazón se prerenderiza.
+// El código se lee en el navegador; el armazón (logo e indicador de carga) se
+// prerenderiza. Los metadatos (la vista previa en WhatsApp) se arman en el
+// servidor con el código de cada pedido.
 import { Suspense } from "react";
+import type { Metadata } from "next";
+import { connection } from "next/server";
 import Link from "next/link";
 import Logo from "@/components/comun/Logo";
 import { Spinner } from "@/components/comun/ui";
 import PagarCobro from "@/components/cobros/PagarCobro";
 import { MARCA } from "@/lib/negocio/marca";
+import { metadatosDeCobro } from "@/lib/cobros/vista-previa";
+import { cobroParaVistaPrevia } from "@/lib/cobros/vista-previa-servidor";
 
-export const metadata = {
-  title: `Pagar · ${MARCA}`,
-  // Cada cobro es privado entre dos personas: no se indexa.
-  robots: { index: false, follow: false },
-};
+type Props = { params: Promise<{ codigo: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  return metadatosDeCobro(await cobroParaVistaPrevia((await params).codigo));
+}
+
+// Los metadatos dependen del pedido: este marcador le dice a Next que lo que
+// está dentro del Suspense se arma al pedir la página, a propósito.
+async function AlPedir({ children }: { children: React.ReactNode }) {
+  await connection();
+  return children;
+}
 
 export default function Pagina() {
   return (
@@ -27,7 +40,9 @@ export default function Pagina() {
             </div>
           }
         >
-          <PagarCobro />
+          <AlPedir>
+            <PagarCobro />
+          </AlPedir>
         </Suspense>
       </div>
     </div>
