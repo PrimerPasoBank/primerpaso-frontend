@@ -84,5 +84,7 @@ describe("resumen de Cobrar", () => {
     expect([v.pagos, v.abiertos, v.porCobrar].map((x) => en(x!))).toEqual(["3 payments", "4 open requests", "$ 35,00 to collect"]);
     expect(en("Cobrado en {0}", { 0: "December 2026" })).toBe("Collected in December 2026");
     expect(en("1 cobro abierto")).toBe("1 open request");
+    expect(en("Usar este ejemplo")).toBe("Use this example");
+    expect(en("Cobra el almuerzo a tus compañeros")).toBe("Collect lunch money from your classmates");
   });
 });

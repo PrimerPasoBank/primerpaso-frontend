@@ -121,3 +121,16 @@ test("el resumen dice cuánto le pagaron en el mes y qué sigue abierto", async 
   await sinDesborde(page);
   await page.screenshot({ path: info.outputPath("resumen.png"), fullPage: true });
 });
+
+test("sin cobros, invita con un ejemplo que llena el formulario", async ({ page, context }) => {
+  await entrar(context);
+  await simular(page);
+  await page.goto("/app/cobrar");
+  const lista = page.getByRole("region", { name: "Tus cobros" });
+  await expect(lista.getByText("Cobra el almuerzo a tus compañeros")).toBeVisible();
+  await lista.getByRole("button", { name: "Usar este ejemplo" }).click();
+  await expect(page.getByLabel("¿Por qué cobras?")).toHaveValue("Almuerzo con compañeros");
+  await expect(page.getByLabel("Monto (opcional)")).toHaveValue("25");
+  await expect(page.getByLabel("¿Por qué cobras?")).toBeFocused();
+  await sinDesborde(page);
+});

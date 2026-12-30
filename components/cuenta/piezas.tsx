@@ -171,16 +171,30 @@ export function ListaMovimientos({ lista, onAbrir, resaltados, totales }: PropsL
  * Lista vacía: dice qué va a aparecer aquí y ofrece el primer paso, en vez
  * de dejar la pantalla en blanco.
  */
-export function Vacio({ titulo, texto, accion }: { titulo: string; texto: string; accion?: { href: string; txt: string } }) {
+/** Pantalla vacía que invita a actuar: un enlace (href) o un botón (onClick). */
+export function Vacio({
+  titulo,
+  texto,
+  accion,
+}: {
+  titulo: string;
+  texto: string;
+  accion?: { href: string; txt: string } | { onClick: () => void; txt: string };
+}) {
   const t = useT();
   return (
     <div className="py-6 text-center">
       <p className="font-semibold text-ink">{t(titulo)}</p>
       <p className="mx-auto mt-1 max-w-sm text-sm text-ink/60">{t(texto)}</p>
-      {accion && (
+      {accion && "href" in accion && (
         <Link href={accion.href} className="mt-3 inline-flex min-h-11 items-center font-semibold text-brandink underline underline-offset-2">
           {t(accion.txt)}
         </Link>
+      )}
+      {accion && "onClick" in accion && (
+        <button type="button" onClick={accion.onClick} className="mt-3 inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink hover:bg-cream">
+          {t(accion.txt)}
+        </button>
       )}
     </div>
   );

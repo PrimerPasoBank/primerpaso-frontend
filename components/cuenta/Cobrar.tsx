@@ -35,6 +35,8 @@ export default function Cobrar() {
   const [creado, setCreado] = useState<Cobro | null>(null);
   const [lista, setLista] = useState<CobroPropio[] | null>(() => enCache<{ cobros: CobroPropio[] }>("/api/cobros")?.cobros ?? null);
   const [errorLista, setErrorLista] = useState("");
+  // Lo escrito en el formulario: también lo llenan "Cobrar de nuevo" y el ejemplo.
+  const [borrador, setBorrador] = useState<Plantilla>({ concepto: "", monto: "" });
   const [resumen, setResumen] = useState<Resumen | null>(() => enCache<{ resumen: Resumen }>("/api/cobros/resumen")?.resumen ?? null);
 
   const cargar = useCallback(async () => {
@@ -59,9 +61,12 @@ export default function Cobrar() {
             <Compartir cobro={creado} onOtro={() => setCreado(null)} />
           ) : (
             <NuevoCobro
+              borrador={borrador}
+              onBorrador={setBorrador}
               plantillas={paraRepetir(lista ?? [])}
               onCreado={(c) => {
                 setCreado(c);
+                setBorrador({ concepto: "", monto: "" });
                 void cargar();
               }}
             />
@@ -84,7 +89,19 @@ export default function Cobrar() {
               </div>
             )}
             {lista?.length === 0 && (
-              <Vacio titulo={t("Todavía no creaste cobros")} texto={t("Crea uno con el formulario y comparte el link o el QR. Aquí verás si ya te pagaron.")} />
+              <Vacio
+                titulo="Cobra el almuerzo a tus compañeros"
+                texto="Crea un cobro, compártelo por WhatsApp y cada uno paga desde su celular. Aquí verás quién ya te pagó."
+                accion={{
+                  txt: "Usar este ejemplo",
+                  onClick: () => {
+                    setCreado(null);
+                    setBorrador({ ...EJEMPLO, concepto: t(EJEMPLO.concepto) });
+                    // Después de que el formulario se vea con el ejemplo.
+                    requestAnimationFrame(() => document.getElementById("concepto")?.focus());
+                  },
+                }}
+              />
             )}
             {lista && lista.length > 0 && <ListaCobros lista={lista} onCambio={cargar} />}
           </section>
@@ -94,10 +111,16 @@ export default function Cobrar() {
   );
 }
 
-function NuevoCobro({ plantillas, onCreado }: { plantillas: Plantilla[]; onCreado: (c: Cobro) => void }) {
+/** El ejemplo del estado vacío: un cobro que cualquiera reconoce. */
+const EJEMPLO: Plantilla = { concepto: "Almuerzo con compañeros", monto: "25" };
+
+type PropsNuevo = { borrador: Plantilla; onBorrador: (b: Plantilla) => void; plantillas: Plantilla[]; onCreado: (c: Cobro) => void };
+
+function NuevoCobro({ borrador, onBorrador, plantillas, onCreado }: PropsNuevo) {
   const t = useT();
-  const [concepto, setConcepto] = useState("");
-  const [monto, setMonto] = useState("");
+  const { concepto, monto } = borrador;
+  const setConcepto = (v: string) => onBorrador({ ...borrador, concepto: v });
+  const setMonto = (v: string) => onBorrador({ ...borrador, monto: v });
   const [dias, setDias] = useState<number>(7);
   const [error, setError] = useState("");
   const [ocupado, setOcupado] = useState(false);
@@ -129,10 +152,7 @@ function NuevoCobro({ plantillas, onCreado }: { plantillas: Plantilla[]; onCread
               <button
                 key={`${p.concepto}|${p.monto}`}
                 type="button"
-                onClick={() => {
-                  setConcepto(p.concepto);
-                  setMonto(p.monto);
-                }}
+                onClick={() => onBorrador(p)}
                 className="min-h-10 max-w-full truncate rounded-full border border-line bg-white px-3 text-sm font-semibold text-ink hover:bg-cream"
               >
                 {t(p.concepto)} · {p.monto ? `$ ${p.monto}` : t("Monto libre")}
