@@ -94,6 +94,7 @@ describe("resumen de Cobrar", () => {
     expect(en("Puedes pagarlo durante 5 h más.")).toBe("You can pay it for 5 h more.");
     expect(en("Abierto · vence en 2 días 3 h")).toBe("Open · expires in 2 days 3 h");
     expect(en("Puedes pagarlo durante 7 días más.")).toBe("You can pay it for 7 days more.");
+    expect([en("Enviaste"), en("Recibiste"), en("Hecho con PrimerPaso")]).toEqual(["You sent", "You received", "Made with PrimerPaso"]);
   });
 });
 
