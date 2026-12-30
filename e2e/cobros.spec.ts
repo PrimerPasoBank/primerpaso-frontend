@@ -126,3 +126,14 @@ test("con sesión: paga el cobro firmando con la passkey y ve a quién le pagó"
   await sinDesborde(page);
   await page.screenshot({ path: info.outputPath("pagado.png"), fullPage: true });
 });
+
+test("sin cuenta: un solo paso explica cómo abrirla y el registro vuelve al cobro", async ({ page }) => {
+  await simular(page, cobro());
+  await page.goto(`/pagar/${CODIGO}`);
+  const sinCuenta = page.getByRole("region", { name: "¿No tienes cuenta?" });
+  await expect(sinCuenta.getByText("Ábrela gratis con tu correo en un minuto. Al terminar vuelves aquí para pagar.")).toBeVisible();
+  await sinCuenta.getByRole("link", { name: "Crear mi cuenta y pagar" }).click();
+  await expect(page).toHaveURL(/\/registro\?volver=%2Fpagar%2FAbcdefgh23$/);
+  await expect(page.getByText("Al terminar vuelves al cobro para pagarlo.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ya tengo cuenta" })).toHaveAttribute("href", "/ingresar?volver=%2Fpagar%2FAbcdefgh23");
+});

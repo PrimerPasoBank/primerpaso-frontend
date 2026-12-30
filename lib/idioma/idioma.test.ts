@@ -89,6 +89,7 @@ describe("resumen de Cobrar", () => {
     expect([en("Abiertos"), en("Anteriores")]).toEqual(["Open", "Past"]);
     expect(en("QR para pagar “{0}”: {1}", { 0: "Fotocopias", 1: "https://x/pagar/A" })).toBe("QR to pay “Fotocopias”: https://x/pagar/A");
     expect(en("Escanea para pagar")).toBe("Scan to pay");
+    expect(en("Crear mi cuenta y pagar")).toBe("Create my account and pay");
     expect(en("Cobra el almuerzo a tus compañeros")).toBe("Collect lunch money from your classmates");
   });
 });

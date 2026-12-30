@@ -11,7 +11,7 @@ import { api } from "@/lib/comun/cliente";
 import { cierreDeCobro, montoDeCobro, type Cobro } from "@/lib/cobros/cobro";
 import { stroopsATexto, textoAStroops } from "@/lib/pagos/montos";
 import { pagarConPasskey, useSeguirEnvio, type Envio, type EnvioPreparado } from "@/lib/pagos/pagar";
-import { ingresarYVolver } from "@/lib/sesion/volver";
+import { ingresarYVolver, registroYVolver } from "@/lib/sesion/volver";
 
 type Sesion = { id: string; handle: string | null; esStaff: boolean; pasoPendiente: string | null } | null;
 
@@ -102,14 +102,22 @@ function Accion({ cobro, codigo, sesion }: { cobro: Cobro; codigo: string; sesio
           href={ingresarYVolver(`/pagar/${codigo}`)}
           className="flex min-h-12 items-center justify-center rounded-full bg-brandink px-5 font-semibold text-white hover:opacity-90"
         >{t("Ingresar para pagar")}</Link>
-        <p className="text-sm text-ink/60">{t("¿No tienes cuenta?")}{" "}<Link href="/registro" className="font-semibold text-brandink">{t("Ábrela en un minuto")}</Link>{t(", sin costo.")}</p>
+        <section aria-labelledby="sin-cuenta" className="rounded-2xl border border-line p-4 text-left">
+          <h2 id="sin-cuenta" className="font-semibold text-ink">
+            {t("¿No tienes cuenta?")}
+          </h2>
+          <p className="mt-1 text-sm text-ink/70">{t("Ábrela gratis con tu correo en un minuto. Al terminar vuelves aquí para pagar.")}</p>
+          <Link href={registroYVolver(`/pagar/${codigo}`)} className="mt-3 inline-flex min-h-11 items-center font-semibold text-brandink underline underline-offset-2">
+            {t("Crear mi cuenta y pagar")}
+          </Link>
+        </section>
       </div>
     );
   }
   if (sesion.esStaff) return <Alerta>{t("Las cuentas del equipo no pagan cobros. Ingresa con tu cuenta de cliente.")}</Alerta>;
   if (sesion.pasoPendiente) {
     return (
-      <Link href="/registro" className="flex min-h-12 items-center justify-center rounded-full bg-brandink px-5 font-semibold text-white">{t("Termina de abrir tu cuenta para pagar")}</Link>
+      <Link href={registroYVolver(`/pagar/${codigo}`)} className="flex min-h-12 items-center justify-center rounded-full bg-brandink px-5 font-semibold text-white">{t("Termina de abrir tu cuenta para pagar")}</Link>
     );
   }
   if (sesion.handle === cobro.cobrador.handle) return <Alerta>{t("Este cobro es tuyo. Compártelo con quien te tiene que pagar.")}</Alerta>;
