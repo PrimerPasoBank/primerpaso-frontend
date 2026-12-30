@@ -59,3 +59,11 @@ describe("Movimientos en inglés", () => {
     expect(en("Descargaste 4 movimientos de December 2026.")).toBe("You downloaded 4 transactions from December 2026.");
   });
 });
+
+describe("avisos de cobros", () => {
+  it("el aviso de un cobro pagado se lee en inglés", async () => {
+    const { textoAviso } = await import("@/lib/creditos/avisos");
+    const aviso = textoAviso({ type: "request_paid", payload: { de: "Luis Pérez", stroops: "255000000", concepto: "Fotocopias del parcial" } });
+    expect(en(aviso)).toBe("Luis Pérez paid you $ 25,50 for “Fotocopias del parcial”.");
+  });
+});

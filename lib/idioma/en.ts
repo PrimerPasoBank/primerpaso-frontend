@@ -904,6 +904,7 @@ export const EN: Record<string, string> = {
   "Tu solicitud fue rechazada.{0} Puedes enviar una nueva.": "Your application was rejected.{0} You can send a new one.",
   "Tu crédito #{0} no se pagó a tiempo y se cobró lo que debías de la garantía. El resto volvió a la cuenta de quien la puso.": "Your loan #{0} wasn't paid on time and what you owed was taken from the collateral. The rest went back to the account of whoever put it up.",
   "{0} te envió {1}.": "{0} sent you {1}.",
+  "{0} te pagó “{1}”: {2}.": "{0} paid you {2} for “{1}”.",
   "Tu cuenta está en revisión: por ahora no puedes enviar ni cobrar. Tu dinero sigue en tu cuenta. Escríbenos a soporte para resolverlo.": "Your account is under review: for now you can't send or request money. Your money stays in your account. Write to support to resolve it.",
   "Tu cuenta ya está activa otra vez. Puedes enviar y cobrar como siempre.": "Your account is active again. You can send and request as usual.",
   "{0} te invitó a la familia {1}. Acepta o rechaza en Familia.": "{0} invited you to the family {1}. Accept or decline in Family.",
