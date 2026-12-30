@@ -53,7 +53,8 @@ function porPatron(texto: string): string | undefined {
   for (const { clave, huecos, patron } of PATRONES) {
     const hallado = patron.exec(texto);
     if (!hallado) continue;
-    return huecos.reduce((s, hueco, i) => s.replace(hueco, () => EN[hallado[i + 1]] ?? hallado[i + 1]), EN[clave]);
+    // Un hueco también puede ser un texto armado ("2 días 3 h"): es más corto, así que esto termina.
+    return huecos.reduce((s, hueco, i) => s.replace(hueco, () => EN[hallado[i + 1]] ?? porPatron(hallado[i + 1]) ?? hallado[i + 1]), EN[clave]);
   }
 }
 
