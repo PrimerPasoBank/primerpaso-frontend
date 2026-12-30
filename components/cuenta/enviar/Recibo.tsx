@@ -1,5 +1,6 @@
 "use client";
 // Después de enviar: el recibo (monto, a quién, fecha y código), compartirlo
+// como imagen (o como texto si el teléfono no comparte archivos)
 // y volver a enviarle a la misma persona. Si la red tarda, se explica qué
 // pasa y se sigue preguntando sin que la persona repita el envío.
 import { useEffect, useState } from "react";
@@ -9,6 +10,7 @@ import { api, copiar } from "@/lib/comun/cliente";
 import { fechaCompleta } from "@/lib/comun/tiempo";
 import { dinero } from "@/lib/pagos/montos";
 import { textoDeRecibo, type ReciboEnvio } from "@/lib/pagos/enviar";
+import { contenidoDeImagen, nombreDeArchivo, reciboComoArchivo } from "@/lib/pagos/recibo-imagen";
 import type { Envio } from "@/lib/pagos/pagar";
 import type { Contacto } from "@/components/cuenta/enviar/ElegirPersona";
 import { useT } from "@/lib/idioma/idioma";
@@ -26,6 +28,11 @@ function useRecibo(envio: Envio) {
   return recibo;
 }
 
+function imagenDelRecibo(recibo: ReciboEnvio, t: (x: string) => string): Promise<File> {
+  const fuente = getComputedStyle(document.body).fontFamily || undefined;
+  return reciboComoArchivo(contenidoDeImagen(recibo, fechaCompleta(recibo.fecha), t), nombreDeArchivo(recibo), fuente);
+}
+
 function Compartir({ recibo }: { recibo: ReciboEnvio }) {
   const t = useT();
   const [hecho, setHecho] = useState("");
@@ -35,9 +42,16 @@ function Compartir({ recibo }: { recibo: ReciboEnvio }) {
       .split("\n")
       .map((linea) => t(linea))
       .join("\n");
+    const titulo = t("Recibo {0}", { 0: recibo.codigo });
     try {
       if (typeof navigator !== "undefined" && "share" in navigator) {
-        await navigator.share({ title: t("Recibo {0}", { 0: recibo.codigo }), text: texto });
+        // Con imagen si el teléfono puede compartir archivos; si no, solo el texto.
+        const imagen = await imagenDelRecibo(recibo, t).catch(() => null);
+        if (imagen && navigator.canShare?.({ files: [imagen] })) {
+          await navigator.share({ title: titulo, text: texto, files: [imagen] });
+        } else {
+          await navigator.share({ title: titulo, text: texto });
+        }
         return;
       }
       setHecho(t((await copiar(texto)) ? "Recibo copiado" : "No se pudo copiar"));
