@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enlaceDeCobro, enlaceWhatsApp, etiquetaDeEstado, mensajeParaCompartir, montoDeCobro, paraRepetir, resumenParaVer, separarCobros } from "@/lib/cobros/cobro";
+import { cierreDeCobro, enlaceDeCobro, enlaceWhatsApp, etiquetaDeEstado, mensajeParaCompartir, montoDeCobro, paraRepetir, resumenParaVer, separarCobros } from "@/lib/cobros/cobro";
 import type { EstadoCobro } from "@/lib/cobros/cobro";
 
 const AHORA = new Date("2026-12-01T12:00:00Z");
@@ -109,5 +109,23 @@ describe("lista de cobros", () => {
     expect(abiertos.map((x) => x.codigo)).toEqual(["a", "d"]);
     // Un abierto al que se le pasó la hora ya es anterior, aunque la API aún diga "abierto".
     expect(anteriores.map((x) => x.codigo)).toEqual(["b", "c", "e"]);
+  });
+});
+
+describe("cobro que ya no se puede pagar", () => {
+  const cobrador = { nombre: "Ana Rojas", handle: "ana" };
+
+  it("cada estado tiene un título y dice qué hacer, con el nombre de quien cobra", () => {
+    expect(cierreDeCobro({ estado: "pagado", cobrador })).toEqual({ titulo: "Este cobro ya está pagado", texto: "Si lo pagaste tú, lo ves en tus movimientos." });
+    expect(cierreDeCobro({ estado: "vencido", cobrador })).toEqual({ titulo: "Este cobro venció", texto: "Pídele a Ana Rojas un cobro nuevo. No se movió dinero." });
+    expect(cierreDeCobro({ estado: "cancelado", cobrador })).toEqual({
+      titulo: "Este cobro fue cancelado",
+      texto: "Ana Rojas lo canceló. Si todavía le debes, pídele uno nuevo.",
+    });
+    expect(cierreDeCobro({ estado: "rechazado", cobrador })?.texto).toBe("Rechazaste este pedido. Si cambiaste de idea, envía el dinero desde Enviar.");
+  });
+
+  it("un cobro abierto no tiene cierre", () => {
+    expect(cierreDeCobro({ estado: "abierto", cobrador })).toBeNull();
   });
 });

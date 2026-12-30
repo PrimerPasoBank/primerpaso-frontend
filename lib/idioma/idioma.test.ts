@@ -92,3 +92,13 @@ describe("resumen de Cobrar", () => {
     expect(en("Cobra el almuerzo a tus compañeros")).toBe("Collect lunch money from your classmates");
   });
 });
+
+describe("página pública de un cobro cerrado", () => {
+  it("el título y el siguiente paso se leen en inglés, con el nombre de quien cobra", async () => {
+    const { cierreDeCobro } = await import("@/lib/cobros/cobro");
+    const c = cierreDeCobro({ estado: "vencido", cobrador: { nombre: "Ana Rojas", handle: "ana" } })!;
+    expect([en(c.titulo), en(c.texto)]).toEqual(["This request expired", "Ask Ana Rojas for a new request. No money was moved."]);
+    const cancelado = cierreDeCobro({ estado: "cancelado", cobrador: { nombre: "Ana Rojas", handle: "ana" } })!;
+    expect(en(cancelado.texto)).toBe("Ana Rojas cancelled it. If you still owe them, ask for a new one.");
+  });
+});

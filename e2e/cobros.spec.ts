@@ -33,11 +33,32 @@ test("sin sesión: muestra quién cobra y cuánto, y lleva a ingresar volviendo 
   await expect(page).toHaveURL(/\/ingresar\?volver=%2Fpagar%2FAbcdefgh23$/);
 });
 
-test("un cobro pagado o vencido explica por qué no se paga", async ({ page }) => {
+test("un cobro pagado dice que ya está pagado y dónde verlo, sin botón para pagar", async ({ page }) => {
   await simular(page, cobro({ estado: "pagado" }));
   await page.goto(`/pagar/${CODIGO}`);
-  await expect(page.getByText("Este cobro ya fue pagado.")).toBeVisible();
+  const estado = page.getByRole("status");
+  await expect(estado.getByRole("heading", { name: "Este cobro ya está pagado" })).toBeVisible();
+  await expect(estado.getByText("Si lo pagaste tú, lo ves en tus movimientos.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Ingresar para pagar" })).toHaveCount(0);
+});
+
+test("un cobro vencido dice a quién pedirle uno nuevo", async ({ page }, info) => {
+  await simular(page, cobro({ estado: "vencido", vence: new Date(Date.now() - 86_400_000).toISOString() }));
+  await page.goto(`/pagar/${CODIGO}`);
+  const estado = page.getByRole("status");
+  await expect(estado.getByRole("heading", { name: "Este cobro venció" })).toBeVisible();
+  await expect(estado.getByText("Pídele a Ana Rojas un cobro nuevo. No se movió dinero.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Pagar/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Ingresar para pagar" })).toHaveCount(0);
+  await sinDesborde(page);
+  await page.screenshot({ path: info.outputPath("vencido.png"), fullPage: true });
+});
+
+test("un cobro cancelado lo dice con el nombre de quien lo canceló", async ({ page }) => {
+  await simular(page, cobro({ estado: "cancelado" }));
+  await page.goto(`/pagar/${CODIGO}`);
+  await expect(page.getByRole("heading", { name: "Este cobro fue cancelado" })).toBeVisible();
+  await expect(page.getByText("Ana Rojas lo canceló. Si todavía le debes, pídele uno nuevo.")).toBeVisible();
 });
 
 test("un código que no existe muestra el error de la API", async ({ page }) => {

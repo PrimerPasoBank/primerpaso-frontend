@@ -8,19 +8,12 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui";
 import { api } from "@/lib/comun/cliente";
-import { montoDeCobro, type Cobro } from "@/lib/cobros/cobro";
+import { cierreDeCobro, montoDeCobro, type Cobro } from "@/lib/cobros/cobro";
 import { stroopsATexto, textoAStroops } from "@/lib/pagos/montos";
 import { pagarConPasskey, useSeguirEnvio, type Envio, type EnvioPreparado } from "@/lib/pagos/pagar";
 import { ingresarYVolver } from "@/lib/sesion/volver";
 
 type Sesion = { id: string; handle: string | null; esStaff: boolean; pasoPendiente: string | null } | null;
-
-const MOTIVO: Record<Exclude<Cobro["estado"], "abierto">, string> = {
-  pagado: "Este cobro ya fue pagado.",
-  cancelado: "Quien te cobra lo canceló.",
-  rechazado: "Rechazaste este pedido. Si cambiaste de idea, envía el dinero desde Enviar.",
-  vencido: "Este cobro venció. Pídele uno nuevo a quien te cobra.",
-};
 
 export default function PagarCobro() {
   const t = useT();
@@ -53,16 +46,46 @@ export default function PagarCobro() {
     );
   }
 
+  const cierre = cierreDeCobro(cobro);
   return (
     <Tarjeta>
       <p className="text-ink/70">
         <strong className="text-ink">{cobro.cobrador.nombre}</strong> <span className="text-ink/50">@{cobro.cobrador.handle}</span>{" "}{t("te cobra")}</p>
       <h1 className="mt-3 break-words font-display text-2xl font-bold text-ink">{t(cobro.concepto)}</h1>
-      {cobro.stroops !== null && <p className="mt-4 font-display text-5xl font-bold tabular-nums text-ink">{t(montoDeCobro(cobro))}</p>}
-      <div className="mt-8">
-        <Accion cobro={cobro} codigo={codigo} sesion={sesion} />
-      </div>
+      {cierre ? (
+        <Cerrado {...cierre} pagado={cobro.estado === "pagado"} />
+      ) : (
+        <>
+          {cobro.stroops !== null && <p className="mt-4 font-display text-5xl font-bold tabular-nums text-ink">{t(montoDeCobro(cobro))}</p>}
+          <div className="mt-8">
+            <Accion cobro={cobro} codigo={codigo} sesion={sesion} />
+          </div>
+        </>
+      )}
     </Tarjeta>
+  );
+}
+
+/** Un cobro que ya no se puede pagar: qué pasó y el siguiente paso, sin botón para pagar. */
+function Cerrado({ titulo, texto, pagado }: { titulo: string; texto: string; pagado: boolean }) {
+  const t = useT();
+  return (
+    <div role="status" className="mt-6 rounded-2xl bg-cream p-6">
+      <span
+        className={`mx-auto grid h-12 w-12 place-items-center rounded-full ${pagado ? "bg-lime/15 text-lime" : "bg-ink/5 text-ink/60"}`}
+        aria-hidden="true"
+      >
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          {pagado ? (
+            <path d="M5 12l5 5 9-9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          ) : (
+            <path d="M12 7v6m0 4h.01M12 3a9 9 0 110 18 9 9 0 010-18z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          )}
+        </svg>
+      </span>
+      <h2 className="mt-3 font-display text-xl font-bold text-ink">{t(titulo)}</h2>
+      <p className="mt-1 text-ink/70">{t(texto)}</p>
+    </div>
   );
 }
 
@@ -72,7 +95,6 @@ function Tarjeta({ children }: { children: React.ReactNode }) {
 
 function Accion({ cobro, codigo, sesion }: { cobro: Cobro; codigo: string; sesion: Sesion }) {
   const t = useT();
-  if (cobro.estado !== "abierto") return <Alerta>{t(MOTIVO[cobro.estado])}</Alerta>;
   if (!sesion) {
     return (
       <div className="space-y-3">

@@ -114,3 +114,23 @@ export function separarCobros<C extends Pick<Cobro, "estado" | "vence">>(lista: 
   const abierto = (c: C) => c.estado === "abierto" && new Date(c.vence) > ahora;
   return { abiertos: lista.filter(abierto), anteriores: lista.filter((c) => !abierto(c)) };
 }
+
+/**
+ * Qué ve quien abre un cobro que ya no se puede pagar: un título y el
+ * siguiente paso, con el nombre de quien cobra. null si sigue abierto.
+ */
+export function cierreDeCobro(c: Pick<Cobro, "estado" | "cobrador">): { titulo: string; texto: string } | null {
+  const quien = c.cobrador.nombre;
+  switch (c.estado) {
+    case "pagado":
+      return { titulo: "Este cobro ya está pagado", texto: "Si lo pagaste tú, lo ves en tus movimientos." };
+    case "vencido":
+      return { titulo: "Este cobro venció", texto: `Pídele a ${quien} un cobro nuevo. No se movió dinero.` };
+    case "cancelado":
+      return { titulo: "Este cobro fue cancelado", texto: `${quien} lo canceló. Si todavía le debes, pídele uno nuevo.` };
+    case "rechazado":
+      return { titulo: "Ya respondiste este pedido", texto: "Rechazaste este pedido. Si cambiaste de idea, envía el dinero desde Enviar." };
+    default:
+      return null;
+  }
+}
