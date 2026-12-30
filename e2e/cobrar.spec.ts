@@ -157,3 +157,32 @@ test("la lista separa lo abierto de lo anterior y cada estado se dice con texto"
   await expect(anteriores.getByRole("button")).toHaveCount(0);
   await sinDesborde(page);
 });
+
+test("el QR del cobro se imprime en un cartel de mostrador y su texto alternativo lleva el enlace", async ({ page, context }, info) => {
+  await entrar(context);
+  await page.addInitScript(() => {
+    window.print = () => document.body.setAttribute("data-impreso", "1");
+  });
+  await simular(page);
+  await page.goto("/app/cobrar");
+  await page.getByLabel("¿Por qué cobras?").fill("Fotocopias del parcial");
+  await page.getByLabel("Monto (opcional)").fill("3");
+  await page.getByRole("button", { name: "Crear cobro" }).click();
+
+  // En la pantalla, el QR dice a dónde lleva.
+  await expect(page.getByRole("img", { name: /^QR para pagar “Fotocopias del parcial”: http.*\/pagar\/Abcdefgh23$/ }).first()).toBeVisible();
+
+  await page.getByRole("button", { name: "Imprimir QR" }).click();
+  await expect(page.locator("body")).toHaveAttribute("data-impreso", "1");
+  await page.emulateMedia({ media: "print" });
+  const cartel = page.getByRole("region", { name: "Cartel para imprimir" });
+  await expect(cartel.getByText("Escanea para pagar")).toBeVisible();
+  await expect(cartel.getByText("Fotocopias del parcial", { exact: true })).toBeVisible();
+  await expect(cartel.getByText("$ 3,00")).toBeVisible();
+  await expect(cartel.getByText("Ana Rojas · @ana")).toBeVisible();
+  // Al imprimir solo sale el cartel.
+  await expect(page.getByRole("heading", { name: "Cobro listo" })).toBeHidden();
+  await page.screenshot({ path: info.outputPath("cartel.png"), fullPage: true });
+  await page.emulateMedia({ media: "screen" });
+  await expect(cartel).toBeHidden();
+});

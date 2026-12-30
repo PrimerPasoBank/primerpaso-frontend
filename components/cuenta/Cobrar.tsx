@@ -8,6 +8,7 @@ import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui
 import { BotonCopiar, Encabezado, Vacio } from "@/components/cuenta/piezas";
 import Confirmar from "@/components/comun/Confirmar";
 import ResumenCobros from "@/components/cuenta/cobros/ResumenCobros";
+import CartelCobro from "@/components/cuenta/cobros/CartelCobro";
 import { SECCIONES } from "@/lib/negocio/textos";
 import { api } from "@/lib/comun/cliente";
 import { consultar, enCache } from "@/lib/comun/consulta";
@@ -236,7 +237,7 @@ function Compartir({ cobro, onOtro }: { cobro: Cobro; onOtro: () => void }) {
       </p>
       <p className="mt-2 text-sm text-ink/60">{t("Muestra el QR para que lo escaneen con la cámara, o envía el enlace por WhatsApp. Te avisamos cuando te paguen.")}</p>
       <div className="mt-6 grid place-items-center rounded-2xl bg-cream p-6">
-        <QRCodeSVG value={url} size={200} marginSize={2} title={t("QR para pagar: {0}", { 0: cobro.concepto })} className="rounded-xl bg-white" />
+        <QRCodeSVG value={url} size={200} marginSize={2} title={t("QR para pagar “{0}”: {1}", { 0: t(cobro.concepto), 1: url })} className="rounded-xl bg-white" />
       </div>
       <p className="mt-4 break-all rounded-xl border border-line px-3 py-2 font-mono text-sm text-ink">{url}</p>
       <div className="mt-4 flex flex-wrap gap-2">
@@ -255,7 +256,11 @@ function Compartir({ cobro, onOtro }: { cobro: Cobro; onOtro: () => void }) {
             {compartido ? t("Enlace compartido") : t("Compartir enlace")}
           </Boton>
         )}
+        <Boton type="button" variant="secondary" className="min-h-11" onClick={() => window.print()}>
+          {t("Imprimir QR")}
+        </Boton>
       </div>
+      <CartelCobro cobro={cobro} url={url} />
       <Boton type="button" variant="ghost" className="mt-6 min-h-11 px-0" onClick={onOtro}>{t("Crear otro cobro")}</Boton>
     </div>
   );
