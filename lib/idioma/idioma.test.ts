@@ -67,3 +67,11 @@ describe("avisos de cobros", () => {
     expect(en(aviso)).toBe("Luis Pérez paid you $ 25,50 for “Fotocopias del parcial”.");
   });
 });
+
+describe("confirmar la cancelación de un cobro", () => {
+  it("el título con el concepto y los dos botones tienen su versión en inglés", () => {
+    expect(en("¿Cancelar el cobro “{0}”?", { 0: "Fotocopias" })).toBe("Cancel the request “Fotocopias”?");
+    expect(en("Sí, cancelar el cobro")).toBe("Yes, cancel the request");
+    expect(en("No, mantenerlo")).toBe("No, keep it");
+  });
+});

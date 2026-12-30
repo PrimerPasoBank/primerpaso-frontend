@@ -57,3 +57,39 @@ test("copiar el enlace muestra que se copió y después vuelve a ofrecer copiar"
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/pagar\/Abcdefgh23$/);
   await expect(page.getByRole("button", { name: "Copiar enlace" }).first()).toBeVisible({ timeout: 5_000 });
 });
+
+const sinDesborde = async (page: Page) =>
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+
+test("crear un cobro, compartirlo por WhatsApp y cancelarlo después de confirmar", async ({ page, context }, info) => {
+  await entrar(context);
+  const pedidos = await simular(page);
+  await page.goto("/app/cobrar");
+  await page.getByLabel("¿Por qué cobras?").fill("Fotocopias del parcial");
+  await page.getByLabel("Monto (opcional)").fill("12,5");
+  await page.getByText("1 día", { exact: true }).click();
+  await page.getByRole("button", { name: "Crear cobro" }).click();
+
+  await expect(page.getByRole("heading", { name: "Cobro listo" })).toBeVisible();
+  expect(pedidos.creados).toEqual([{ concepto: "Fotocopias del parcial", monto: "12,5", dias: 1 }]);
+  const whatsapp = page.getByRole("link", { name: /Enviar por WhatsApp/ });
+  const texto = decodeURIComponent(new URL((await whatsapp.getAttribute("href"))!).searchParams.get("text")!);
+  expect(texto).toMatch(/^Hola\. Te cobro «Fotocopias del parcial» por \$ 12,50\. Puedes pagarlo aquí, sin costo: http.*\/pagar\/Abcdefgh23$/);
+  await sinDesborde(page);
+  await page.screenshot({ path: info.outputPath("cobro-listo.png"), fullPage: true });
+
+  // Cancelar pide confirmación; "No" no cancela nada.
+  const lista = page.getByRole("region", { name: "Tus cobros" });
+  await lista.getByRole("button", { name: "Cancelar" }).click();
+  const dialogo = page.getByRole("dialog", { name: "¿Cancelar el cobro “Fotocopias del parcial”?" });
+  await expect(dialogo.getByText("Quien tenga el enlace o el QR ya no podrá pagarlo.")).toBeVisible();
+  await dialogo.getByRole("button", { name: "No, mantenerlo" }).click();
+  await expect(dialogo).toBeHidden();
+  expect(pedidos.cancelados).toEqual([]);
+
+  await lista.getByRole("button", { name: "Cancelar" }).click();
+  await dialogo.getByRole("button", { name: "Sí, cancelar el cobro" }).click();
+  await expect(dialogo).toBeHidden();
+  await expect(lista.getByText("Cancelado", { exact: true })).toBeVisible();
+  expect(pedidos.cancelados).toEqual([CODIGO]);
+});

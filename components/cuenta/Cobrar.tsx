@@ -6,6 +6,7 @@ import { useCallback, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui";
 import { BotonCopiar, Encabezado, Vacio } from "@/components/cuenta/piezas";
+import Confirmar from "@/components/comun/Confirmar";
 import { SECCIONES } from "@/lib/negocio/textos";
 import { api } from "@/lib/comun/cliente";
 import { consultar, enCache } from "@/lib/comun/consulta";
@@ -224,9 +225,9 @@ function ListaCobros({ lista, onCambio }: { lista: CobroPropio[]; onCambio: () =
                 {c.pagadoPor && t(" · pagó {0}", { 0: c.pagadoPor.nombre })}
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className={`rounded-full px-3 py-1 text-xs font-semibold ${TONOS[etiqueta.tono]}`}>{t(etiqueta.txt)}</span>
-              {etiqueta.tono === "brand" && <AccionesAbierto codigo={c.codigo} onCambio={onCambio} />}
+              {etiqueta.tono === "brand" && <AccionesAbierto cobro={c} onCambio={onCambio} />}
             </div>
           </li>
         );
@@ -235,38 +236,30 @@ function ListaCobros({ lista, onCambio }: { lista: CobroPropio[]; onCambio: () =
   );
 }
 
-function AccionesAbierto({ codigo, onCambio }: { codigo: string; onCambio: () => Promise<void> }) {
+function AccionesAbierto({ cobro, onCambio }: { cobro: CobroPropio; onCambio: () => Promise<void> }) {
   const t = useT();
   const [confirmar, setConfirmar] = useState(false);
-  const [error, setError] = useState("");
 
   async function cancelar() {
-    setError("");
-    try {
-      await api(`/api/cobros/${codigo}/cancelar`, {});
-      await onCambio();
-    } catch (e) {
-      setError((e as Error).message);
-      setConfirmar(false);
-    }
+    await api(`/api/cobros/${cobro.codigo}/cancelar`, {});
+    await onCambio();
   }
 
-  if (confirmar) {
-    return (
-      <span className="flex items-center gap-1">
-        <Boton type="button" variant="coral" className="min-h-10 px-3" onClick={() => void cancelar()}>{t("Sí, cancelar")}</Boton>
-        <Boton type="button" variant="ghost" className="min-h-10 px-2" onClick={() => setConfirmar(false)}>{t("No")}</Boton>
-      </span>
-    );
-  }
   return (
-    <span className="flex items-center gap-1">
-      <BotonCopiar texto={enlace(codigo)} listo="Enlace copiado">Copiar enlace</BotonCopiar>
-      <Boton type="button" variant="ghost" className="min-h-10 px-2" onClick={() => setConfirmar(true)}>{t("Cancelar")}</Boton>
-      {error && (
-        <span role="alert" className="text-xs font-semibold text-coral">
-          {t(error)}
-        </span>
+    <span className="flex flex-wrap items-center gap-1">
+      <BotonCopiar texto={enlace(cobro.codigo)} listo="Enlace copiado">Copiar enlace</BotonCopiar>
+      <Boton type="button" variant="ghost" className="min-h-10 px-2" onClick={() => setConfirmar(true)}>
+        {t("Cancelar")}
+      </Boton>
+      {confirmar && (
+        <Confirmar
+          titulo={t("¿Cancelar el cobro “{0}”?", { 0: t(cobro.concepto) })}
+          texto={t("Quien tenga el enlace o el QR ya no podrá pagarlo. No se puede deshacer.")}
+          confirmar={t("Sí, cancelar el cobro")}
+          mantener={t("No, mantenerlo")}
+          onConfirmar={cancelar}
+          onCerrar={() => setConfirmar(false)}
+        />
       )}
     </span>
   );
