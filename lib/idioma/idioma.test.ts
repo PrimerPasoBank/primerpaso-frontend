@@ -68,6 +68,20 @@ describe("avisos de cobros", () => {
   });
 });
 
+describe("avisos de familia", () => {
+  it("el rechazo con motivo, la administración y el límite se leen en inglés", async () => {
+    const { textoAviso } = await import("@/lib/creditos/avisos");
+    const rechazo = textoAviso({ type: "money_request_declined", payload: { nombre: "Ana Rojas", concepto: "Pasaje", motivo: "Ya te pasé ayer" } });
+    expect(en(rechazo)).toBe("Ana Rojas declined your request: Bus fare. Reason: Ya te pasé ayer.");
+    const admin = textoAviso({ type: "family_owner_changed", payload: { nombre: "Ana Rojas", familia: "Familia Rojas" } });
+    expect(en(admin)).toBe("Ana Rojas made you the admin of Familia Rojas. Now you invite, remove and set limits.");
+    const limite = textoAviso({ type: "family_limit_changed", payload: { nombre: "Ana Rojas", limite: "500000000" } });
+    expect(en(limite)).toBe("Ana Rojas set you a limit of $ 50,00 a month to request money in the family.");
+    const sinLimite = textoAviso({ type: "family_limit_changed", payload: { por: "ana", limite: null } });
+    expect(en(sinLimite)).toBe("@ana removed your limit: you can now request money in the family with no cap.");
+  });
+});
+
 describe("confirmar la cancelación de un cobro", () => {
   it("el título con el concepto y los dos botones tienen su versión en inglés", () => {
     expect(en("¿Cancelar el cobro “{0}”?", { 0: "Fotocopias" })).toBe("Cancel the request “Fotocopias”?");
