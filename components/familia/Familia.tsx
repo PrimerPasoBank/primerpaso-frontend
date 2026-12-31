@@ -80,7 +80,7 @@ export default function Familia() {
         (datos.familia ? (
           <ConFamilia familia={datos.familia} pedidos={pedidos} alCambiar={setDatos} recargar={cargar} />
         ) : (
-          <SinFamilia invitaciones={datos.invitaciones} alCambiar={setDatos} />
+          <SinFamilia invitaciones={datos.invitaciones} sugerido={datos.sugerido ?? ""} alCambiar={setDatos} />
         ))}
     </>
   );
@@ -104,9 +104,10 @@ function useAccion() {
   return { ocupado, error, correr };
 }
 
-function SinFamilia({ invitaciones, alCambiar }: { invitaciones: Invitacion[]; alCambiar: (f: MiFamilia) => void }) {
+function SinFamilia({ invitaciones, sugerido, alCambiar }: { invitaciones: Invitacion[]; sugerido: string; alCambiar: (f: MiFamilia) => void }) {
   const t = useT();
-  const [nombre, setNombre] = useState("");
+  // Se propone "Familia <apellido>"; la persona lo cambia si quiere.
+  const [nombre, setNombre] = useState(sugerido);
   const crear = useAccion();
   const responder = useAccion();
 

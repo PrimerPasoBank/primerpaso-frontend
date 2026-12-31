@@ -109,3 +109,19 @@ test("quien administra pasa la administración antes de poder salir", async ({ p
   await page.getByRole("button", { name: "Sí, salir" }).click();
   await expect(page.getByRole("heading", { name: "Crea tu familia" })).toBeVisible();
 });
+
+test("crear la familia trae el nombre sugerido con el apellido, y se puede cambiar", async ({ page }) => {
+  const estado: Estado = { miembros: null, sugerido: "Familia Rojas", pedidos: { recibidos: [], enviados: [] } };
+  let enviado = "";
+  await simularFamilia(page, estado);
+  page.on("request", (r) => {
+    if (r.url().endsWith("/api/familia") && r.method() === "POST") enviado = r.postDataJSON().nombre;
+  });
+  await page.goto("/app/familia");
+  const nombre = page.getByLabel("Nombre de la familia");
+  await expect(nombre).toHaveValue("Familia Rojas");
+  await nombre.fill("Los Rojas");
+  await page.getByRole("button", { name: "Crear familia" }).click();
+  await expect(page.getByRole("heading", { name: "Familia Rojas" })).toBeVisible();
+  expect(enviado).toBe("Los Rojas");
+});

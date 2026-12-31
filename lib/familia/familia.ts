@@ -14,7 +14,8 @@ export type MiembroFamilia = {
 };
 export type Familia = { id: string; nombre: string; creada: string; soyDueno: boolean; maximo: number; miembros: MiembroFamilia[] };
 export type Invitacion = { familiaId: string; nombre: string; invitadoPor: { nombre: string; handle: string | null } | null; creada: string };
-export type MiFamilia = { familia: Familia | null; invitaciones: Invitacion[] };
+/** `sugerido`: nombre para la familia que se propone al crearla ("Familia Rojas"), si no hay familia. */
+export type MiFamilia = { familia: Familia | null; invitaciones: Invitacion[]; sugerido?: string | null };
 
 export type EstadoPedido = "abierto" | "pagado" | "rechazado" | "cancelado" | "vencido";
 export type Pedido = {
