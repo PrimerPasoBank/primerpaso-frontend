@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   alSalir,
+  detalleDePedidoHecho,
   MOTIVOS_SUGERIDOS,
   motivoParaEnviar,
   aQuienPasar,
@@ -96,6 +97,14 @@ describe("pedidos", () => {
     expect(etiquetaDePedido(pedido(), AHORA)).toEqual({ txt: "Esperando · vence en 2 días", tono: "brand" });
     expect(etiquetaDePedido(pedido({ estado: "rechazado" }), AHORA).tono).toBe("coral");
     expect(etiquetaDePedido(pedido({ vence: "2026-11-30T00:00:00Z" }), AHORA).txt).toBe("Vencido");
+  });
+
+  it("lo que pedí dice a quién y, si lo rechazó con motivo, por qué", () => {
+    expect(detalleDePedidoHecho(pedido({ para: { nombre: "Carlos", handle: "carlos" } }))).toBe("A Carlos");
+    expect(detalleDePedidoHecho(pedido({ estado: "rechazado", motivo: "Ahora no puedo", para: { nombre: "Carlos", handle: "carlos" } }))).toBe(
+      "A Carlos · “Ahora no puedo”",
+    );
+    expect(detalleDePedidoHecho(pedido({ estado: "rechazado", motivo: null, para: { nombre: "Carlos", handle: "carlos" } }))).toBe("A Carlos");
   });
 
   it("por pagar: abiertos y sin vencer", () => {

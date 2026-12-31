@@ -477,6 +477,8 @@ export const EN: Record<string, string> = {
   "Lo lee {0} en su aviso.": "{0} reads it in their notice.",
   "Rechazar pedido": "Decline request",
   "Volver": "Back",
+  "A {0}": "To {0}",
+  "A {0} · “{1}”": "To {0} · “{1}”",
   "Sí, salir": "Yes, leave",
   "No, quedarme": "No, stay",
   "Salir de la familia": "Leave the family",

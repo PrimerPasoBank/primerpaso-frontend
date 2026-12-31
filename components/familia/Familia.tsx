@@ -14,6 +14,7 @@ import { useEnVivo } from "@/lib/comun/en-vivo";
 import {
   alSalir,
   aQuienPasar,
+  detalleDePedidoHecho,
   aQuienPedir,
   detalleDeMiembro,
   etiquetaDePedido,
@@ -437,7 +438,7 @@ function PedidosHechos({ lista }: { lista: Pedido[] }) {
             <li key={p.codigo} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-4">
               <div className="min-w-0">
                 <p className="truncate font-semibold text-ink">{t(p.concepto)}</p>
-                <p className="text-sm text-ink/60">A {p.para.nombre}</p>
+                <p className="text-sm text-ink/60">{t(detalleDePedidoHecho(p))}</p>
               </div>
               <div className="flex items-center gap-3">
                 <span className={`rounded-full px-3 py-1 text-xs font-semibold ${TONOS[e.tono]}`}>{t(e.txt)}</span>

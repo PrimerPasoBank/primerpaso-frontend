@@ -80,6 +80,10 @@ describe("avisos de familia", () => {
     const sinLimite = textoAviso({ type: "family_limit_changed", payload: { por: "ana", limite: null } });
     expect(en(sinLimite)).toBe("@ana removed your limit: you can now request money in the family with no cap.");
   });
+
+  it("lo que pedí, con el motivo del rechazo, se lee en inglés", () => {
+    expect(en("A Carlos · “Ahora no puedo”")).toBe("To Carlos · “I can't right now”");
+  });
 });
 
 describe("confirmar la cancelación de un cobro", () => {

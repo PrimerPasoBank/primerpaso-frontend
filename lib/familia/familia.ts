@@ -27,6 +27,8 @@ export type Pedido = {
   creado: string;
   de: { nombre: string; handle: string | null };
   para: { nombre: string; handle: string | null };
+  /** Lo que dijo quien lo rechazó, si dijo algo. */
+  motivo?: string | null;
 };
 export type MisPedidos = { recibidos: Pedido[]; enviados: Pedido[] };
 
@@ -99,4 +101,10 @@ export const MOTIVOS_SUGERIDOS = ["Ya te lo pasé en efectivo", "Ahora no puedo"
 export function motivoParaEnviar(texto: string): string | undefined {
   const limpio = texto.trim().slice(0, MAXIMO_MOTIVO);
   return limpio || undefined;
+}
+
+/** Segunda línea de un pedido que hice: a quién, y el motivo si me lo rechazaron. */
+export function detalleDePedidoHecho(p: Pick<Pedido, "para" | "estado" | "motivo">): string {
+  const a = `A ${p.para.nombre}`;
+  return p.estado === "rechazado" && p.motivo ? `${a} · “${p.motivo}”` : a;
 }
