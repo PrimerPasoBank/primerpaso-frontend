@@ -4,8 +4,9 @@ import { dinero } from "@/lib/pagos/montos";
 
 export type Aviso = { type: string; payload: Record<string, unknown> | null };
 
-/** "@carlos", o "Alguien" si no se sabe. */
-const quien = (h: unknown) => (typeof h === "string" && h ? `@${h}` : "Alguien");
+/** "Ana Rojas" si el aviso trae el nombre; si no, "@carlos", o "Alguien". */
+const quien = (h: unknown, nombre?: unknown) =>
+  typeof nombre === "string" && nombre.trim() ? nombre.trim() : typeof h === "string" && h ? `@${h}` : "Alguien";
 
 /** Monto del aviso: en stroops (texto) o, en los créditos, en dólares. */
 const monto = (stroops: unknown) => dinero(BigInt(String(stroops ?? 0)));
@@ -34,19 +35,19 @@ export function textoAviso(n: Aviso): string {
     case "account_unfrozen":
       return "Tu cuenta ya está activa otra vez. Puedes enviar y cobrar como siempre.";
     case "family_invited":
-      return `${quien(n.payload?.por)} te invitó a la familia ${String(n.payload?.familia ?? "")}. Acepta o rechaza en Familia.`;
+      return `${quien(n.payload?.por, n.payload?.nombre)} te invitó a la familia ${String(n.payload?.familia ?? "")}. Acepta o rechaza en Familia.`;
     case "family_joined":
-      return `${quien(n.payload?.quien)} se unió a tu familia.`;
+      return `${quien(n.payload?.quien, n.payload?.nombre)} se unió a tu familia.`;
     case "family_left":
-      return `${quien(n.payload?.quien)} salió de tu familia.`;
+      return `${quien(n.payload?.quien, n.payload?.nombre)} salió de tu familia.`;
     case "family_removed":
       return `Ya no estás en la familia ${String(n.payload?.familia ?? "")}. Puedes crear la tuya o aceptar otra invitación.`;
     case "money_requested":
-      return `${quien(n.payload?.por)} te pidió ${monto(n.payload?.stroops)}: ${String(n.payload?.concepto ?? "")}. Págalo o recházalo desde Inicio.`;
+      return `${quien(n.payload?.por, n.payload?.nombre)} te pidió ${monto(n.payload?.stroops)}: ${String(n.payload?.concepto ?? "")}. Págalo o recházalo desde Inicio.`;
     case "money_request_declined":
-      return `${quien(n.payload?.por)} rechazó tu pedido: ${String(n.payload?.concepto ?? "")}.`;
+      return `${quien(n.payload?.por, n.payload?.nombre)} rechazó tu pedido: ${String(n.payload?.concepto ?? "")}.`;
     case "guarantor_chosen":
-      return `${quien(n.payload?.por)} te eligió como garante de su crédito de ${montoUsd(n.payload?.monto)}. Míralo en Crédito, en Respaldos.`;
+      return `${quien(n.payload?.por, n.payload?.nombre)} te eligió como garante de su crédito de ${montoUsd(n.payload?.monto)}. Míralo en Crédito, en Respaldos.`;
     default:
       return "Tienes una novedad. Revísala en Inicio.";
   }

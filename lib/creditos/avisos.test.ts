@@ -53,6 +53,16 @@ describe("textos de los avisos", () => {
     expect(textoAviso({ type: "money_request_declined", payload: { por: "ana", concepto: "Pasaje" } })).toBe("@ana rechazó tu pedido: Pasaje.");
   });
 
+  it("usa el nombre de la persona cuando el aviso lo trae", () => {
+    expect(textoAviso({ type: "family_invited", payload: { por: "ana", nombre: "Ana Rojas", familia: "Rojas" } })).toBe(
+      "Ana Rojas te invitó a la familia Rojas. Acepta o rechaza en Familia.",
+    );
+    expect(textoAviso({ type: "family_joined", payload: { quien: "carlos", nombre: "Carlos Paz" } })).toBe("Carlos Paz se unió a tu familia.");
+    expect(textoAviso({ type: "money_requested", payload: { por: "carlos", nombre: "  ", stroops: "500000000", concepto: "Pasaje" } })).toMatch(
+      /^@carlos te pidió/,
+    );
+  });
+
   it("avisa al familiar elegido como garante, con el monto y dónde verlo", () => {
     expect(textoAviso({ type: "guarantor_chosen", payload: { por: "carlos", monto: 900 } })).toBe(
       "@carlos te eligió como garante de su crédito de $ 900,00. Míralo en Crédito, en Respaldos.",
