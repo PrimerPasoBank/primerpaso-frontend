@@ -83,6 +83,12 @@ async function simularFamilia(page: Page, estado: Estado) {
     }
     if (ruta === "/api/familia") return responder(route, vista());
     if (ruta === "/api/familia/pedidos") return responder(route, estado.pedidos);
+    const miembro = ruta.match(/^\/api\/familia\/miembros\/([\w-]+)$/);
+    if (miembro && req.method() === "PUT" && estado.miembros) {
+      const stroops = datos.limite === null ? null : String(Math.round(Number(String(datos.limite).replace(",", ".")) * 1e7));
+      estado.miembros = estado.miembros.map((m) => (m.id === miembro[1] ? { ...m, limite: stroops, usado: stroops ? (m.usado ?? "0") : null } : m));
+      return responder(route, vista());
+    }
     if (ruta === "/api/familia/administracion" && estado.miembros) {
       estado.miembros = estado.miembros.map((m) => ({ ...m, rol: m.id === datos.perfilId ? "dueno" : "miembro" }));
       return responder(route, vista());
@@ -174,4 +180,25 @@ test("rechazar sin motivo no manda motivo", async ({ page }) => {
   await page.getByRole("dialog").getByRole("button", { name: "Rechazar pedido" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   expect(estado.rechazos).toEqual([{ codigo: "Pedido0001", motivo: undefined }]);
+});
+
+test("quien administra pone un límite, ve lo usado y lo quita", async ({ page }, info) => {
+  const estado = nuevo({ miembros: [yo(), carlos({ usado: "120000000" })] });
+  await simularFamilia(page, estado);
+  await page.goto("/app/familia");
+  await page.getByRole("button", { name: "Límite para pedir de Carlos Rojas" }).click();
+  const form = page.getByRole("form", { name: "Límite para pedir de Carlos Rojas" });
+  await form.getByLabel("¿Cuánto puede pedir Carlos Rojas al mes?").fill("50");
+  await form.getByRole("button", { name: "Guardar límite" }).click();
+  await expect(form).toBeHidden();
+  await expect(page.getByText("$ 12,00 de $ 50,00 este mes")).toBeVisible();
+  expect(estado.miembros?.[1].limite).toBe("500000000");
+  await sinDesborde(page);
+  await page.screenshot({ path: info.outputPath("limite.png"), fullPage: true });
+
+  await page.getByRole("button", { name: "Límite para pedir de Carlos Rojas" }).click();
+  await expect(form.getByLabel("¿Cuánto puede pedir Carlos Rojas al mes?")).toHaveValue("50");
+  await form.getByRole("button", { name: "Quitar límite" }).click();
+  await expect(page.getByText(/este mes$/)).toHaveCount(0);
+  expect(estado.miembros?.[1].limite).toBeNull();
 });

@@ -6,6 +6,7 @@ import { useCallback, useState } from "react";
 import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui";
 import { Encabezado } from "@/components/cuenta/piezas";
 import { SECCIONES } from "@/lib/negocio/textos";
+import LimiteMiembro from "@/components/familia/LimiteMiembro";
 import PasarAdministracion from "@/components/familia/PasarAdministracion";
 import PedidosRecibidos from "@/components/familia/PedidosRecibidos";
 import { api } from "@/lib/comun/cliente";
@@ -259,8 +260,8 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
       </div>
       <ul className="mt-4 divide-y divide-line">
         {familia.miembros.map((m) => (
-          <li key={m.id} className="flex items-center justify-between gap-3 py-3">
-            <div className="flex min-w-0 items-center gap-3">
+          <li key={m.id} className="flex flex-wrap items-center justify-between gap-x-3 py-3">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
               <Avatar m={m} />
               <div className="min-w-0">
                 <p className="truncate font-semibold text-ink">
@@ -268,7 +269,6 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
                   {m.yo && <span className="font-normal text-ink/50">{" "}{t("(tú)")}</span>}
                 </p>
                 <p className="truncate text-sm text-ink/60">{t(detalleDeMiembro(m))}</p>
-                <UsoDelLimite m={m} />
               </div>
             </div>
             {familia.soyDueno && !m.yo && (
@@ -287,6 +287,11 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
                 {m.estado === "invitado" ? t("Cancelar") : t("Quitar")}
               </Boton>
             )}
+            {/* El límite ocupa su propia fila para no apretar el nombre en pantallas chicas. */}
+            <div className="basis-full pl-14 empty:hidden">
+              <UsoDelLimite m={m} />
+              {familia.soyDueno && !m.yo && m.estado === "activo" && <LimiteMiembro m={m} alCambiar={alCambiar} />}
+            </div>
           </li>
         ))}
       </ul>
