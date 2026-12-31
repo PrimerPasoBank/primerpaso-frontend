@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   alSalir,
+  usoDelLimite,
   detalleDePedidoHecho,
   MOTIVOS_SUGERIDOS,
   motivoParaEnviar,
@@ -68,6 +69,26 @@ describe("familia", () => {
   it("solo se pide a miembros activos que no soy yo", () => {
     expect(aQuienPedir(familia).map((m) => m.handle)).toEqual(["carlos"]);
     expect(aQuienPedir(null)).toEqual([]);
+  });
+});
+
+describe("límite para pedir", () => {
+  it("sin límite no hay nada que mostrar", () => {
+    expect(usoDelLimite(miembro("carlos"))).toBeNull();
+    expect(usoDelLimite(miembro("carlos", { limite: null, usado: null }))).toBeNull();
+  });
+
+  it("muestra lo usado frente al límite, y cuánto queda", () => {
+    expect(usoDelLimite(miembro("carlos", { limite: "500000000", usado: "120000000" }))).toEqual({
+      texto: "$ 12,00 de $ 50,00 este mes",
+      porcentaje: 24,
+      agotado: false,
+    });
+  });
+
+  it("al pasarse o llegar al tope queda en 100 y agotado", () => {
+    expect(usoDelLimite(miembro("carlos", { limite: "500000000", usado: "600000000" }))).toMatchObject({ porcentaje: 100, agotado: true });
+    expect(usoDelLimite(miembro("carlos", { limite: "500000000" }))).toMatchObject({ texto: "$ 0,00 de $ 50,00 este mes", porcentaje: 0 });
   });
 });
 

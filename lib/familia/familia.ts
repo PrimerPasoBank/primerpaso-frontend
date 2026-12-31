@@ -11,6 +11,9 @@ export type MiembroFamilia = {
   estado: "activo" | "invitado";
   desde: string;
   yo: boolean;
+  /** Cuánto puede pedir al mes (stroops) y cuánto pidió este mes. Solo los ven quien administra y la propia persona. */
+  limite?: string | null;
+  usado?: string | null;
 };
 export type Familia = { id: string; nombre: string; creada: string; soyDueno: boolean; maximo: number; miembros: MiembroFamilia[] };
 export type Invitacion = { familiaId: string; nombre: string; invitadoPor: { nombre: string; handle: string | null } | null; creada: string };
@@ -107,4 +110,17 @@ export function motivoParaEnviar(texto: string): string | undefined {
 export function detalleDePedidoHecho(p: Pick<Pedido, "para" | "estado" | "motivo">): string {
   const a = `A ${p.para.nombre}`;
   return p.estado === "rechazado" && p.motivo ? `${a} · “${p.motivo}”` : a;
+}
+
+/** Lo pedido este mes frente al límite, o null si no tiene límite. */
+export function usoDelLimite(m: Pick<MiembroFamilia, "limite" | "usado">): { texto: string; porcentaje: number; agotado: boolean } | null {
+  if (!m.limite) return null;
+  const limite = BigInt(m.limite);
+  const usado = BigInt(m.usado ?? "0");
+  const porcentaje = limite > 0n ? Math.min(100, Number((usado * 100n) / limite)) : 100;
+  return {
+    texto: `$ ${stroopsATexto(usado)} de $ ${stroopsATexto(limite)} este mes`,
+    porcentaje,
+    agotado: usado >= limite,
+  };
 }

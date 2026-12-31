@@ -13,6 +13,7 @@ import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
 import {
   alSalir,
+  usoDelLimite,
   aQuienPasar,
   detalleDePedidoHecho,
   aQuienPedir,
@@ -225,6 +226,21 @@ function Avatar({ m }: { m: MiembroFamilia }) {
   );
 }
 
+/** Lo pedido este mes frente al límite; solo lo ven quien administra y la persona. */
+function UsoDelLimite({ m }: { m: MiembroFamilia }) {
+  const t = useT();
+  const uso = usoDelLimite(m);
+  if (!uso) return null;
+  return (
+    <div className="mt-1.5 max-w-56">
+      <div className="h-1.5 overflow-hidden rounded-full bg-ink/10" aria-hidden="true">
+        <div className={`h-full rounded-full ${uso.agotado ? "bg-coral" : "bg-brand"}`} style={{ width: `${uso.porcentaje}%` }} />
+      </div>
+      <p className={`mt-1 text-xs tabular-nums ${uso.agotado ? "text-coral" : "text-ink/60"}`}>{t(uso.texto)}</p>
+    </div>
+  );
+}
+
 function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: MiFamilia) => void }) {
   const t = useT();
   const [handle, setHandle] = useState("");
@@ -252,6 +268,7 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
                   {m.yo && <span className="font-normal text-ink/50">{" "}{t("(tú)")}</span>}
                 </p>
                 <p className="truncate text-sm text-ink/60">{t(detalleDeMiembro(m))}</p>
+                <UsoDelLimite m={m} />
               </div>
             </div>
             {familia.soyDueno && !m.yo && (

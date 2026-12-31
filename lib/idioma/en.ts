@@ -478,6 +478,7 @@ export const EN: Record<string, string> = {
   "Rechazar pedido": "Decline request",
   "Volver": "Back",
   "A {0}": "To {0}",
+  "{0} de {1} este mes": "{0} of {1} this month",
   "A {0} · “{1}”": "To {0} · “{1}”",
   "Sí, salir": "Yes, leave",
   "No, quedarme": "No, stay",

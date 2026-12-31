@@ -81,6 +81,11 @@ describe("avisos de familia", () => {
     expect(en(sinLimite)).toBe("@ana removed your limit: you can now request money in the family with no cap.");
   });
 
+  it("lo usado frente al límite se lee en inglés", async () => {
+    const { usoDelLimite } = await import("@/lib/familia/familia");
+    expect(en(usoDelLimite({ limite: "500000000", usado: "120000000" })!.texto)).toBe("$ 12,00 of $ 50,00 this month");
+  });
+
   it("lo que pedí, con el motivo del rechazo, se lee en inglés", () => {
     expect(en("A Carlos · “Ahora no puedo”")).toBe("To Carlos · “I can't right now”");
   });
