@@ -1,0 +1,111 @@
+// Familia con una sesión de prueba (e2e/sesion.ts) y un backend simulado en
+// memoria: cada prueba arranca con su propia familia y lo que hace la pantalla
+// la cambia, como haría la API de verdad (docs/api-familia.md del backend).
+import { expect, test, type Page, type Route } from "@playwright/test";
+import { bienvenidaVista, entrar } from "./sesion";
+
+type Miembro = {
+  id: string;
+  nombre: string;
+  handle: string | null;
+  rol: "dueno" | "miembro";
+  estado: "activo" | "invitado";
+  desde: string;
+  yo: boolean;
+  limite?: string | null;
+  usado?: string | null;
+};
+
+const PLAN = { nombre: "Familia", precioCentavos: 299, enPiloto: true, cobroMensual: 0 };
+const yo = (extra: Partial<Miembro> = {}): Miembro => ({
+  id: "p-ana",
+  nombre: "Ana Rojas",
+  handle: "ana",
+  rol: "dueno",
+  estado: "activo",
+  desde: "2026-11-01",
+  yo: true,
+  limite: null,
+  usado: null,
+  ...extra,
+});
+const carlos = (extra: Partial<Miembro> = {}): Miembro => ({
+  id: "p-carlos",
+  nombre: "Carlos Rojas",
+  handle: "carlos",
+  rol: "miembro",
+  estado: "activo",
+  desde: "2026-11-02",
+  yo: false,
+  limite: null,
+  usado: null,
+  ...extra,
+});
+
+type Estado = { miembros: Miembro[] | null; sugerido: string | null; pedidos: { recibidos: unknown[]; enviados: unknown[] } };
+
+/** Backend en memoria para /api/familia*; lo demás responde vacío. */
+async function simularFamilia(page: Page, estado: Estado) {
+  const vista = () => {
+    if (!estado.miembros) return { familia: null, invitaciones: [], sugerido: estado.sugerido };
+    const soyDueno = estado.miembros.some((m) => m.yo && m.rol === "dueno");
+    return {
+      familia: { id: "f1", nombre: "Familia Rojas", creada: "2026-11-01", soyDueno, maximo: 5, miembros: estado.miembros, plan: PLAN },
+      invitaciones: [],
+    };
+  };
+  const responder = (route: Route, cuerpo: unknown) => route.fulfill({ json: cuerpo });
+  await page.route("**/api/**", (route) => {
+    const req = route.request();
+    const ruta = new URL(req.url()).pathname;
+    const datos = req.postDataJSON?.() ?? null;
+    if (ruta === "/api/familia" && req.method() === "POST") {
+      estado.miembros = [yo()];
+      return responder(route, { ...vista(), nombre: datos?.nombre });
+    }
+    if (ruta === "/api/familia") return responder(route, vista());
+    if (ruta === "/api/familia/pedidos") return responder(route, estado.pedidos);
+    if (ruta === "/api/familia/administracion" && estado.miembros) {
+      estado.miembros = estado.miembros.map((m) => ({ ...m, rol: m.id === datos.perfilId ? "dueno" : "miembro" }));
+      return responder(route, vista());
+    }
+    if (ruta === "/api/familia/salir") {
+      estado.miembros = null;
+      return responder(route, vista());
+    }
+    return responder(route, {});
+  });
+}
+
+const sinDesborde = async (page: Page) =>
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+
+test.beforeEach(async ({ context, page }) => {
+  await entrar(context);
+  await bienvenidaVista(page);
+});
+
+test("quien administra pasa la administración antes de poder salir", async ({ page }, info) => {
+  const estado: Estado = { miembros: [yo(), carlos()], sugerido: null, pedidos: { recibidos: [], enviados: [] } };
+  await simularFamilia(page, estado);
+  await page.goto("/app/familia");
+  await expect(page.getByRole("heading", { name: "Familia Rojas" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Salir de la familia" }).click();
+  await expect(page.getByText("Antes de salir, elige quién va a administrar la familia.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sí, salir" })).toHaveCount(0);
+  await sinDesborde(page);
+  await page.screenshot({ path: info.outputPath("pasar.png"), fullPage: true });
+
+  await page.getByRole("button", { name: "Pasar la administración a Carlos Rojas" }).click();
+  const dialogo = page.getByRole("dialog", { name: "¿Pasar la administración a Carlos Rojas?" });
+  await dialogo.getByRole("button", { name: "Sí, pasársela" }).click();
+  await expect(dialogo).toBeHidden();
+  expect(estado.miembros?.find((m) => m.id === "p-carlos")?.rol).toBe("dueno");
+
+  // Ya no administra: salir no pide nada más.
+  await page.getByRole("button", { name: "Salir de la familia" }).click();
+  await expect(page.getByText("Dejarás de ver a tu familia y sus pedidos. Puedes volver si te invitan otra vez.")).toBeVisible();
+  await page.getByRole("button", { name: "Sí, salir" }).click();
+  await expect(page.getByRole("heading", { name: "Crea tu familia" })).toBeVisible();
+});

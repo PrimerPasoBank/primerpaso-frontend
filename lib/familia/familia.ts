@@ -84,3 +84,7 @@ export function alSalir(f: Pick<Familia, "soyDueno" | "miembros">): { debePasar:
   }
   return { debePasar: false, texto: "Eres la única persona: al salir, la familia se borra." };
 }
+
+/** A quién puede pasarle la administración quien la tiene: miembros que ya aceptaron. */
+export const aQuienPasar = (f: Pick<Familia, "soyDueno" | "miembros">) =>
+  f.soyDueno ? f.miembros.filter((m) => !m.yo && m.estado === "activo") : [];

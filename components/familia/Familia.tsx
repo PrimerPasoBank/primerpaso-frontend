@@ -6,12 +6,14 @@ import { useCallback, useState } from "react";
 import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui";
 import { Encabezado } from "@/components/cuenta/piezas";
 import { SECCIONES } from "@/lib/negocio/textos";
+import PasarAdministracion from "@/components/familia/PasarAdministracion";
 import PedidosRecibidos from "@/components/familia/PedidosRecibidos";
 import { api } from "@/lib/comun/cliente";
 import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
 import {
   alSalir,
+  aQuienPasar,
   aQuienPedir,
   detalleDeMiembro,
   etiquetaDePedido,
@@ -224,7 +226,7 @@ function Avatar({ m }: { m: MiembroFamilia }) {
 function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: MiFamilia) => void }) {
   const t = useT();
   const [handle, setHandle] = useState("");
-  const [saliendo, setSaliendo] = useState(false);
+  const [panel, setPanel] = useState<"" | "salir" | "pasar">("");
   const accion = useAccion();
   const libres = lugaresLibres(familia);
   const salida = alSalir(familia);
@@ -305,27 +307,32 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
         </div>
       )}
 
-      <div className="mt-4 border-t border-line pt-4">
-        {saliendo ? (
-          <div className="flex flex-wrap items-center gap-3" role="group" aria-label={t("Salir de la familia")}>
-            <p className="text-sm text-ink/70">{t(salida.texto)}</p>
-            {salida.debePasar ? (
-              <Boton variant="secondary" className="min-h-11" onClick={() => setSaliendo(false)}>{t("Entendido")}</Boton>
-            ) : (
-              <>
-                <Boton
-                  variant="coral"
-                  className="min-h-11"
-                  disabled={accion.ocupado !== ""}
-                  onClick={() => void accion.correr("salir", async () => alCambiar(await api<MiFamilia>("/api/familia/salir", {})))}
-                >
-                  {accion.ocupado === "salir" && <Spinner />}{" "}{t("Sí, salir")}</Boton>
-                <Boton variant="ghost" className="min-h-11" onClick={() => setSaliendo(false)}>{t("No, quedarme")}</Boton>
-              </>
+      <div className="mt-4 space-y-3 border-t border-line pt-4">
+        {panel === "salir" && <p className="text-sm text-ink/70">{t(salida.texto)}</p>}
+        {(panel === "pasar" || (panel === "salir" && salida.debePasar)) && (
+          <PasarAdministracion familia={familia} alCambiar={alCambiar} alTerminar={() => setPanel("")} />
+        )}
+        {panel !== "" && (
+          <div className="flex flex-wrap items-center gap-3">
+            {panel === "salir" && !salida.debePasar && (
+              <Boton
+                variant="coral"
+                className="min-h-11"
+                disabled={accion.ocupado !== ""}
+                onClick={() => void accion.correr("salir", async () => alCambiar(await api<MiFamilia>("/api/familia/salir", {})))}
+              >
+                {accion.ocupado === "salir" && <Spinner />}{" "}{t("Sí, salir")}</Boton>
             )}
+            <Boton variant="ghost" className="min-h-11" onClick={() => setPanel("")}>{t(panel === "salir" ? "No, quedarme" : "Cancelar")}</Boton>
           </div>
-        ) : (
-          <Boton variant="ghost" className="min-h-11 px-0! text-ink/60" onClick={() => setSaliendo(true)}>{t("Salir de la familia")}</Boton>
+        )}
+        {panel === "" && (
+          <div className="flex flex-wrap gap-x-6">
+            {aQuienPasar(familia).length > 0 && (
+              <Boton variant="ghost" className="min-h-11 px-0! text-ink/60" onClick={() => setPanel("pasar")}>{t("Pasar la administración")}</Boton>
+            )}
+            <Boton variant="ghost" className="min-h-11 px-0! text-ink/60" onClick={() => setPanel("salir")}>{t("Salir de la familia")}</Boton>
+          </div>
         )}
       </div>
     </section>
