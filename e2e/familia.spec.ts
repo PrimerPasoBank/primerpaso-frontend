@@ -42,7 +42,25 @@ const carlos = (extra: Partial<Miembro> = {}): Miembro => ({
   ...extra,
 });
 
-type Estado = { miembros: Miembro[] | null; sugerido: string | null; pedidos: { recibidos: unknown[]; enviados: unknown[] } };
+type Estado = {
+  miembros: Miembro[] | null;
+  sugerido: string | null;
+  pedidos: { recibidos: unknown[]; enviados: unknown[] };
+  rechazos: { codigo: string; motivo?: string }[];
+};
+const nuevo = (extra: Partial<Estado> = {}): Estado => ({ miembros: [yo(), carlos()], sugerido: null, pedidos: { recibidos: [], enviados: [] }, rechazos: [], ...extra });
+const pedido = (extra = {}) => ({
+  codigo: "Pedido0001",
+  concepto: "Pasaje",
+  stroops: "300000000",
+  estado: "abierto",
+  vence: new Date(Date.now() + 86_400_000).toISOString(),
+  creado: new Date().toISOString(),
+  de: { nombre: "Carlos Rojas", handle: "carlos" },
+  para: { nombre: "Ana Rojas", handle: "ana" },
+  motivo: null,
+  ...extra,
+});
 
 /** Backend en memoria para /api/familia*; lo demás responde vacío. */
 async function simularFamilia(page: Page, estado: Estado) {
@@ -69,6 +87,12 @@ async function simularFamilia(page: Page, estado: Estado) {
       estado.miembros = estado.miembros.map((m) => ({ ...m, rol: m.id === datos.perfilId ? "dueno" : "miembro" }));
       return responder(route, vista());
     }
+    const rechazo = ruta.match(/^\/api\/familia\/pedidos\/(\w+)\/rechazar$/);
+    if (rechazo) {
+      estado.rechazos.push({ codigo: rechazo[1], motivo: datos?.motivo });
+      estado.pedidos.recibidos = [];
+      return responder(route, { ok: true });
+    }
     if (ruta === "/api/familia/salir") {
       estado.miembros = null;
       return responder(route, vista());
@@ -86,7 +110,7 @@ test.beforeEach(async ({ context, page }) => {
 });
 
 test("quien administra pasa la administración antes de poder salir", async ({ page }, info) => {
-  const estado: Estado = { miembros: [yo(), carlos()], sugerido: null, pedidos: { recibidos: [], enviados: [] } };
+  const estado = nuevo();
   await simularFamilia(page, estado);
   await page.goto("/app/familia");
   await expect(page.getByRole("heading", { name: "Familia Rojas" })).toBeVisible();
@@ -111,7 +135,7 @@ test("quien administra pasa la administración antes de poder salir", async ({ p
 });
 
 test("crear la familia trae el nombre sugerido con el apellido, y se puede cambiar", async ({ page }) => {
-  const estado: Estado = { miembros: null, sugerido: "Familia Rojas", pedidos: { recibidos: [], enviados: [] } };
+  const estado = nuevo({ miembros: null, sugerido: "Familia Rojas" });
   let enviado = "";
   await simularFamilia(page, estado);
   page.on("request", (r) => {
@@ -124,4 +148,30 @@ test("crear la familia trae el nombre sugerido con el apellido, y se puede cambi
   await page.getByRole("button", { name: "Crear familia" }).click();
   await expect(page.getByRole("heading", { name: "Familia Rojas" })).toBeVisible();
   expect(enviado).toBe("Los Rojas");
+});
+
+test("rechazar un pedido con un motivo sugerido o escrito", async ({ page }, info) => {
+  const estado = nuevo({ pedidos: { recibidos: [pedido()], enviados: [] } });
+  await simularFamilia(page, estado);
+  await page.goto("/app/familia");
+  await page.getByRole("button", { name: "Rechazar el pedido de Carlos Rojas" }).click();
+  const dialogo = page.getByRole("dialog", { name: "¿Rechazar el pedido de Carlos Rojas?" });
+  await dialogo.getByRole("button", { name: "Ahora no puedo" }).click();
+  await expect(dialogo.getByLabel("Motivo (opcional)")).toHaveValue("Ahora no puedo");
+  await sinDesborde(page);
+  await page.screenshot({ path: info.outputPath("rechazar.png") });
+  await dialogo.getByRole("button", { name: "Rechazar pedido" }).click();
+  await expect(dialogo).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Te pidieron dinero" })).toHaveCount(0);
+  expect(estado.rechazos).toEqual([{ codigo: "Pedido0001", motivo: "Ahora no puedo" }]);
+});
+
+test("rechazar sin motivo no manda motivo", async ({ page }) => {
+  const estado = nuevo({ pedidos: { recibidos: [pedido()], enviados: [] } });
+  await simularFamilia(page, estado);
+  await page.goto("/app/familia");
+  await page.getByRole("button", { name: "Rechazar el pedido de Carlos Rojas" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Rechazar pedido" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  expect(estado.rechazos).toEqual([{ codigo: "Pedido0001", motivo: undefined }]);
 });

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   alSalir,
+  MOTIVOS_SUGERIDOS,
+  motivoParaEnviar,
   aQuienPasar,
   aQuienPedir,
   detalleDeMiembro,
@@ -99,5 +101,18 @@ describe("pedidos", () => {
   it("por pagar: abiertos y sin vencer", () => {
     const lista = [pedido(), pedido({ estado: "pagado" }), pedido({ vence: "2026-11-30T00:00:00Z" })];
     expect(porPagar(lista, AHORA)).toHaveLength(1);
+  });
+});
+
+describe("motivo del rechazo", () => {
+  it("es opcional: vacío no se envía, y se recorta a 140 letras", () => {
+    expect(motivoParaEnviar("   ")).toBeUndefined();
+    expect(motivoParaEnviar("  Ya te pasé ayer ")).toBe("Ya te pasé ayer");
+    expect(motivoParaEnviar("a".repeat(200))).toHaveLength(140);
+  });
+
+  it("las sugerencias son cortas y caben", () => {
+    expect(MOTIVOS_SUGERIDOS.length).toBeGreaterThanOrEqual(3);
+    for (const m of MOTIVOS_SUGERIDOS) expect(m.length).toBeLessThanOrEqual(40);
   });
 });

@@ -89,3 +89,14 @@ export function alSalir(f: Pick<Familia, "soyDueno" | "miembros">): { debePasar:
 /** A quién puede pasarle la administración quien la tiene: miembros que ya aceptaron. */
 export const aQuienPasar = (f: Pick<Familia, "soyDueno" | "miembros">) =>
   f.soyDueno ? f.miembros.filter((m) => !m.yo && m.estado === "activo") : [];
+
+/** Hasta cuántas letras acepta el motivo de un rechazo (igual que la API). */
+export const MAXIMO_MOTIVO = 140;
+/** Motivos que se ofrecen con un toque al rechazar un pedido. */
+export const MOTIVOS_SUGERIDOS = ["Ya te lo pasé en efectivo", "Ahora no puedo", "Hablemos primero"] as const;
+
+/** El motivo que se manda: sin espacios de más, o nada si quedó vacío. */
+export function motivoParaEnviar(texto: string): string | undefined {
+  const limpio = texto.trim().slice(0, MAXIMO_MOTIVO);
+  return limpio || undefined;
+}
