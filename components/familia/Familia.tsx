@@ -11,6 +11,7 @@ import { api } from "@/lib/comun/cliente";
 import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
 import {
+  alSalir,
   aQuienPedir,
   detalleDeMiembro,
   etiquetaDePedido,
@@ -226,6 +227,7 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
   const [saliendo, setSaliendo] = useState(false);
   const accion = useAccion();
   const libres = lugaresLibres(familia);
+  const salida = alSalir(familia);
 
   return (
     <section className="nb-card p-6 sm:p-8" aria-labelledby="miembros">
@@ -305,20 +307,22 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
 
       <div className="mt-4 border-t border-line pt-4">
         {saliendo ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm text-ink/70">
-              {familia.soyDueno && familia.miembros.some((m) => !m.yo && m.estado === "activo")
-                ? t("Al salir, quien entró primero pasa a administrar la familia.")
-                : t("Si eres el último, la familia se borra.")}
-            </p>
-            <Boton
-              variant="coral"
-              className="min-h-11"
-              disabled={accion.ocupado !== ""}
-              onClick={() => void accion.correr("salir", async () => alCambiar(await api<MiFamilia>("/api/familia/salir", {})))}
-            >
-              {accion.ocupado === "salir" && <Spinner />}{" "}{t("Sí, salir")}</Boton>
-            <Boton variant="ghost" className="min-h-11" onClick={() => setSaliendo(false)}>{t("No, quedarme")}</Boton>
+          <div className="flex flex-wrap items-center gap-3" role="group" aria-label={t("Salir de la familia")}>
+            <p className="text-sm text-ink/70">{t(salida.texto)}</p>
+            {salida.debePasar ? (
+              <Boton variant="secondary" className="min-h-11" onClick={() => setSaliendo(false)}>{t("Entendido")}</Boton>
+            ) : (
+              <>
+                <Boton
+                  variant="coral"
+                  className="min-h-11"
+                  disabled={accion.ocupado !== ""}
+                  onClick={() => void accion.correr("salir", async () => alCambiar(await api<MiFamilia>("/api/familia/salir", {})))}
+                >
+                  {accion.ocupado === "salir" && <Spinner />}{" "}{t("Sí, salir")}</Boton>
+                <Boton variant="ghost" className="min-h-11" onClick={() => setSaliendo(false)}>{t("No, quedarme")}</Boton>
+              </>
+            )}
           </div>
         ) : (
           <Boton variant="ghost" className="min-h-11 px-0! text-ink/60" onClick={() => setSaliendo(true)}>{t("Salir de la familia")}</Boton>

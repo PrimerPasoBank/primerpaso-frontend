@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  alSalir,
   aQuienPedir,
   detalleDeMiembro,
   etiquetaDePedido,
@@ -63,6 +64,21 @@ describe("familia", () => {
   it("solo se pide a miembros activos que no soy yo", () => {
     expect(aQuienPedir(familia).map((m) => m.handle)).toEqual(["carlos"]);
     expect(aQuienPedir(null)).toEqual([]);
+  });
+});
+
+describe("salir de la familia", () => {
+  it("quien administra y tiene a otros debe pasar la administración antes", () => {
+    expect(alSalir(familia)).toEqual({ debePasar: true, texto: "Antes de salir, elige quién va a administrar la familia." });
+  });
+
+  it("quien administra y está solo borra la familia al salir", () => {
+    const sola = { ...familia, miembros: [familia.miembros[0], familia.miembros[2]] };
+    expect(alSalir(sola)).toEqual({ debePasar: false, texto: "Eres la única persona: al salir, la familia se borra." });
+  });
+
+  it("un miembro sale y la familia sigue", () => {
+    expect(alSalir({ ...familia, soyDueno: false })).toEqual({ debePasar: false, texto: "Dejarás de ver a tu familia y sus pedidos. Puedes volver si te invitan otra vez." });
   });
 });
 

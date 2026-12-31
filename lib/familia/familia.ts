@@ -75,3 +75,12 @@ export const porPagar = (lista: Pedido[], ahora: Date) =>
 
 /** Miembros activos a los que puedo pedir dinero (todos menos yo). */
 export const aQuienPedir = (f: Familia | null) => (f ? f.miembros.filter((m) => m.estado === "activo" && !m.yo && m.handle) : []);
+
+/** Qué pasa si salgo: quien administra y tiene a otros debe pasar la administración antes. */
+export function alSalir(f: Pick<Familia, "soyDueno" | "miembros">): { debePasar: boolean; texto: string } {
+  if (!f.soyDueno) return { debePasar: false, texto: "Dejarás de ver a tu familia y sus pedidos. Puedes volver si te invitan otra vez." };
+  if (f.miembros.some((m) => !m.yo && m.estado === "activo")) {
+    return { debePasar: true, texto: "Antes de salir, elige quién va a administrar la familia." };
+  }
+  return { debePasar: false, texto: "Eres la única persona: al salir, la familia se borra." };
+}
