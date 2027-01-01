@@ -1,33 +1,20 @@
 "use client";
 import { useT } from "@/lib/idioma/idioma";
 // "Te pidieron dinero": los pedidos que siguen por pagar. Pagar abre el mismo
-// flujo que un cobro (se firma con la passkey); rechazar avisa a quien pidió.
+// flujo que un cobro (se firma con la passkey); rechazar pide un motivo
+// opcional y avisa a quien pidió.
 import Link from "next/link";
 import { useState } from "react";
-import { Alerta, Boton, Spinner } from "@/components/comun/ui";
-import { api } from "@/lib/comun/cliente";
+import { Boton } from "@/components/comun/ui";
+import RechazarPedido from "@/components/familia/RechazarPedido";
 import { etiquetaDePedido, montoDePedido, porPagar, type Pedido } from "@/lib/familia/familia";
 
 export default function PedidosRecibidos({ lista, alCambiar }: { lista: Pedido[]; alCambiar: () => Promise<unknown> }) {
   const t = useT();
-  const [ocupado, setOcupado] = useState("");
-  const [error, setError] = useState("");
+  const [rechazando, setRechazando] = useState<Pedido | null>(null);
   const ahora = new Date();
   const pendientes = porPagar(lista, ahora);
   if (pendientes.length === 0) return null;
-
-  async function rechazar(codigo: string) {
-    setError("");
-    setOcupado(codigo);
-    try {
-      await api(`/api/familia/pedidos/${codigo}/rechazar`, {});
-      await alCambiar();
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setOcupado("");
-    }
-  }
 
   return (
     <section aria-labelledby="te-pidieron" className="rounded-3xl border border-sun/40 bg-sun/10 p-6 sm:p-8">
@@ -48,17 +35,14 @@ export default function PedidosRecibidos({ lista, alCambiar }: { lista: Pedido[]
                 href={`/pagar/${p.codigo}`}
                 className="inline-flex min-h-11 items-center rounded-full bg-brandink px-5 text-sm font-semibold text-white hover:opacity-90"
               >{t("Pagar")}</Link>
-              <Boton variant="secondary" className="min-h-11" disabled={ocupado !== ""} onClick={() => void rechazar(p.codigo)}>
-                {ocupado === p.codigo && <Spinner />}{" "}{t("Rechazar")}</Boton>
+              <Boton variant="secondary" className="min-h-11" aria-label={t("Rechazar el pedido de {0}", { 0: p.de.nombre })} onClick={() => setRechazando(p)}>
+                {t("Rechazar")}
+              </Boton>
             </div>
           </li>
         ))}
       </ul>
-      {error && (
-        <div className="mt-4">
-          <Alerta tipo="error">{t(error)}</Alerta>
-        </div>
-      )}
+      {rechazando && <RechazarPedido pedido={rechazando} alRechazar={alCambiar} onCerrar={() => setRechazando(null)} />}
     </section>
   );
 }

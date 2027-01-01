@@ -53,6 +53,38 @@ describe("textos de los avisos", () => {
     expect(textoAviso({ type: "money_request_declined", payload: { por: "ana", concepto: "Pasaje" } })).toBe("@ana rechazó tu pedido: Pasaje.");
   });
 
+  it("usa el nombre de la persona cuando el aviso lo trae", () => {
+    expect(textoAviso({ type: "family_invited", payload: { por: "ana", nombre: "Ana Rojas", familia: "Rojas" } })).toBe(
+      "Ana Rojas te invitó a la familia Rojas. Acepta o rechaza en Familia.",
+    );
+    expect(textoAviso({ type: "family_joined", payload: { quien: "carlos", nombre: "Carlos Paz" } })).toBe("Carlos Paz se unió a tu familia.");
+    expect(textoAviso({ type: "money_requested", payload: { por: "carlos", nombre: "  ", stroops: "500000000", concepto: "Pasaje" } })).toMatch(
+      /^@carlos te pidió/,
+    );
+  });
+
+  it("el rechazo de un pedido muestra el motivo si lo escribieron", () => {
+    expect(textoAviso({ type: "money_request_declined", payload: { nombre: "Ana Rojas", concepto: "Pasaje", motivo: "Ya te pasé ayer" } })).toBe(
+      "Ana Rojas rechazó tu pedido: Pasaje. Motivo: Ya te pasé ayer.",
+    );
+    expect(textoAviso({ type: "money_request_declined", payload: { por: "ana", concepto: "Pasaje", motivo: null } })).toBe("@ana rechazó tu pedido: Pasaje.");
+  });
+
+  it("avisa a quien pasa a administrar la familia", () => {
+    expect(textoAviso({ type: "family_owner_changed", payload: { nombre: "Ana Rojas", familia: "Familia Rojas" } })).toBe(
+      "Ana Rojas te pasó la administración de Familia Rojas. Ahora tú invitas, quitas y pones límites.",
+    );
+  });
+
+  it("avisa el límite para pedir, o que ya no hay límite", () => {
+    expect(textoAviso({ type: "family_limit_changed", payload: { nombre: "Ana Rojas", limite: "500000000" } })).toBe(
+      "Ana Rojas te puso un límite de $ 50,00 al mes para pedir dinero en la familia.",
+    );
+    expect(textoAviso({ type: "family_limit_changed", payload: { por: "ana", limite: null } })).toBe(
+      "@ana quitó tu límite: ya puedes pedir dinero en la familia sin tope.",
+    );
+  });
+
   it("avisa al familiar elegido como garante, con el monto y dónde verlo", () => {
     expect(textoAviso({ type: "guarantor_chosen", payload: { por: "carlos", monto: 900 } })).toBe(
       "@carlos te eligió como garante de su crédito de $ 900,00. Míralo en Crédito, en Respaldos.",

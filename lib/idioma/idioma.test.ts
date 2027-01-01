@@ -68,6 +68,54 @@ describe("avisos de cobros", () => {
   });
 });
 
+describe("avisos de familia", () => {
+  it("el rechazo con motivo, la administración y el límite se leen en inglés", async () => {
+    const { textoAviso } = await import("@/lib/creditos/avisos");
+    const rechazo = textoAviso({ type: "money_request_declined", payload: { nombre: "Ana Rojas", concepto: "Pasaje", motivo: "Ya te pasé ayer" } });
+    expect(en(rechazo)).toBe("Ana Rojas declined your request: Bus fare. Reason: Ya te pasé ayer.");
+    const admin = textoAviso({ type: "family_owner_changed", payload: { nombre: "Ana Rojas", familia: "Familia Rojas" } });
+    expect(en(admin)).toBe("Ana Rojas made you the admin of Familia Rojas. Now you invite, remove and set limits.");
+    const limite = textoAviso({ type: "family_limit_changed", payload: { nombre: "Ana Rojas", limite: "500000000" } });
+    expect(en(limite)).toBe("Ana Rojas set you a limit of $ 50,00 a month to request money in the family.");
+    const sinLimite = textoAviso({ type: "family_limit_changed", payload: { por: "ana", limite: null } });
+    expect(en(sinLimite)).toBe("@ana removed your limit: you can now request money in the family with no cap.");
+  });
+
+  it("lo usado frente al límite se lee en inglés", async () => {
+    const { usoDelLimite } = await import("@/lib/familia/familia");
+    expect(en(usoDelLimite({ limite: "500000000", usado: "120000000" })!.texto)).toBe("$ 12,00 of $ 50,00 this month");
+  });
+
+  it("el precio del plan Familia se lee en inglés", async () => {
+    const { textoDelPlan } = await import("@/lib/familia/familia");
+    const texto = textoDelPlan({ nombre: "Familia", precioCentavos: 299, enPiloto: true, cobroMensual: 0 }, 5);
+    expect(en(texto.precio)).toBe("Free during the pilot");
+    expect(en(texto.detalle)).toBe("Afterwards, US$ 2,99 a month for the whole family, up to 5 people.");
+  });
+
+  it("el resumen del mes de la familia se lee en inglés", async () => {
+    const { cifrasDelResumen } = await import("@/lib/familia/familia");
+    const c = cifrasDelResumen({ mes: "2026-12", envios: 3, movido: "160000000", pedidos: 3, pagados: 1, rechazados: 1 });
+    expect(c.map((x) => en(x.etiqueta))).toEqual(["sent between you in 3 transfers", "paid out of 3 requests", "requests declined"]);
+    expect(en("{0} en tu familia", { 0: "December 2026" })).toBe("December 2026 in your family");
+  });
+
+  it("el estado del plan Familia en el panel se lee en inglés", async () => {
+    const { estadoPlanFamilia } = await import("@/lib/panel/equipo");
+    const base = { mes: "2026-12", familias: 20, activas: 4, uso: 20, umbral: 30, minimoDeFamilias: 10, listo: false, precioCentavos: 299 };
+    expect(en(estadoPlanFamilia(base).texto)).toBe("Still free: 20% of families used it this month; it's charged from 30%.");
+    expect(en(estadoPlanFamilia({ ...base, familias: 9 }).texto)).toBe("Still free: 1 more family is needed to measure usage (10 required).");
+  });
+
+  it("lo que me queda para pedir se lee en inglés", () => {
+    expect(en("Este mes te quedan $ 38,00 para pedir, de tu límite de $ 50,00.")).toBe("This month you have $ 38,00 left to request, out of your $ 50,00 limit.");
+  });
+
+  it("lo que pedí, con el motivo del rechazo, se lee en inglés", () => {
+    expect(en("A Carlos · “Ahora no puedo”")).toBe("To Carlos · “I can't right now”");
+  });
+});
+
 describe("confirmar la cancelación de un cobro", () => {
   it("el título con el concepto y los dos botones tienen su versión en inglés", () => {
     expect(en("¿Cancelar el cobro “{0}”?", { 0: "Fotocopias" })).toBe("Cancel the request “Fotocopias”?");

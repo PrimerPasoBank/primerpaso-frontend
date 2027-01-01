@@ -6,32 +6,12 @@ import { Alerta, Boton, Spinner, inputClase } from "@/components/comun/ui";
 import { Avatar } from "@/components/cuenta/piezas";
 import { api } from "@/lib/comun/cliente";
 import { consultar, enCache } from "@/lib/comun/consulta";
+import { useSugerencias, type Contacto } from "@/lib/cuenta/sugerencias";
 import { normalizarHandle, validarHandle } from "@/lib/cuenta/usuario";
 import { useT } from "@/lib/idioma/idioma";
 
-export type Contacto = { handle: string; nombre: string };
+export type { Contacto };
 const RECIENTES = "/api/pagos/recientes";
-
-/** Sugerencias del backend con una pausa de 250 ms: no se pide una por tecla. */
-function useSugerencias(texto: string) {
-  const [lista, setLista] = useState<{ para: string; personas: Contacto[] }>({ para: "", personas: [] });
-  useEffect(() => {
-    if (texto.length < 2) return;
-    let vigente = true;
-    const t = setTimeout(() => {
-      api<{ sugerencias: Contacto[] }>(`/api/usuarios/buscar?prefijo=${encodeURIComponent(texto)}`).then(
-        (r) => vigente && setLista({ para: texto, personas: r.sugerencias }),
-        () => vigente && setLista({ para: texto, personas: [] }),
-      );
-    }, 250);
-    return () => {
-      vigente = false;
-      clearTimeout(t);
-    };
-  }, [texto]);
-  // Solo se muestran las de lo que está escrito ahora, nunca las de antes.
-  return texto.length >= 2 && lista.para === texto ? lista.personas : [];
-}
 
 function Fila({ c, onClick }: { c: Contacto; onClick: () => void }) {
   return (

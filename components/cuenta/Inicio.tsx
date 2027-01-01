@@ -6,6 +6,7 @@ import { saludo } from "@/lib/comun/tiempo";
 import Notificaciones from "@/components/panel/Notificaciones";
 import { Alerta, Boton } from "@/components/comun/ui";
 import { Accion, BotonCopiar, ListaMovimientos, Vacio } from "@/components/cuenta/piezas";
+import InvitacionesRecibidas from "@/components/familia/InvitacionesRecibidas";
 import PedidosRecibidos from "@/components/familia/PedidosRecibidos";
 import Pendientes from "@/components/cuenta/Pendientes";
 import Bienvenida from "@/components/cuenta/Bienvenida";
@@ -17,11 +18,11 @@ import { aproximadoBs, tasaTexto, type Cotizacion } from "@/lib/negocio/cotizaci
 import { useSaldoOculto } from "@/lib/cuenta/privacidad";
 import { SECCIONES } from "@/lib/negocio/textos";
 import type { Movimiento } from "@/lib/pagos/describir";
-import type { Pedido } from "@/lib/familia/familia";
+import type { Invitacion, Pedido } from "@/lib/familia/familia";
 import type { ProximaCuota as TProximaCuota } from "@/lib/creditos/cuota";
 
 /** Lo que la persona tiene que hacer; llega con el resumen, en el mismo pedido. */
-export type Pendientes = { pedidos: Pedido[]; identidad: "rechazada" | "en_revision" | null; sinPasskey: boolean };
+export type Pendientes = { pedidos: Pedido[]; invitaciones?: Invitacion[]; identidad: "rechazada" | "en_revision" | null; sinPasskey: boolean };
 type Resumen = { activa: boolean; saldo: string; movimientos: Movimiento[]; proximaCuota?: TProximaCuota | null; pendientes?: Pendientes };
 
 const RESUMEN = "/api/cuenta/resumen";
@@ -177,6 +178,15 @@ export default function Inicio({ nombre, handle }: { nombre: string; handle: str
 
           {/* Lo que hay que hacer va justo después del saldo: el saldo sigue siendo lo primero que se ve. */}
           <PedidosRecibidos lista={datos?.pendientes?.pedidos ?? []} alCambiar={cargar} />
+          {(datos?.pendientes?.invitaciones?.length ?? 0) > 0 && (
+            <section aria-labelledby="te-invitaron" className="rounded-3xl bg-brand/10 p-6 sm:p-8">
+              <h2 id="te-invitaron" className="font-display text-lg font-bold text-ink">{t("Te invitaron a una familia")}</h2>
+              <p className="mt-1 text-sm text-ink/70">{t("Juntos se envían y piden dinero al instante, sin costo.")}</p>
+              <div className="mt-2">
+                <InvitacionesRecibidas lista={datos!.pendientes!.invitaciones!} alResponder={() => cargar()} />
+              </div>
+            </section>
+          )}
           {datos?.pendientes && <Pendientes pendientes={datos.pendientes} />}
 
           {datos && !datos.activa && (

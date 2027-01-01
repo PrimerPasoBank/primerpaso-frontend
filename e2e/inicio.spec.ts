@@ -124,3 +124,21 @@ test("sin cuenta activa y sin pendientes: pide activarla y no muestra tareas", a
   await expect(page.getByText("Te pidieron dinero")).toHaveCount(0);
   await expect(page.getByText("Protege tu cuenta con una passkey")).toHaveCount(0);
 });
+
+test("una invitación a una familia se acepta desde el Inicio", async ({ page, context }) => {
+  await entrar(context);
+  await bienvenidaVista(page);
+  let aceptada = "";
+  const invitacion = { familiaId: "f1", nombre: "Familia Rojas", invitadoPor: { nombre: "Mamá", handle: "mama" }, creada: ahora() };
+  await abrir(page, { ...RESUMEN, pendientes: { ...RESUMEN.pendientes, pedidos: [], invitaciones: [invitacion] } });
+  // La última ruta registrada tiene prioridad sobre la de simularApi.
+  await page.route("**/api/familia/invitaciones/*/aceptar", (route) => {
+    aceptada = new URL(route.request().url()).pathname;
+    return route.fulfill({ json: { familia: null, invitaciones: [] } });
+  });
+  const tarjeta = page.getByRole("region", { name: "Te invitaron a una familia" });
+  await expect(tarjeta.getByText("Familia Rojas")).toBeVisible();
+  await expect(tarjeta.getByText("Te invitó Mamá")).toBeVisible();
+  await tarjeta.getByRole("button", { name: "Unirme a Familia Rojas" }).click();
+  await expect.poll(() => aceptada).toBe("/api/familia/invitaciones/f1/aceptar");
+});

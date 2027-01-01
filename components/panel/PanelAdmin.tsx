@@ -13,6 +13,7 @@ import LimiteDiario from "@/components/panel/admin/LimiteDiario";
 import MaximoCobros from "@/components/panel/admin/MaximoCobros";
 import Metricas from "@/components/panel/admin/Metricas";
 import Operacion from "@/components/panel/admin/Operacion";
+import PlanFamilia from "@/components/panel/admin/PlanFamilia";
 
 const PESTANAS = [
   { id: "metricas", txt: "Métricas" },
@@ -50,7 +51,12 @@ export default function PanelAdmin({ nombre, adminId }: { nombre: string; adminI
           </button>
         ))}
       </nav>
-      {tab === "metricas" && <Metricas />}
+      {tab === "metricas" && (
+        <div className="space-y-6">
+          <Metricas />
+          <PlanFamilia />
+        </div>
+      )}
       {tab === "clientes" && <Clientes esAdmin />}
       {tab === "operacion" && <Operacion />}
       {tab === "resumen" && <Resumen />}
