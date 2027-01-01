@@ -7,6 +7,7 @@ import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui
 import { Encabezado } from "@/components/cuenta/piezas";
 import { SECCIONES } from "@/lib/negocio/textos";
 import LimiteMiembro from "@/components/familia/LimiteMiembro";
+import TarjetaPlan from "@/components/familia/TarjetaPlan";
 import PasarAdministracion from "@/components/familia/PasarAdministracion";
 import PedidosRecibidos from "@/components/familia/PedidosRecibidos";
 import { api } from "@/lib/comun/cliente";
@@ -208,7 +209,10 @@ function ConFamilia({
         <Miembros familia={familia} alCambiar={alCambiar} />
         {pedidos && pedidos.enviados.length > 0 && <PedidosHechos lista={pedidos.enviados} />}
       </div>
-      <PedirDinero familia={familia} alPedir={recargar} />
+      <div className="min-w-0 space-y-6">
+        <PedirDinero familia={familia} alPedir={recargar} />
+        {familia.plan && <TarjetaPlan plan={familia.plan} personas={familia.maximo} />}
+      </div>
     </div>
   );
 }

@@ -120,6 +120,9 @@ test("quien administra pasa la administración antes de poder salir", async ({ p
   await simularFamilia(page, estado);
   await page.goto("/app/familia");
   await expect(page.getByRole("heading", { name: "Familia Rojas" })).toBeVisible();
+  const plan = page.getByRole("region", { name: "Plan Familia" });
+  await expect(plan.getByText("Gratis durante el piloto")).toBeVisible();
+  await expect(plan.getByText("Después, US$ 2,99 al mes para toda la familia, hasta 5 personas.")).toBeVisible();
 
   await page.getByRole("button", { name: "Salir de la familia" }).click();
   await expect(page.getByText("Antes de salir, elige quién va a administrar la familia.")).toBeVisible();

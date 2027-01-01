@@ -86,6 +86,13 @@ describe("avisos de familia", () => {
     expect(en(usoDelLimite({ limite: "500000000", usado: "120000000" })!.texto)).toBe("$ 12,00 of $ 50,00 this month");
   });
 
+  it("el precio del plan Familia se lee en inglés", async () => {
+    const { textoDelPlan } = await import("@/lib/familia/familia");
+    const texto = textoDelPlan({ nombre: "Familia", precioCentavos: 299, enPiloto: true, cobroMensual: 0 }, 5);
+    expect(en(texto.precio)).toBe("Free during the pilot");
+    expect(en(texto.detalle)).toBe("Afterwards, US$ 2,99 a month for the whole family, up to 5 people.");
+  });
+
   it("lo que pedí, con el motivo del rechazo, se lee en inglés", () => {
     expect(en("A Carlos · “Ahora no puedo”")).toBe("To Carlos · “I can't right now”");
   });

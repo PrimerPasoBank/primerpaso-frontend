@@ -15,7 +15,17 @@ export type MiembroFamilia = {
   limite?: string | null;
   usado?: string | null;
 };
-export type Familia = { id: string; nombre: string; creada: string; soyDueno: boolean; maximo: number; miembros: MiembroFamilia[] };
+/** El plan de quien está en una familia (docs/negocio-precios.md del backend). */
+export type PlanFamilia = { nombre: string; precioCentavos: number; enPiloto: boolean; cobroMensual: number };
+export type Familia = {
+  id: string;
+  nombre: string;
+  creada: string;
+  soyDueno: boolean;
+  maximo: number;
+  miembros: MiembroFamilia[];
+  plan?: PlanFamilia;
+};
 export type Invitacion = { familiaId: string; nombre: string; invitadoPor: { nombre: string; handle: string | null } | null; creada: string };
 /** `sugerido`: nombre para la familia que se propone al crearla ("Familia Rojas"), si no hay familia. */
 export type MiFamilia = { familia: Familia | null; invitaciones: Invitacion[]; sugerido?: string | null };
@@ -124,3 +134,20 @@ export function usoDelLimite(m: Pick<MiembroFamilia, "limite" | "usado">): { tex
     agotado: usado >= limite,
   };
 }
+
+const usd = (centavos: number) => `US$ ${(centavos / 100).toFixed(2).replace(".", ",")}`;
+
+/** Precio del plan en palabras: gratis en el piloto, y cuánto costará después. */
+export function textoDelPlan(plan: PlanFamilia, personas: number): { precio: string; detalle: string } {
+  const detalle = `Después, ${usd(plan.precioCentavos)} al mes para toda la familia, hasta ${personas} personas.`;
+  if (plan.enPiloto) return { precio: "Gratis durante el piloto", detalle };
+  return { precio: `${usd(plan.cobroMensual)} al mes`, detalle: `Para toda la familia, hasta ${personas} personas.` };
+}
+
+/** Lo que trae el plan Familia, para mostrarlo junto al precio. */
+export const BENEFICIOS_FAMILIA = [
+  "Envíos gratis e instantáneos entre la familia",
+  "Pedir dinero con un toque, y límites por persona",
+  "Cambio a bolivianos al 0,6% en vez de 1%, cuando esté disponible",
+  "Un familiar puede ser tu garante en Crédito",
+] as const;

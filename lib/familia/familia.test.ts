@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   alSalir,
+  textoDelPlan,
   usoDelLimite,
   detalleDePedidoHecho,
   MOTIVOS_SUGERIDOS,
@@ -69,6 +70,17 @@ describe("familia", () => {
   it("solo se pide a miembros activos que no soy yo", () => {
     expect(aQuienPedir(familia).map((m) => m.handle)).toEqual(["carlos"]);
     expect(aQuienPedir(null)).toEqual([]);
+  });
+});
+
+describe("plan Familia", () => {
+  const plan = { nombre: "Familia", precioCentavos: 299, enPiloto: true, cobroMensual: 0 };
+  it("en el piloto es gratis y dice cuánto costará", () => {
+    expect(textoDelPlan(plan, 5)).toEqual({ precio: "Gratis durante el piloto", detalle: "Después, US$ 2,99 al mes para toda la familia, hasta 5 personas." });
+  });
+
+  it("fuera del piloto dice lo que se cobra", () => {
+    expect(textoDelPlan({ ...plan, enPiloto: false, cobroMensual: 299 }, 5).precio).toBe("US$ 2,99 al mes");
   });
 });
 
