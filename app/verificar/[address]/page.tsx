@@ -40,7 +40,7 @@ export default async function VerificarPage({ params }: { params: Promise<{ addr
         <p className="mt-1 break-all font-mono text-sm text-ink/60">{address}</p>
 
         {!valida && (
-          <p className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-700"><T>{"Esa dirección no es válida. Revisa que empiece con G y tenga 56 caracteres."}</T></p>
+          <p className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-700"><T>{"Esa dirección no es válida. Revisa que empiece con C o G y tenga 56 caracteres."}</T></p>
         )}
         {valida && !perfil && (
           <p className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-700"><T>{"No pudimos leer el registro público en este momento. Intenta de nuevo en unos segundos."}</T></p>

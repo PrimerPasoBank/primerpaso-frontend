@@ -35,7 +35,7 @@ export default function ConsultarHistorial() {
           <input
             id="direccion-historial"
             name="direccion"
-            placeholder={t("Empieza con G")}
+            placeholder={t("Empieza con C o G")}
             autoComplete="off"
             spellCheck={false}
             required
@@ -49,7 +49,7 @@ export default function ConsultarHistorial() {
         </div>
         {error && (
           <p id="error-direccion-historial" role="alert" className="mt-2 text-sm font-medium text-red-700">
-            <T>Revisa que la dirección empiece con G y tenga 56 caracteres válidos.</T>
+            <T>Revisa que la dirección empiece con C o G y tenga 56 caracteres válidos.</T>
           </p>
         )}
       </form>
