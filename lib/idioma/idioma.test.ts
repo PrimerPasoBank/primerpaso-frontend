@@ -100,6 +100,13 @@ describe("avisos de familia", () => {
     expect(en("{0} en tu familia", { 0: "December 2026" })).toBe("December 2026 in your family");
   });
 
+  it("el estado del plan Familia en el panel se lee en inglés", async () => {
+    const { estadoPlanFamilia } = await import("@/lib/panel/equipo");
+    const base = { mes: "2026-12", familias: 20, activas: 4, uso: 20, umbral: 30, minimoDeFamilias: 10, listo: false, precioCentavos: 299 };
+    expect(en(estadoPlanFamilia(base).texto)).toBe("Still free: 20% of families used it this month; it's charged from 30%.");
+    expect(en(estadoPlanFamilia({ ...base, familias: 9 }).texto)).toBe("Still free: 1 more family is needed to measure usage (10 required).");
+  });
+
   it("lo que me queda para pedir se lee en inglés", () => {
     expect(en("Este mes te quedan $ 38,00 para pedir, de tu límite de $ 50,00.")).toBe("This month you have $ 38,00 left to request, out of your $ 50,00 limit.");
   });

@@ -87,3 +87,25 @@ export const dinero = (stroops: string | number) => `$ ${stroopsATexto(BigInt(st
 
 /** Porcentaje entero de `parte` sobre `total`, o 0. */
 export const porcentaje = (parte: number, total: number) => (total === 0 ? 0 : Math.round((parte / total) * 100));
+
+/** Uso del plan Familia en un mes (GET /api/admin/plan-familia). */
+export type PlanFamiliaAdmin = {
+  mes: string;
+  familias: number;
+  activas: number;
+  uso: number;
+  umbral: number;
+  minimoDeFamilias: number;
+  listo: boolean;
+  precioCentavos: number;
+};
+
+/** Si ya se puede empezar a cobrar el plan Familia, en una línea para el admin. */
+export function estadoPlanFamilia(d: PlanFamiliaAdmin): { tono: "lime" | "neutro"; texto: string } {
+  if (d.listo) return { tono: "lime", texto: `Ya se puede cobrar: el ${d.uso}% de las familias lo usó este mes (se cobra desde el ${d.umbral}%).` };
+  if (d.familias < d.minimoDeFamilias) {
+    const faltan = d.minimoDeFamilias - d.familias;
+    return { tono: "neutro", texto: `Todavía gratis: faltan ${faltan} ${faltan === 1 ? "familia" : "familias"} para medir el uso (hacen falta ${d.minimoDeFamilias}).` };
+  }
+  return { tono: "neutro", texto: `Todavía gratis: el ${d.uso}% de las familias lo usó este mes y se cobra desde el ${d.umbral}%.` };
+}
