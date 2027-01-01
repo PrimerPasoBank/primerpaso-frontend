@@ -278,3 +278,18 @@ test("el simulador explica la garantía en pasos con los montos elegidos", async
   await page.locator("#sim-monto").fill("2000");
   await expect(pasos.getByRole("listitem").first()).toContainText("Apartas $ 2.500");
 });
+
+test("en Respaldos se explica qué significa respaldar, con el recargo vigente", async ({ page }) => {
+  const estado = nuevo();
+  estado.rutas["/api/settings"] = { settings: { ...SETTINGS, late_fee_bps: 300 } };
+  await simularCredito(page, estado);
+  await page.goto("/app/credito");
+  await page.getByRole("button", { name: "Respaldos" }).click();
+  const respaldar = page.getByRole("region", { name: "Qué significa respaldar" });
+  await expect(respaldar.getByRole("listitem")).toHaveText([
+    "Apartas la garantía desde tu saldo. No es un pago: es tu dinero guardado, y vuelve.",
+    "Te vuelve una parte con cada cuota que paga el estudiante.",
+    "Si no paga, pasado el plazo de gracia se cobra de tu garantía lo que debe, más un recargo del 3%. El resto vuelve a ti.",
+    "Puedes pagar una cuota por el estudiante desde el detalle del préstamo para que no se cobre de tu garantía.",
+  ]);
+});
