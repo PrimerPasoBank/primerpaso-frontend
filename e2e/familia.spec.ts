@@ -82,6 +82,11 @@ async function simularFamilia(page: Page, estado: Estado) {
       return responder(route, { ...vista(), nombre: datos?.nombre });
     }
     if (ruta === "/api/familia") return responder(route, vista());
+    if (ruta === "/api/familia/pedidos" && req.method() === "POST") {
+      const hecho = pedido({ concepto: datos.concepto, stroops: String(Math.round(Number(String(datos.monto).replace(",", ".")) * 1e7)), de: { nombre: "Ana Rojas", handle: "ana" }, para: { nombre: "Carlos Rojas", handle: datos.handle } });
+      estado.pedidos.enviados = [hecho, ...estado.pedidos.enviados];
+      return responder(route, { pedido: hecho });
+    }
     if (ruta === "/api/familia/pedidos") return responder(route, estado.pedidos);
     if (ruta === "/api/familia/resumen") {
       const mes = new URL(req.url()).searchParams.get("mes");
@@ -292,4 +297,22 @@ test("la lista de miembros se lee con lector de pantalla y se recorre con el tec
   await page.getByRole("link", { name: "Enviar dinero a Carlos Rojas" }).focus();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Quitar a Carlos Rojas de la familia" })).toBeFocused();
+});
+
+test("pedir dinero en dos pasos: a quién y cuánto, y después para qué", async ({ page }, info) => {
+  const estado = nuevo();
+  await simularFamilia(page, estado);
+  await page.goto("/app/familia");
+  const pedir = page.getByRole("region", { name: "Pedir dinero" });
+  await pedir.getByLabel("Monto").fill("30");
+  await pedir.getByRole("button", { name: "Seguir" }).click();
+  await expect(pedir.getByText("Le pides $ 30,00 a Carlos Rojas")).toBeVisible();
+  await pedir.getByLabel("¿Para qué es?").fill("Pasaje a Cochabamba");
+  await sinDesborde(page);
+  await page.screenshot({ path: info.outputPath("pedir.png") });
+  await pedir.getByRole("button", { name: "Pedir dinero" }).click();
+  await expect(pedir.getByText("Le pediste $ 30,00 a Carlos Rojas. Te avisamos cuando responda.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Lo que pediste" }).getByText("Pasaje a Cochabamba")).toBeVisible();
+  // Vuelve al primer paso, listo para otro pedido.
+  await expect(pedir.getByLabel("Monto")).toHaveValue("");
 });

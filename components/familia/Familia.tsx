@@ -14,6 +14,7 @@ import ResumenFamilia from "@/components/familia/ResumenFamilia";
 import TarjetaPlan from "@/components/familia/TarjetaPlan";
 import PasarAdministracion from "@/components/familia/PasarAdministracion";
 import PedidosRecibidos from "@/components/familia/PedidosRecibidos";
+import PedirDinero from "@/components/familia/PedirDinero";
 import { api } from "@/lib/comun/cliente";
 import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
@@ -31,7 +32,6 @@ import {
   usoDelLimite,
   aQuienPasar,
   detalleDePedidoHecho,
-  aQuienPedir,
   detalleDeMiembro,
   etiquetaDePedido,
   iniciales,
@@ -441,90 +441,6 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
           </div>
         )}
       </div>
-    </section>
-  );
-}
-
-function PedirDinero({ familia, alPedir }: { familia: TFamilia; alPedir: () => Promise<void> }) {
-  const t = useT();
-  const opciones = aQuienPedir(familia);
-  const [para, setPara] = useState("");
-  const [monto, setMonto] = useState("");
-  const [concepto, setConcepto] = useState("");
-  const [hecho, setHecho] = useState<Pedido | null>(null);
-  const accion = useAccion();
-  const elegido = opciones.some((m) => m.handle === para) ? para : (opciones[0]?.handle ?? "");
-
-  return (
-    <section className="nb-card p-6 sm:p-8" aria-labelledby="pedir">
-      <h2 id="pedir" className="font-display text-lg font-bold text-ink">{t("Pedir dinero")}</h2>
-      {opciones.length === 0 ? (
-        <p className="mt-4 text-ink/60">{t("Cuando alguien acepte tu invitación, podrás pedirle dinero desde aquí.")}</p>
-      ) : (
-        <form
-          className="mt-4 space-y-5"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void accion.correr("pedir", async () => {
-              const { pedido } = await api<{ pedido: Pedido }>("/api/familia/pedidos", { handle: elegido, monto, concepto });
-              setHecho(pedido);
-              setMonto("");
-              setConcepto("");
-              await alPedir();
-            });
-          }}
-        >
-          <fieldset>
-            <legend className="mb-1.5 text-sm font-semibold text-ink">{t("A quién")}</legend>
-            <div className="flex flex-wrap gap-2">
-              {opciones.map((m) => (
-                <label
-                  key={m.id}
-                  className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand ${
-                    elegido === m.handle ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:bg-cream"
-                  }`}
-                >
-                  <input type="radio" name="para" className="sr-only" checked={elegido === m.handle} onChange={() => setPara(m.handle ?? "")} />
-                  {m.nombre}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <Campo label={t("Monto")} htmlFor="monto-pedido">
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-ink/50" aria-hidden="true">
-                $
-              </span>
-              <input
-                id="monto-pedido"
-                inputMode="decimal"
-                autoComplete="off"
-                className={`${inputClase} min-h-12 tabular-nums`}
-                value={monto}
-                onChange={(e) => setMonto(e.target.value.replace(/[^\d.,]/g, ""))}
-                placeholder="0,00"
-                required
-              />
-            </div>
-          </Campo>
-          <Campo label={t("¿Para qué es?")} htmlFor="concepto-pedido" hint={t("Lo ve a quien le pides. Ej.: pasaje a Cochabamba")}>
-            <input
-              id="concepto-pedido"
-              className={`${inputClase} min-h-12`}
-              value={concepto}
-              maxLength={140}
-              onChange={(e) => setConcepto(e.target.value)}
-              required
-            />
-          </Campo>
-          {accion.error && <Alerta tipo="error">{t(accion.error)}</Alerta>}
-          {hecho && !accion.error && (
-            <Alerta tipo="success">{t("Le pediste {0} a {1}. Te avisamos cuando responda.", { 0: montoDePedido(hecho), 1: hecho.para.nombre })}</Alerta>
-          )}
-          <Boton type="submit" className="min-h-12 w-full" disabled={accion.ocupado !== "" || !monto.trim() || !concepto.trim()}>
-            {accion.ocupado && <Spinner />}{" "}{t("Pedir dinero")}</Boton>
-        </form>
-      )}
     </section>
   );
 }
