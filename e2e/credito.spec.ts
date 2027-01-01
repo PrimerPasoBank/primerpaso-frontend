@@ -22,6 +22,22 @@ const credito = (perfil = {}) => ({
   saldoUsdc: 50,
   perfil: { address: WALLET, puntaje: 500, aTiempo: 0, atrasadas: 0, defaults: 0, prestamosPagados: 0, credencial: null, ...perfil },
 });
+const solicitud = (extra = {}) => ({
+  id: "sol-1",
+  student_id: "00000000-0000-4000-8000-000000000001",
+  guarantor_id: null,
+  purpose: "tuition",
+  purpose_detail: null,
+  amount_usd: 1000,
+  collateral_amount: 1250,
+  installments: 10,
+  rate_bps: 800,
+  status: "approved",
+  rejection_reason: null,
+  created_at: new Date(AHORA).toISOString(),
+  garantiaDepositada: false,
+  ...extra,
+});
 const nuevo = (extra: Partial<Estado> = {}): Estado => ({ solicitudes: [], prestamos: [], credito: credito(), rutas: {}, pedidos: [], ...extra });
 
 /** Backend en memoria para lo que pide Crédito; lo demás responde vacío. */
@@ -57,3 +73,11 @@ test("el simulador del panel muestra la primera cuota en dólares y en boliviano
   await expect(cuota).toContainText("Las siguientes bajan un poco");
 });
 
+
+test("la solicitud aprobada dice cuánto recibes con la comisión vigente, no una fija", async ({ page }) => {
+  const estado = nuevo({ solicitudes: [solicitud()] });
+  estado.rutas["/api/settings"] = { settings: { ...SETTINGS, origination_fee_bps: 150 } };
+  await simularCredito(page, estado);
+  await page.goto("/app/credito");
+  await expect(page.getByText("Recibes $ 985 (lo que pediste menos la comisión del 1,5%) directo en tu cuenta.")).toBeVisible();
+});

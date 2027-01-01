@@ -4,7 +4,7 @@ import { useT } from "@/lib/idioma/idioma";
 import { useCallback, useEffect, useState } from "react";
 import { api, copiar, firmarYEnviar, useRecargarTrasIndexar } from "@/lib/comun/cliente";
 import { Alerta, Boton, Campo, Spinner, inputClase } from "@/components/comun/ui";
-import SimuladorPrestamo from "@/components/comun/SimuladorPrestamo";
+import SimuladorPrestamo, { useParametros } from "@/components/comun/SimuladorPrestamo";
 import DetallePrestamo from "@/components/panel/DetallePrestamo";
 import AvisoKycRechazado from "@/components/panel/AvisoKyc";
 import ConseguirUsdc from "@/components/panel/ConseguirUsdc";
@@ -12,7 +12,7 @@ import { ActivarCredito, pasoCredito } from "@/components/credito/Verificacion";
 import ElegirGarante from "@/components/credito/ElegirGarante";
 import { garanteParaEnviar, garantePorDefecto, origenDelGarante, type EleccionGarante, type GarantePosible } from "@/lib/creditos/garante";
 import CaminoEstudiante from "@/components/panel/CaminoEstudiante";
-import { PARAMETROS_BASE, simular } from "@/lib/creditos/calculos";
+import { PARAMETROS_BASE, fmt, simular } from "@/lib/creditos/calculos";
 import { relacionSolicitud } from "@/lib/creditos/relacion";
 import { duracion } from "@/lib/comun/tiempo";
 import Link from "next/link";
@@ -289,6 +289,8 @@ export function SolicitudEnCurso({
   periodo?: number | null;
 }) {
   const t = useT();
+  const parametros = useParametros();
+  const recibes = simular(Number(s.amount_usd), s.installments, parametros).recibes;
   const [cargando, setCargando] = useState<"" | "deposit" | "open">("");
   const [error, setError] = useState("");
   const [link, setLink] = useState("");
@@ -355,7 +357,7 @@ export function SolicitudEnCurso({
               n={2}
               hecho={false}
               titulo={t("Confirmar el crédito y recibir el dinero")}
-              desc={t("Recibes {0} (lo que pediste menos la comisión del 1%) directo en tu cuenta.", { 0: dolares(Number(s.amount_usd) * 0.99) })}
+              desc={t("Recibes {0} (lo que pediste menos la comisión del {1}%) directo en tu cuenta.", { 0: dolares(recibes), 1: fmt(parametros.origination_fee_bps / 100) })}
             >
               {!s.garantiaDepositada && <span className="text-xs text-ink/50">{t("Primero aparta la garantía")}</span>}
             </Paso>

@@ -894,7 +894,7 @@ export const EN: Record<string, string> = {
   "Queda apartada mientras pagas y te vuelve con cada cuota.": "It stays set aside while you pay and returns with each installment.",
   "Apartar la garantía": "Set aside collateral",
   "Confirmar el crédito y recibir el dinero": "Confirm the loan and receive the money",
-  "Recibes {0} (lo que pediste menos la comisión del 1%) directo en tu cuenta.": "You receive {0} (what you asked for minus the 1% fee) directly in your account.",
+  "Recibes {0} (lo que pediste menos la comisión del {1}%) directo en tu cuenta.": "You receive {0} (what you asked for minus the {1}% fee) directly in your account.",
   "Primero aparta la garantía": "First set aside the collateral",
   "Listo, quedó registrado.": "Done, it was recorded.",
   "Enviar por WhatsApp": "Send on WhatsApp",
