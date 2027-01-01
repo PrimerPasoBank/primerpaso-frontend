@@ -206,7 +206,7 @@ export default function DetallePrestamo({
                 )}
               </div>
               <Boton onClick={pagar} disabled={pagando || actualizando}>
-                {pagando && <Spinner />}{" "}{t("Pagar cuota")}</Boton>
+                {pagando && <Spinner />}{" "}{t("Pagar {0}", { 0: dolares(q.totalProximaCuota) })}</Boton>
             </div>
           </div>
         )}

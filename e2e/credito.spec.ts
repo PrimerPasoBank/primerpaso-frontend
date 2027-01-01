@@ -10,6 +10,7 @@ type Estado = {
   solicitudes: unknown[];
   prestamos: unknown[];
   credito: unknown;
+  detalle?: unknown;
   rutas: Record<string, unknown>;
   pedidos: { ruta: string; cuerpo: unknown }[];
 };
@@ -38,6 +39,30 @@ const solicitud = (extra = {}) => ({
   garantiaDepositada: false,
   ...extra,
 });
+const DIA = 86_400_000;
+const enDias = (n: number) => new Date(AHORA + n * DIA).toISOString();
+const prestamo = { id: "loan-7", student_id: "00000000-0000-4000-8000-000000000001", onchain_loan_id: 7, status: "active", principal: 1000, opened_at: enDias(-40), closed_at: null };
+/** Préstamo de $1.000 en 10 cuotas: pagó 1, la 2 vence en 5 días (o venció, con `atraso`). */
+const detalle = (cotizacion = {}) => ({
+  prestamo: {
+    onchain_loan_id: 7, principal: 1000, origination_fee: 10, collateral_initial: 1250, collateral_released: 125, collateral_locked: 1125,
+    principal_paid: 100, interest_paid: 6.67, outstanding: 900, installments: 10, rate_bps: 800, status: "active",
+    opened_at: enDias(-40), opened_tx_hash: null, depositor_address: WALLET, borrower_address: WALLET,
+  },
+  cadena: null,
+  cotizacion: {
+    interes: 6, capitalProximaCuota: 100, totalProximaCuota: 106, saldoCapital: 900, vence: enDias(5),
+    vencido: 0, enMora: false, liquidable: false, recargo: 0, cobroDesde: null, ...cotizacion,
+  },
+  cuotas: Array.from({ length: 10 }, (_, i) => ({
+    id: `c${i + 1}`, number: i + 1, due_at: enDias(-10 + 30 * i), principal_due: 100, interest_due: 6,
+    status: i === 0 ? "paid" : "pending", paid_at: i === 0 ? enDias(-11) : null,
+  })),
+  pagos: [],
+  garantia: [],
+  reclamos: [],
+});
+const conPrestamo = (cotizacion = {}) => nuevo({ prestamos: [prestamo], detalle: detalle(cotizacion) });
 const nuevo = (extra: Partial<Estado> = {}): Estado => ({ solicitudes: [], prestamos: [], credito: credito(), rutas: {}, pedidos: [], ...extra });
 
 /** Backend en memoria para lo que pide Crédito; lo demás responde vacío. */
@@ -51,6 +76,7 @@ async function simularCredito(page: Page, estado: Estado) {
     if (ruta === "/api/settings") return route.fulfill({ json: { settings: SETTINGS } });
     if (ruta === "/api/cotizacion") return route.fulfill({ json: { cotizacion: { bobPorUsd: "6.96", fuente: "BCB", actualizada: new Date(AHORA).toISOString() } } });
     if (ruta === "/api/applications") return route.fulfill({ json: { solicitudes: estado.solicitudes, periodoSegundos: 2_592_000 } });
+    if (ruta === "/api/loans/status" && url.searchParams.get("loanId")) return route.fulfill({ json: estado.detalle });
     if (ruta === "/api/loans/status") return route.fulfill({ json: { prestamos: estado.prestamos } });
     if (ruta === "/api/credit") return route.fulfill({ json: estado.credito });
     if (ruta === "/api/invitations") return route.fulfill({ json: { invitaciones: [] } });
@@ -80,4 +106,13 @@ test("la solicitud aprobada dice cuánto recibes con la comisión vigente, no un
   await simularCredito(page, estado);
   await page.goto("/app/credito");
   await expect(page.getByText("Recibes $ 985 (lo que pediste menos la comisión del 1,5%) directo en tu cuenta.")).toBeVisible();
+});
+
+test("el botón de pago dice cuánto se paga y manda esa cuota a preparar", async ({ page }) => {
+  const estado = conPrestamo();
+  await simularCredito(page, estado);
+  await page.goto("/app/credito");
+  await page.getByRole("button", { name: "Pagar $ 106" }).click();
+  await expect(page.getByText("Para firmar operaciones, crea tu cuenta con passkey en Perfil")).toBeVisible();
+  expect(estado.pedidos).toContainEqual({ ruta: "/api/payments/prepare", cuerpo: { loanId: 7 } });
 });
