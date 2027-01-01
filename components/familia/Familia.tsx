@@ -21,6 +21,7 @@ import { useSugerencias } from "@/lib/cuenta/sugerencias";
 import { normalizarHandle } from "@/lib/cuenta/usuario";
 import {
   alSalir,
+  PRIVACIDAD_FAMILIA,
   paraInvitar,
   enlaceParaEnviar,
   BENEFICIOS_FAMILIA,
@@ -201,12 +202,44 @@ function ConFamilia({
         <Miembros familia={familia} alCambiar={alCambiar} />
         <ResumenFamilia version={pedidos} />
         {pedidos && pedidos.enviados.length > 0 && <PedidosHechos lista={pedidos.enviados} />}
+        <QueVeLaFamilia />
       </div>
       <div className="min-w-0 space-y-6">
         <PedirDinero familia={familia} alPedir={recargar} />
         {familia.plan && <TarjetaPlan plan={familia.plan} personas={familia.maximo} />}
       </div>
     </div>
+  );
+}
+
+/** Ayuda plegable: qué ve la familia de mí y qué no. */
+function QueVeLaFamilia() {
+  const t = useT();
+  return (
+    <details className="nb-card group p-6 sm:p-8">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-display text-lg font-bold text-ink">
+        {t("¿Qué puede ver mi familia?")}
+        <span aria-hidden="true" className="text-ink/40 transition-transform group-open:rotate-45">+</span>
+      </summary>
+      <div className="mt-4 grid gap-6 sm:grid-cols-2">
+        <div>
+          <h3 className="text-sm font-semibold text-ink">{t("Ven")}</h3>
+          <ul className="mt-2 space-y-1.5 text-sm text-ink/70">
+            {PRIVACIDAD_FAMILIA.ven.map((x) => (
+              <li key={x}>{t(x)}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3 className="text-sm font-semibold text-ink">{t("No ven")}</h3>
+          <ul className="mt-2 space-y-1.5 text-sm text-ink/70">
+            {PRIVACIDAD_FAMILIA.noVen.map((x) => (
+              <li key={x}>{t(x)}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </details>
   );
 }
 

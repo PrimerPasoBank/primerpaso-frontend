@@ -272,3 +272,11 @@ test("invitar sugiere personas mientras se escribe, sin las que ya están", asyn
   await page.getByRole("button", { name: "Invitar", exact: true }).click();
   await expect(page.getByText("@lucia · Invitación enviada")).toBeVisible();
 });
+
+test("la ayuda dice qué ve la familia y qué no", async ({ page }) => {
+  await simularFamilia(page, nuevo());
+  await page.goto("/app/familia");
+  await page.getByText("¿Qué puede ver mi familia?").click();
+  await expect(page.getByText("Tu saldo y tus movimientos")).toBeVisible();
+  await expect(page.getByText("Tu nombre y tu @usuario")).toBeVisible();
+});

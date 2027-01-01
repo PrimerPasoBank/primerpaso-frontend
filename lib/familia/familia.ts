@@ -182,3 +182,19 @@ export function paraInvitar<C extends { handle: string }>(sugerencias: C[], f: P
   const ya = new Set(f.miembros.map((m) => m.handle).filter(Boolean));
   return sugerencias.filter((s) => !ya.has(s.handle));
 }
+
+/** Lo que ve la familia de cada miembro y lo que no (igual que la API y sus permisos). */
+export const PRIVACIDAD_FAMILIA = {
+  ven: [
+    "Tu nombre y tu @usuario",
+    "Quién administra y desde cuándo estás",
+    "Los pedidos de dinero entre ustedes",
+    "Cuánto se enviaron entre ustedes en el mes, en total",
+  ],
+  noVen: [
+    "Tu saldo y tus movimientos",
+    "Lo que envías o recibes de personas fuera de la familia",
+    "Tu correo y tu cuenta",
+    "Tu límite: solo lo ven tú y quien administra",
+  ],
+} as const;
