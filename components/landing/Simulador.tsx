@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { useParametros } from "@/components/comun/SimuladorPrestamo";
 import { fmt, simular } from "@/lib/creditos/calculos";
+import { usdABs } from "@/lib/negocio/cotizacion";
+import { useCotizacion } from "@/lib/negocio/useCotizacion";
 
 const CUOTAS = 10;
 
@@ -12,6 +14,7 @@ const CUOTAS = 10;
 export default function Simulador() {
   const t = useT();
   const p = useParametros();
+  const cotizacion = useCotizacion();
   const [elegido, setElegido] = useState(1000);
   const monto = Math.min(Math.max(elegido, p.min_amount_usd), p.max_amount_usd);
   const s = simular(monto, Math.min(CUOTAS, p.max_installments), p);
@@ -51,10 +54,11 @@ export default function Simulador() {
             className="h-11 w-full accent-brand"
           />
           <dl className="mt-5 grid gap-3 sm:grid-cols-2">
-            {datos.map(([titulo, valor]) => (
-              <div key={titulo} className="rounded-[1.25rem] bg-[#f4f6fe] p-5">
+            {datos.map(([titulo, valor], i) => (
+              <div key={titulo} className="rounded-[1.25rem] bg-[#f4f6fe] p-5" data-testid={i === 2 ? "primera-cuota" : undefined}>
                 <dt className="text-[13px] font-semibold text-[#565d7a]">{t(titulo)}</dt>
                 <dd className="mt-1.5 font-display text-[28px] font-bold tabular-nums">$ {fmt(valor)}</dd>
+                {i === 2 && cotizacion && <dd className="text-sm font-semibold tabular-nums text-[#565d7a]">{usdABs(valor, cotizacion)}</dd>}
               </div>
             ))}
           </dl>

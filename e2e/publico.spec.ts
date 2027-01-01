@@ -141,3 +141,24 @@ test("portada en el celular: el menú abre, lleva a la sección y se cierra", as
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
 });
+
+test("el simulador muestra la primera cuota en dólares y, con cotización, en bolivianos", async ({ page }) => {
+  await page.route("**/api/cotizacion", (r) =>
+    r.fulfill({ json: { cotizacion: { bobPorUsd: "6.96", fuente: "Banco Central de Bolivia", actualizada: "2027-01-01T12:00:00Z" } } }),
+  );
+  await page.goto("/#simulador");
+  const cuota = page.getByTestId("primera-cuota");
+  // $1.000 en 10 cuotas al 8%: 100 de capital + 6,67 de interés el primer mes.
+  await expect(cuota).toContainText("$ 106,67");
+  await expect(cuota).toContainText("≈ Bs 742,42");
+  await page.locator("#sim-monto").fill("2000");
+  await expect(cuota).toContainText("$ 213,33");
+});
+
+test("sin cotización el simulador igual muestra la cuota en dólares", async ({ page }) => {
+  await page.route("**/api/cotizacion", (r) => r.fulfill({ status: 503, json: { error: "No disponible" } }));
+  await page.goto("/#simulador");
+  const cuota = page.getByTestId("primera-cuota");
+  await expect(cuota).toContainText("$ 106,67");
+  await expect(cuota).not.toContainText("Bs");
+});
