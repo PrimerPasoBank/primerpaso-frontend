@@ -58,6 +58,9 @@ type Detalle = {
   }[];
 };
 
+/** Solo el día: en el calendario la hora no aporta y no entra en el celular. */
+const soloFecha = (iso: string) => new Date(iso).toLocaleDateString("es-BO", { day: "numeric", month: "short", year: "numeric" });
+
 const ICONO_GARANTIA: Record<string, "entra" | "sale" | "alerta"> = {
   deposit: "sale",
   release: "entra",
@@ -283,23 +286,24 @@ export default function DetallePrestamo({
 
       <Tarjeta titulo={t("Calendario de cuotas")}>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[520px] text-sm">
+          <table className="w-full text-xs sm:text-sm">
+            <caption className="sr-only">{t("Calendario de cuotas del préstamo #{0}", { 0: p.onchain_loan_id })}</caption>
             <thead>
-              <tr className="text-left text-xs uppercase tracking-wide text-ink/50">
-                <th className="pb-2 font-medium">#</th>
-                <th className="pb-2 font-medium">{t("Vence")}</th>
-                <th className="pb-2 font-medium">{t("Capital")}</th>
-                <th className="pb-2 font-medium">{t("Interés (est.)")}</th>
-                <th className="pb-2 font-medium">{t("Estado")}</th>
+              <tr className="text-left text-[11px] uppercase tracking-wide text-ink/50 sm:text-xs">
+                <th scope="col" className="pb-2 pr-1.5 sm:pr-3 font-medium">{t("Cuota")}</th>
+                <th scope="col" className="pb-2 pr-1.5 sm:pr-3 font-medium">{t("Vence")}</th>
+                <th scope="col" className="pb-2 pr-1.5 sm:pr-3 font-medium">{t("Capital")}</th>
+                <th scope="col" className="pb-2 pr-1.5 sm:pr-3 font-medium">{t("Interés (est.)")}</th>
+                <th scope="col" className="pb-2 font-medium">{t("Estado")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-ink/10">
               {d.cuotas.map((c) => (
                 <tr key={c.id} className="text-ink/80">
-                  <td className="py-2 font-medium">{t(c.number)}</td>
-                  <td className="py-2">{fecha(c.due_at)}</td>
-                  <td className="py-2">{t(dolares(c.principal_due))}</td>
-                  <td className="py-2">{t(dolares(c.interest_due))}</td>
+                  <th scope="row" className="py-2 pr-1.5 sm:pr-3 text-left font-medium">{t(c.number)}</th>
+                  <td className="py-2 pr-1.5 sm:pr-3">{soloFecha(c.due_at)}</td>
+                  <td className="py-2 pr-1.5 sm:pr-3 tabular-nums">{t(dolares(c.principal_due))}</td>
+                  <td className="py-2 pr-1.5 sm:pr-3 tabular-nums">{t(dolares(c.interest_due))}</td>
                   <td className="py-2">
                     <Estado status={c.status === "pending" && new Date(c.due_at) < new Date() && p.status === "active" ? "mora" : c.status} />
                   </td>

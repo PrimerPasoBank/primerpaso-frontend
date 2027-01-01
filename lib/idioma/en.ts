@@ -1033,6 +1033,7 @@ export const EN: Record<string, string> = {
   "{0} quitó tu límite: ya puedes pedir dinero en la familia sin tope.": "{0} removed your limit: you can now request money in the family with no cap.",
   "La cuota {0} de {1} de tu crédito #{2} vence pronto: {3}. Págala en Crédito antes de la fecha y sumas 20 puntos.": "Installment {0} of {1} on your loan #{2} is due soon: {3}. Pay it in Credit before the date and earn 20 points.",
   "Te devolvimos {0} de la garantía del crédito #{1}. Ya están en tu saldo.": "We returned {0} of the collateral for loan #{1}. It's already in your balance.",
+  "Calendario de cuotas del préstamo #{0}": "Payment schedule for loan #{0}",
   "¿Cuánto cuesta pagar todo hoy?": "How much to pay it all off today?",
   "Pagar todo hoy": "Pay it all off today",
   "Pagas {0} hoy: {1} de capital y {2} de interés de este mes.": "You pay {0} today: {1} of principal and {2} of this month's interest.",

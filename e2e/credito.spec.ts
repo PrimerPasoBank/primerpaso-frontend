@@ -171,3 +171,14 @@ test("el pago adelantado se lee en inglés", async ({ page }) => {
   await expect(adelanto).toContainText("You save $ 24 of interest for the remaining months.");
   await expect(adelanto.getByRole("button", { name: "Not now" })).toBeVisible();
 });
+
+test("el calendario de cuotas se lee con lector de pantalla y entra en el celular", async ({ page }) => {
+  await simularCredito(page, conPrestamo());
+  await page.goto("/app/credito");
+  const tabla = page.getByRole("table", { name: "Calendario de cuotas del préstamo #7" });
+  await expect(tabla.getByRole("columnheader")).toHaveText(["Cuota", "Vence", "Capital", "Interés (est.)", "Estado"]);
+  await expect(tabla.getByRole("rowheader")).toHaveCount(10);
+  await expect(tabla.getByRole("row", { name: /^2 / })).toContainText("$ 100");
+  const caja = await tabla.boundingBox();
+  expect(caja!.x + caja!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+});
