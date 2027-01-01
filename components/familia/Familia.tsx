@@ -6,6 +6,7 @@ import { useCallback, useState } from "react";
 import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui";
 import { Encabezado } from "@/components/cuenta/piezas";
 import { SECCIONES } from "@/lib/negocio/textos";
+import Confirmar from "@/components/comun/Confirmar";
 import LimiteMiembro from "@/components/familia/LimiteMiembro";
 import ResumenFamilia from "@/components/familia/ResumenFamilia";
 import TarjetaPlan from "@/components/familia/TarjetaPlan";
@@ -271,6 +272,7 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
   const t = useT();
   const [handle, setHandle] = useState("");
   const [panel, setPanel] = useState<"" | "salir" | "pasar">("");
+  const [quitando, setQuitando] = useState<MiembroFamilia | null>(null);
   const accion = useAccion();
   const libres = lugaresLibres(familia);
   const salida = alSalir(familia);
@@ -303,9 +305,12 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
                 disabled={accion.ocupado !== ""}
                 aria-label={m.estado === "invitado" ? t("Cancelar la invitación de {0}", { 0: m.nombre }) : t("Quitar a {0} de la familia", { 0: m.nombre })}
                 onClick={() =>
-                  void accion.correr(`quitar-${m.id}`, async () =>
-                    alCambiar(await api<MiFamilia>(`/api/familia/miembros/${m.id}`, undefined, "DELETE")),
-                  )
+                  // Quitar a alguien que ya está se confirma; cancelar una invitación, no.
+                  m.estado === "activo"
+                    ? setQuitando(m)
+                    : void accion.correr(`quitar-${m.id}`, async () =>
+                        alCambiar(await api<MiFamilia>(`/api/familia/miembros/${m.id}`, undefined, "DELETE")),
+                      )
                 }
               >
                 {accion.ocupado === `quitar-${m.id}` && <Spinner />}
@@ -354,6 +359,16 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
         <div className="mt-4">
           <Alerta tipo="error">{t(accion.error)}</Alerta>
         </div>
+      )}
+      {quitando && (
+        <Confirmar
+          titulo={t("¿Quitar a {0} de la familia?", { 0: quitando.nombre })}
+          texto={t("Dejará de ver a la familia y le avisamos. Puedes invitarle otra vez cuando quieras.")}
+          confirmar={t("Sí, quitar a {0}", { 0: quitando.nombre })}
+          mantener={t("No, dejarlo")}
+          onConfirmar={async () => alCambiar(await api<MiFamilia>(`/api/familia/miembros/${quitando.id}`, undefined, "DELETE"))}
+          onCerrar={() => setQuitando(null)}
+        />
       )}
 
       <div className="mt-4 space-y-3 border-t border-line pt-4">

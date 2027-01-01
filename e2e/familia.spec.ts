@@ -88,6 +88,10 @@ async function simularFamilia(page: Page, estado: Estado) {
       return responder(route, { resumen: { mes, envios: 3, movido: "160000000", pedidos: 3, pagados: 1, rechazados: 1 } });
     }
     const miembro = ruta.match(/^\/api\/familia\/miembros\/([\w-]+)$/);
+    if (miembro && req.method() === "DELETE" && estado.miembros) {
+      estado.miembros = estado.miembros.filter((m) => m.id !== miembro[1]);
+      return responder(route, vista());
+    }
     if (miembro && req.method() === "PUT" && estado.miembros) {
       const stroops = datos.limite === null ? null : String(Math.round(Number(String(datos.limite).replace(",", ".")) * 1e7));
       estado.miembros = estado.miembros.map((m) => (m.id === miembro[1] ? { ...m, limite: stroops, usado: stroops ? (m.usado ?? "0") : null } : m));
@@ -221,4 +225,21 @@ test("sin familia se explica para qué sirve y cuánto cuesta", async ({ page },
   await expect(para.getByText("Gratis durante el piloto. Después, US$ 2,99 al mes para toda la familia, hasta 5 personas.")).toBeVisible();
   await sinDesborde(page);
   await page.screenshot({ path: info.outputPath("sin-familia.png"), fullPage: true });
+});
+
+test("quitar a alguien pide confirmar con su nombre, y se puede arrepentir", async ({ page }) => {
+  const estado = nuevo();
+  await simularFamilia(page, estado);
+  await page.goto("/app/familia");
+  await page.getByRole("button", { name: "Quitar a Carlos Rojas de la familia" }).click();
+  const dialogo = page.getByRole("dialog", { name: "¿Quitar a Carlos Rojas de la familia?" });
+  await dialogo.getByRole("button", { name: "No, dejarlo" }).click();
+  await expect(dialogo).toBeHidden();
+  expect(estado.miembros).toHaveLength(2);
+
+  await page.getByRole("button", { name: "Quitar a Carlos Rojas de la familia" }).click();
+  await dialogo.getByRole("button", { name: "Sí, quitar a Carlos Rojas" }).click();
+  await expect(dialogo).toBeHidden();
+  await expect(page.getByText("@carlos")).toHaveCount(0);
+  expect(estado.miembros).toHaveLength(1);
 });
