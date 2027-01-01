@@ -90,4 +90,16 @@ describe("textos de los avisos", () => {
       "@carlos te eligió como garante de su crédito de $ 900,00. Míralo en Crédito, en Respaldos.",
     );
   });
+
+  it("recuerda la cuota que vence pronto, con cuál es, cuánto y qué se gana pagando a tiempo", () => {
+    expect(textoAviso({ type: "installment_due_soon", payload: { prestamo: 7, numero: 2, total: 6, monto: 51.25, vence: "2027-01-04T12:00:00Z" } })).toBe(
+      "La cuota 2 de 6 de tu crédito #7 vence pronto: $ 51,25. Págala en Crédito antes de la fecha y sumas 20 puntos.",
+    );
+  });
+
+  it("avisa cuánta garantía volvió a la cuenta", () => {
+    expect(textoAviso({ type: "collateral_released", payload: { prestamo: 7, monto: 125 } })).toBe(
+      "Te devolvimos $ 125,00 de la garantía del crédito #7. Ya están en tu saldo.",
+    );
+  });
 });

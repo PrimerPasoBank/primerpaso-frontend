@@ -155,3 +155,13 @@ describe("página pública de un cobro cerrado", () => {
     expect(en(cancelado.texto)).toBe("Ana Rojas cancelled it. If you still owe them, ask for a new one.");
   });
 });
+
+describe("avisos de crédito", () => {
+  it("la cuota por vencer y la garantía devuelta se leen en inglés", async () => {
+    const { textoAviso } = await import("@/lib/creditos/avisos");
+    const cuota = textoAviso({ type: "installment_due_soon", payload: { prestamo: 7, numero: 2, total: 6, monto: 51.25 } });
+    expect(en(cuota)).toBe("Installment 2 of 6 on your loan #7 is due soon: $ 51,25. Pay it in Credit before the date and earn 20 points.");
+    const garantia = textoAviso({ type: "collateral_released", payload: { prestamo: 7, monto: 125 } });
+    expect(en(garantia)).toBe("We returned $ 125,00 of the collateral for loan #7. It's already in your balance.");
+  });
+});

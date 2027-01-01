@@ -1031,6 +1031,8 @@ export const EN: Record<string, string> = {
   "{0} te pasó la administración de {1}. Ahora tú invitas, quitas y pones límites.": "{0} made you the admin of {1}. Now you invite, remove and set limits.",
   "{0} te puso un límite de {1} al mes para pedir dinero en la familia.": "{0} set you a limit of {1} a month to request money in the family.",
   "{0} quitó tu límite: ya puedes pedir dinero en la familia sin tope.": "{0} removed your limit: you can now request money in the family with no cap.",
+  "La cuota {0} de {1} de tu crédito #{2} vence pronto: {3}. Págala en Crédito antes de la fecha y sumas 20 puntos.": "Installment {0} of {1} on your loan #{2} is due soon: {3}. Pay it in Credit before the date and earn 20 points.",
+  "Te devolvimos {0} de la garantía del crédito #{1}. Ya están en tu saldo.": "We returned {0} of the collateral for loan #{1}. It's already in your balance.",
   "{0} te eligió como garante de su crédito de {1}. Míralo en Crédito, en Respaldos.": "{0} chose you as guarantor for their {1} loan. See it in Credit, under Backings.",
   "Tienes una novedad. Revísala en Inicio.": "You have news. Check it on Home.",
   "Solicitud": "Application",
