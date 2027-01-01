@@ -33,6 +33,13 @@ export function textoBs(centavos: bigint): string {
 /** "≈ Bs 6.960,00": el saldo en dólares contado en bolivianos. */
 export const aproximadoBs = (stroops: bigint, c: Pick<Cotizacion, "bobPorUsd">) => `≈ ${textoBs(aCentavosBs(stroops, c.bobPorUsd))}`;
 
+/**
+ * "≈ Bs 753,98" desde dólares con centavos (los montos del simulador y de las
+ * cuotas). Primero se redondea al centavo de dólar para no arrastrar float.
+ */
+export const usdABs = (usd: number, c: Pick<Cotizacion, "bobPorUsd">) =>
+  aproximadoBs(BigInt(Math.round(usd * 100)) * (STROOPS_POR_USD / 100n), c);
+
 /** "6.9600" → "6,96": la tasa sin ceros de más, con coma decimal. */
 export const tasaTexto = (bobPorUsd: string) => bobPorUsd.replace(/\.?0+$/, "").replace(".", ",");
 

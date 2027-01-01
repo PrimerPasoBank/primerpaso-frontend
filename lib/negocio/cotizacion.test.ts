@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aCentavosBs, aproximadoBs, leerTasa, tasaTexto, textoBs } from "@/lib/negocio/cotizacion";
+import { aCentavosBs, aproximadoBs, leerTasa, tasaTexto, textoBs, usdABs } from "@/lib/negocio/cotizacion";
 
 const USD = 10_000_000n;
 
@@ -53,5 +53,13 @@ describe("leerTasa", () => {
     expect(leerTasa("seis").ok).toBe(false);
     expect(leerTasa("").ok).toBe(false);
     expect(leerTasa("6,9,6").ok).toBe(false);
+  });
+});
+
+describe("usdABs", () => {
+  it("un monto en dólares con centavos, aproximado en bolivianos", () => {
+    expect(usdABs(108.33, { bobPorUsd: "6.96" })).toBe("≈ Bs 753,98");
+    expect(usdABs(0.1 + 0.2, { bobPorUsd: "6.96" })).toBe("≈ Bs 2,09");
+    expect(usdABs(1000, { bobPorUsd: "6.9650" })).toBe("≈ Bs 6.965,00");
   });
 });
