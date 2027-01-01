@@ -8,6 +8,7 @@ import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui
 import { Encabezado } from "@/components/cuenta/piezas";
 import { SECCIONES } from "@/lib/negocio/textos";
 import Confirmar from "@/components/comun/Confirmar";
+import InvitacionesRecibidas from "@/components/familia/InvitacionesRecibidas";
 import LimiteMiembro from "@/components/familia/LimiteMiembro";
 import ResumenFamilia from "@/components/familia/ResumenFamilia";
 import TarjetaPlan from "@/components/familia/TarjetaPlan";
@@ -121,7 +122,6 @@ function SinFamilia({ invitaciones, sugerido, alCambiar }: { invitaciones: Invit
   // Se propone "Familia <apellido>"; la persona lo cambia si quiere.
   const [nombre, setNombre] = useState(sugerido);
   const crear = useAccion();
-  const responder = useAccion();
 
   const plan = textoDelPlan(PLAN_INICIAL, PERSONAS_POR_FAMILIA);
 
@@ -171,42 +171,8 @@ function SinFamilia({ invitaciones, sugerido, alCambiar }: { invitaciones: Invit
         {invitaciones.length === 0 ? (
           <p className="mt-4 text-ink/60">{t("Nadie te invitó todavía. Si alguien de tu familia ya tiene una, pídele que te invite.")}</p>
         ) : (
-          <ul className="mt-4 divide-y divide-line">
-            {invitaciones.map((i) => (
-              <li key={i.familiaId} className="flex flex-wrap items-center justify-between gap-3 py-4">
-                <div className="min-w-0">
-                  <p className="truncate font-semibold text-ink">{i.nombre}</p>
-                  <p className="text-sm text-ink/60">{i.invitadoPor ? t("Te invitó {0}", { 0: i.invitadoPor.nombre }) : t("Te invitaron")}</p>
-                </div>
-                <div className="flex gap-2">
-                  <Boton
-                    className="min-h-11"
-                    disabled={responder.ocupado !== ""}
-                    onClick={() =>
-                      void responder.correr(`si-${i.familiaId}`, async () =>
-                        alCambiar(await api<MiFamilia>(`/api/familia/invitaciones/${i.familiaId}/aceptar`, {})),
-                      )
-                    }
-                  >
-                    {responder.ocupado === `si-${i.familiaId}` && <Spinner />}{" "}{t("Unirme")}</Boton>
-                  <Boton
-                    variant="secondary"
-                    className="min-h-11"
-                    disabled={responder.ocupado !== ""}
-                    onClick={() =>
-                      void responder.correr(`no-${i.familiaId}`, async () =>
-                        alCambiar(await api<MiFamilia>(`/api/familia/invitaciones/${i.familiaId}/rechazar`, {})),
-                      )
-                    }
-                  >{t("Rechazar")}</Boton>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-        {responder.error && (
-          <div className="mt-4">
-            <Alerta tipo="error">{t(responder.error)}</Alerta>
+          <div className="mt-2">
+            <InvitacionesRecibidas lista={invitaciones} alResponder={alCambiar} />
           </div>
         )}
       </section>
