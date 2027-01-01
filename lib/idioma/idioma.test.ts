@@ -165,3 +165,15 @@ describe("avisos de crédito", () => {
     expect(en(garantia)).toBe("We returned $ 125,00 of the collateral for loan #7. It's already in your balance.");
   });
 });
+
+describe("atraso", () => {
+  it("los pasos para ponerse al día se leen en inglés", async () => {
+    const { explicarAtraso } = await import("@/lib/creditos/atraso");
+    const e = explicarAtraso({ totalProximaCuota: 106, vencido: 212, recargo: 4.24, enMora: true })!;
+    expect(e.pasos.map((p) => en(p))).toEqual([
+      "You owe $ 212 in total. Pay $ 106 now and repeat until you're caught up.",
+      "Paying late has no fee, but each late payment takes 40 points off your history.",
+      "If it's taken from your collateral, a $ 4,24 late fee is added.",
+    ]);
+  });
+});
