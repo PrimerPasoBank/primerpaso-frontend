@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   alSalir,
+  cifrasDelResumen,
   textoDelPlan,
   usoDelLimite,
   detalleDePedidoHecho,
@@ -156,5 +157,26 @@ describe("motivo del rechazo", () => {
   it("las sugerencias son cortas y caben", () => {
     expect(MOTIVOS_SUGERIDOS.length).toBeGreaterThanOrEqual(3);
     for (const m of MOTIVOS_SUGERIDOS) expect(m.length).toBeLessThanOrEqual(40);
+  });
+});
+
+describe("resumen del mes", () => {
+  const r = { mes: "2026-12", envios: 3, movido: "160000000", pedidos: 3, pagados: 1, rechazados: 1 };
+  it("dice cuánto se movió, en cuántos envíos y cómo van los pedidos", () => {
+    expect(cifrasDelResumen(r)).toEqual([
+      { valor: "$ 16,00", etiqueta: "enviados entre ustedes en 3 envíos" },
+      { valor: "1", etiqueta: "pagados de 3 pedidos" },
+      { valor: "1", etiqueta: "pedidos rechazados" },
+    ]);
+  });
+
+  it("en singular con un solo envío, y sin fila de rechazados si no hubo", () => {
+    const c = cifrasDelResumen({ ...r, envios: 1, rechazados: 0 });
+    expect(c[0].etiqueta).toBe("enviados entre ustedes en 1 envío");
+    expect(c).toHaveLength(2);
+  });
+
+  it("un mes sin movimiento no tiene cifras", () => {
+    expect(cifrasDelResumen({ ...r, envios: 0, movido: "0", pedidos: 0, pagados: 0, rechazados: 0 })).toEqual([]);
   });
 });

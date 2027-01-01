@@ -7,6 +7,7 @@ import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui
 import { Encabezado } from "@/components/cuenta/piezas";
 import { SECCIONES } from "@/lib/negocio/textos";
 import LimiteMiembro from "@/components/familia/LimiteMiembro";
+import ResumenFamilia from "@/components/familia/ResumenFamilia";
 import TarjetaPlan from "@/components/familia/TarjetaPlan";
 import PasarAdministracion from "@/components/familia/PasarAdministracion";
 import PedidosRecibidos from "@/components/familia/PedidosRecibidos";
@@ -207,6 +208,7 @@ function ConFamilia({
       <div className="min-w-0 space-y-6">
         {pedidos && <PedidosRecibidos lista={pedidos.recibidos} alCambiar={recargar} />}
         <Miembros familia={familia} alCambiar={alCambiar} />
+        <ResumenFamilia version={pedidos} />
         {pedidos && pedidos.enviados.length > 0 && <PedidosHechos lista={pedidos.enviados} />}
       </div>
       <div className="min-w-0 space-y-6">

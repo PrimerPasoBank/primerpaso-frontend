@@ -83,6 +83,10 @@ async function simularFamilia(page: Page, estado: Estado) {
     }
     if (ruta === "/api/familia") return responder(route, vista());
     if (ruta === "/api/familia/pedidos") return responder(route, estado.pedidos);
+    if (ruta === "/api/familia/resumen") {
+      const mes = new URL(req.url()).searchParams.get("mes");
+      return responder(route, { resumen: { mes, envios: 3, movido: "160000000", pedidos: 3, pagados: 1, rechazados: 1 } });
+    }
     const miembro = ruta.match(/^\/api\/familia\/miembros\/([\w-]+)$/);
     if (miembro && req.method() === "PUT" && estado.miembros) {
       const stroops = datos.limite === null ? null : String(Math.round(Number(String(datos.limite).replace(",", ".")) * 1e7));
@@ -122,6 +126,9 @@ test("quien administra pasa la administración antes de poder salir", async ({ p
   await expect(page.getByRole("heading", { name: "Familia Rojas" })).toBeVisible();
   const plan = page.getByRole("region", { name: "Plan Familia" });
   await expect(plan.getByText("Gratis durante el piloto")).toBeVisible();
+  const resumen = page.getByRole("region", { name: /en tu familia$/ });
+  await expect(resumen.getByText("$ 16,00")).toBeVisible();
+  await expect(resumen.getByText("enviados entre ustedes en 3 envíos")).toBeVisible();
   await expect(plan.getByText("Después, US$ 2,99 al mes para toda la familia, hasta 5 personas.")).toBeVisible();
 
   await page.getByRole("button", { name: "Salir de la familia" }).click();

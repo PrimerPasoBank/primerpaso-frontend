@@ -151,3 +151,17 @@ export const BENEFICIOS_FAMILIA = [
   "Cambio a bolivianos al 0,6% en vez de 1%, cuando esté disponible",
   "Un familiar puede ser tu garante en Crédito",
 ] as const;
+
+/** Resumen del mes de la familia (GET /api/familia/resumen): solo entre sus miembros. */
+export type ResumenFamilia = { mes: string; envios: number; movido: string; pedidos: number; pagados: number; rechazados: number };
+
+/** Las cifras del resumen en palabras; un mes sin movimiento no tiene ninguna. */
+export function cifrasDelResumen(r: ResumenFamilia): { valor: string; etiqueta: string }[] {
+  const cifras: { valor: string; etiqueta: string }[] = [];
+  if (r.envios > 0) {
+    cifras.push({ valor: `$ ${stroopsATexto(BigInt(r.movido))}`, etiqueta: `enviados entre ustedes en ${r.envios} ${r.envios === 1 ? "envío" : "envíos"}` });
+  }
+  if (r.pedidos > 0) cifras.push({ valor: String(r.pagados), etiqueta: r.pedidos === 1 ? "pagado de 1 pedido" : `pagados de ${r.pedidos} pedidos` });
+  if (r.rechazados > 0) cifras.push({ valor: String(r.rechazados), etiqueta: "pedidos rechazados" });
+  return cifras;
+}

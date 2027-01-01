@@ -93,6 +93,13 @@ describe("avisos de familia", () => {
     expect(en(texto.detalle)).toBe("Afterwards, US$ 2,99 a month for the whole family, up to 5 people.");
   });
 
+  it("el resumen del mes de la familia se lee en inglés", async () => {
+    const { cifrasDelResumen } = await import("@/lib/familia/familia");
+    const c = cifrasDelResumen({ mes: "2026-12", envios: 3, movido: "160000000", pedidos: 3, pagados: 1, rechazados: 1 });
+    expect(c.map((x) => en(x.etiqueta))).toEqual(["sent between you in 3 transfers", "paid out of 3 requests", "requests declined"]);
+    expect(en("{0} en tu familia", { 0: "December 2026" })).toBe("December 2026 in your family");
+  });
+
   it("lo que pedí, con el motivo del rechazo, se lee en inglés", () => {
     expect(en("A Carlos · “Ahora no puedo”")).toBe("To Carlos · “I can't right now”");
   });
