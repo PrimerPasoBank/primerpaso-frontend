@@ -27,6 +27,8 @@ export const USUARIO = {
   exigirMfa: false,
 };
 
+const ESTUDIANTE = { profile_id: USUARIO.id, university_name: "UMSA", career: "Ingeniería de Sistemas", semester: 6 };
+
 const json = (res, status, cuerpo) => {
   res.writeHead(status, {
     "content-type": "application/json",
@@ -47,9 +49,12 @@ createServer((req, res) => {
       : json(res, 401, { msg: "sin token" });
   }
   if (ruta === "/api/auth/me") {
-    // La prueba de cuenta congelada usa la cookie pp-e2e-congelada.
-    const congelada = (req.headers.cookie ?? "").includes("pp-e2e-congelada=1");
-    return json(res, 200, { user: conSesion ? { ...USUARIO, congelada } : null });
+    // La prueba de cuenta congelada usa la cookie pp-e2e-congelada; la de
+    // pedir un crédito, pp-e2e-estudiante (ya envió sus datos de estudiante).
+    const cookies = req.headers.cookie ?? "";
+    const congelada = cookies.includes("pp-e2e-congelada=1");
+    const estudiante = cookies.includes("pp-e2e-estudiante=1") ? ESTUDIANTE : null;
+    return json(res, 200, { user: conSesion ? { ...USUARIO, congelada, estudiante } : null });
   }
   // La vista previa del enlace de un cobro la arma el servidor de la web (e2e/cobros.spec.ts).
   if (ruta === "/api/cobros/Vistapre23") {

@@ -75,6 +75,11 @@ async function simularCredito(page: Page, estado: Estado) {
     if (ruta in estado.rutas) return route.fulfill({ json: estado.rutas[ruta] });
     if (ruta === "/api/settings") return route.fulfill({ json: { settings: SETTINGS } });
     if (ruta === "/api/cotizacion") return route.fulfill({ json: { cotizacion: { bobPorUsd: "6.96", fuente: "BCB", actualizada: new Date(AHORA).toISOString() } } });
+    if (ruta === "/api/applications" && req.method() === "POST") {
+      const d = req.postDataJSON();
+      estado.solicitudes = [solicitud({ status: "submitted", amount_usd: d.amountUsd, installments: d.installments, purpose: d.purpose, collateral_amount: d.amountUsd * 1.25 })];
+      return route.fulfill({ status: 201, json: { solicitud: estado.solicitudes[0] } });
+    }
     if (ruta === "/api/applications") return route.fulfill({ json: { solicitudes: estado.solicitudes, periodoSegundos: 2_592_000 } });
     if (ruta === "/api/loans/status" && url.searchParams.get("loanId")) return route.fulfill({ json: estado.detalle });
     if (ruta === "/api/loans/status") return route.fulfill({ json: { prestamos: estado.prestamos } });
@@ -243,4 +248,20 @@ test("al terminar de pagar celebra, no promete la garantía a quien no la puso y
   await expect(page.getByText("Terminaste de pagar tu préstamo #7")).toBeVisible();
   await expect(page.getByText("La garantía volvió completa a quien la puso y ganaste tu credencial de buen pagador", { exact: false })).toBeVisible();
   await expect(page.getByRole("link", { name: "Ver mi credencial" })).toHaveAttribute("href", `/verificar/${WALLET}`);
+});
+
+test("pedir un crédito: simula, elige el monto, envía y queda en revisión", async ({ context, page }, info) => {
+  await entrar(context, { estudiante: true });
+  const estado = nuevo();
+  await simularCredito(page, estado);
+  await page.goto("/app/credito");
+  await page.locator("#sim-monto").fill("1500");
+  await page.getByRole("button", { name: "Quiero este préstamo" }).click();
+  await expect(page.getByText("Solicitud: $ 1.500 en 10 cuotas")).toBeVisible();
+  await page.getByLabel("¿Para qué es?").selectOption("laptop");
+  await page.getByRole("button", { name: "Enviar solicitud" }).click();
+  await expect(page.getByText("Un operador revisa la solicitud, normalmente en menos de 24 h.", { exact: false })).toBeVisible();
+  await expect(page.getByText("junta $ 1.875 de garantía o invita a un garante para que la ponga por ti.")).toBeVisible();
+  expect(estado.pedidos).toContainEqual({ ruta: "/api/applications", cuerpo: { amountUsd: 1500, installments: 10, purpose: "laptop" } });
+  await page.screenshot({ path: info.outputPath("pedido.png"), fullPage: true });
 });
