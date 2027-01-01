@@ -6,6 +6,7 @@ import { api, firmarYEnviar, useRecargarTrasIndexar } from "@/lib/comun/cliente"
 import { Alerta, Boton, Spinner } from "@/components/comun/ui";
 import { Barra, Dato, Estado, IconoMovimiento, LinkTx, Tarjeta, fecha, dolares } from "@/components/panel/comunes";
 import { restante } from "@/lib/comun/tiempo";
+import { explicarAtraso } from "@/lib/creditos/atraso";
 
 type Cotizacion = {
   interes: number;
@@ -156,6 +157,7 @@ export default function DetallePrestamo({
   const garantiaLiberada = d.cadena?.garantiaLiberada ?? Number(p.collateral_released);
   const pctCapital = (Number(p.principal_paid) / Number(p.principal)) * 100;
   const pctGarantia = (garantiaLiberada / Number(p.collateral_initial)) * 100;
+  const atraso = q ? explicarAtraso(q) : null;
 
   return (
     <div className="space-y-4">
@@ -203,6 +205,16 @@ export default function DetallePrestamo({
                       <>{t("Te quedan")}{" "}<CuentaRegresiva hasta={q.cobroDesde} />{" "}{t("para pagar antes de que se cobre de tu garantía.")}</>
                     )}
                   </p>
+                )}
+                {atraso && (
+                  <>
+                    <p id={`ponerse-al-dia-${p.onchain_loan_id}`} className="mt-3 text-sm font-bold text-ink">{t("Cómo ponerte al día")}</p>
+                    <ul aria-labelledby={`ponerse-al-dia-${p.onchain_loan_id}`} className="mt-1 list-disc space-y-1 pl-5 text-sm text-ink/80">
+                      {atraso.pasos.map((paso) => (
+                        <li key={paso}>{t(paso)}</li>
+                      ))}
+                    </ul>
+                  </>
                 )}
               </div>
               <Boton onClick={pagar} disabled={pagando || actualizando}>

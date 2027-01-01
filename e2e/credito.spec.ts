@@ -116,3 +116,23 @@ test("el botón de pago dice cuánto se paga y manda esa cuota a preparar", asyn
   await expect(page.getByText("Para firmar operaciones, crea tu cuenta con passkey en Perfil")).toBeVisible();
   expect(estado.pedidos).toContainEqual({ ruta: "/api/payments/prepare", cuerpo: { loanId: 7 } });
 });
+
+test("con dos cuotas vencidas dice cuánto se debe, cómo ponerse al día y el recargo", async ({ page }, info) => {
+  await simularCredito(page, conPrestamo({ enMora: true, vence: enDias(-35), vencido: 212, recargo: 4.24, cobroDesde: enDias(2) }));
+  await page.goto("/app/credito");
+  const pasos = page.getByRole("list", { name: "Cómo ponerte al día" });
+  await expect(pasos.getByRole("listitem")).toHaveText([
+    "Debes $ 212 en total. Paga $ 106 ahora y repite hasta ponerte al día.",
+    "Pagar tarde no tiene recargo, pero cada cuota con atraso resta 40 puntos a tu historial.",
+    "Si se cobra de tu garantía, se suma un recargo de $ 4,24.",
+  ]);
+  await expect(page.getByRole("button", { name: "Pagar $ 106" })).toBeVisible();
+  await page.screenshot({ path: info.outputPath("atraso.png"), fullPage: true });
+});
+
+test("al día no aparecen los pasos del atraso", async ({ page }) => {
+  await simularCredito(page, conPrestamo());
+  await page.goto("/app/credito");
+  await expect(page.getByRole("button", { name: "Pagar $ 106" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Cómo ponerte al día" })).toHaveCount(0);
+});
