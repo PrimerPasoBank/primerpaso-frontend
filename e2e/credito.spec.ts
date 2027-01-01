@@ -219,3 +219,20 @@ test("sin explicación (backend anterior) la tarjeta se ve igual que antes", asy
   await expect(page.getByText("Cuotas a tiempo")).toBeVisible();
   await expect(page.getByRole("list", { name: "De dónde sale tu puntaje" })).toHaveCount(0);
 });
+
+test("antes de firmar se ve la tasa, el costo total y el recargo vigentes", async ({ page }) => {
+  const estado = nuevo({ solicitudes: [solicitud({ garantiaDepositada: true })] });
+  estado.rutas["/api/settings"] = { settings: { ...SETTINGS, origination_fee_bps: 150, late_fee_bps: 300 } };
+  await simularCredito(page, estado);
+  await page.goto("/app/credito");
+  const resumen = page.getByRole("region", { name: "Antes de confirmar, revisa tu crédito" });
+  await expect(resumen).toContainText("$ 985 (el monto menos 1,5% de comisión)");
+  await expect(resumen).toContainText("8% al año sobre lo que todavía debes");
+  // Interés $36,67 + comisión $15: el costo real del crédito.
+  await expect(resumen).toContainText("$ 51,67 (5,16% de lo que pides)");
+  await expect(resumen).toContainText("más un recargo del 3% sobre lo vencido");
+  const confirmar = resumen.getByRole("button", { name: "Confirmar y recibir el dinero" });
+  await expect(confirmar).toBeDisabled();
+  await resumen.getByLabel("Entiendo y acepto estas condiciones.").check();
+  await expect(confirmar).toBeEnabled();
+});
