@@ -293,3 +293,15 @@ test("en Respaldos se explica qué significa respaldar, con el recargo vigente",
     "Puedes pagar una cuota por el estudiante desde el detalle del préstamo para que no se cobre de tu garantía.",
   ]);
 });
+
+test("antes de enviar la solicitud se ve qué requisitos están listos y cuánto falta de garantía", async ({ context, page }) => {
+  await entrar(context, { estudiante: true });
+  await simularCredito(page, nuevo({ credito: { ...credito(), saldoUsdc: 1000 } }));
+  await page.goto("/app/credito");
+  await page.getByRole("button", { name: "Quiero este préstamo" }).click();
+  const lista = page.getByRole("list", { name: "Lo que necesitas" });
+  await expect(lista.getByRole("listitem")).toHaveText([
+    "✓Identidad verificada: Listo",
+    "!Garantía de $ 1.250: FaltaTe faltan $ 250. Puedes juntarlos hasta que aprueben la solicitud, o que tu garante la ponga.",
+  ]);
+});

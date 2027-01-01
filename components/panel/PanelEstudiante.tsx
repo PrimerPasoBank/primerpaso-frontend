@@ -14,6 +14,7 @@ import { garanteParaEnviar, garantePorDefecto, origenDelGarante, type EleccionGa
 import CaminoEstudiante from "@/components/panel/CaminoEstudiante";
 import { fmt, simular } from "@/lib/creditos/calculos";
 import { relacionSolicitud } from "@/lib/creditos/relacion";
+import { requisitosParaPedir, type Requisito } from "@/lib/creditos/requisitos";
 import { duracion } from "@/lib/comun/tiempo";
 import Link from "next/link";
 import TarjetaCredito, { type Credito } from "@/components/panel/TarjetaCredito";
@@ -133,6 +134,7 @@ export default function PanelEstudiante({ user, enCuenta = false }: { user: Usua
           listo={!pasoCredito(user, "pedir")}
           kycStatus={user.kycStatus}
           rechazada={ultimaRechazada}
+          saldo={credito?.saldoUsdc ?? null}
           onCreada={cargar}
         />
       )}
@@ -178,15 +180,19 @@ function NuevaSolicitud({
   listo,
   kycStatus,
   rechazada,
+  saldo,
   onCreada,
 }: {
   /** Ya envió los datos que pide el crédito; si no, solo puede simular. */
   listo: boolean;
   kycStatus: string | null;
   rechazada?: Solicitud;
+  /** USDC en la cuenta; null si todavía no cargó. */
+  saldo: number | null;
   onCreada: () => void;
 }) {
   const t = useT();
+  const parametros = useParametros();
   const [elegido, setElegido] = useState<{ monto: number; cuotas: number } | null>(null);
   const [garantes, setGarantes] = useState<GarantePosible[]>([]);
   const [garante, setGarante] = useState<EleccionGarante | null>(null);
@@ -255,6 +261,14 @@ function NuevaSolicitud({
               <input id="detalle" className={inputClase} value={detalle} onChange={(e) => setDetalle(e.target.value)} maxLength={300} />
             </Campo>
             <ElegirGarante garantes={garantes} valor={eleccion} onCambio={setGarante} />
+            <Requisitos
+              lista={requisitosParaPedir({
+                kycStatus,
+                saldo,
+                garantia: simular(elegido.monto, elegido.cuotas, parametros).garantia,
+                conGarante: garanteParaEnviar(eleccion, garantes) !== undefined,
+              })}
+            />
             {error && (
               <div className="sm:col-span-2">
                 <Alerta tipo="error">{t(error)}</Alerta>
@@ -268,6 +282,32 @@ function NuevaSolicitud({
           </form>
         </Tarjeta>
       )}
+    </div>
+  );
+}
+
+/** Lo que hace falta para pedir, con su estado: listo, en revisión o pendiente. */
+function Requisitos({ lista }: { lista: Requisito[] }) {
+  const t = useT();
+  const titulo = useId();
+  const MARCA = { listo: "✓", revision: "…", pendiente: "!" } as const;
+  const COLOR = { listo: "bg-lime/15 text-lime", revision: "bg-sun/15 text-sun", pendiente: "bg-coral/15 text-coral" } as const;
+  const ESTADO = { listo: "Listo", revision: "En revisión", pendiente: "Falta" } as const;
+  return (
+    <div className="sm:col-span-2">
+      <p id={titulo} className="text-sm font-bold text-ink">{t("Lo que necesitas")}</p>
+      <ul aria-labelledby={titulo} className="mt-2 space-y-2">
+        {lista.map((r) => (
+          <li key={r.texto} className="flex items-start gap-2 text-sm">
+            <span aria-hidden className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-xs font-bold ${COLOR[r.estado]}`}>{MARCA[r.estado]}</span>
+            <span>
+              <span className="font-semibold text-ink">{t(r.texto)}</span>
+              <span className="sr-only">{`: ${t(ESTADO[r.estado])}`}</span>
+              {r.ayuda && <span className="block text-ink/60">{t(r.ayuda)}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
