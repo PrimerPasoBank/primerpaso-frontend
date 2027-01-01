@@ -1033,6 +1033,8 @@ export const EN: Record<string, string> = {
   "{0} quitó tu límite: ya puedes pedir dinero en la familia sin tope.": "{0} removed your limit: you can now request money in the family with no cap.",
   "La cuota {0} de {1} de tu crédito #{2} vence pronto: {3}. Págala en Crédito antes de la fecha y sumas 20 puntos.": "Installment {0} of {1} on your loan #{2} is due soon: {3}. Pay it in Credit before the date and earn 20 points.",
   "Te devolvimos {0} de la garantía del crédito #{1}. Ya están en tu saldo.": "We returned {0} of the collateral for loan #{1}. It's already in your balance.",
+  "Tu cuota del primer mes": "Your first monthly payment",
+  "Las siguientes bajan un poco: el interés se calcula sobre lo que todavía debes.": "The next ones go down a little: interest is charged on what you still owe.",
   "{0} te eligió como garante de su crédito de {1}. Míralo en Crédito, en Respaldos.": "{0} chose you as guarantor for their {1} loan. See it in Credit, under Backings.",
   "Tienes una novedad. Revísala en Inicio.": "You have news. Check it on Home.",
   "Solicitud": "Application",

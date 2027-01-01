@@ -5,6 +5,8 @@ import { useT } from "@/lib/idioma/idioma";
 
 import { useEffect, useMemo, useState } from "react";
 import { PARAMETROS_BASE, fmt, simular, type Parametros } from "@/lib/creditos/calculos";
+import { usdABs } from "@/lib/negocio/cotizacion";
+import { useCotizacion } from "@/lib/negocio/useCotizacion";
 
 /** Monto en dólares como lo ve el cliente: "$ 1.250". */
 const usd = (n: number) => `$ ${fmt(n)}`;
@@ -46,6 +48,7 @@ export default function SimuladorPrestamo({
 }) {
   const t = useT();
   const p = useParametros();
+  const cotizacion = useCotizacion();
   const [monto, setMonto] = useState(montoInicial);
   const [cuotas, setCuotas] = useState(cuotasIniciales);
   const montoValido = Math.min(Math.max(monto || 0, p.min_amount_usd), p.max_amount_usd);
@@ -98,7 +101,14 @@ export default function SimuladorPrestamo({
             className="mt-2 w-full accent-brand"
           />
 
-          <dl className="mt-6 space-y-2.5 border-t border-line pt-5 text-sm">
+          <div className="mt-6 rounded-xl bg-brand/10 p-4" data-testid="primera-cuota">
+            <p className="text-xs font-semibold text-brandink">{t("Tu cuota del primer mes")}</p>
+            <p className="text-2xl font-bold tabular-nums text-ink">{usd(s.calendario[0].total)}</p>
+            {cotizacion && <p className="text-sm font-semibold tabular-nums text-ink/60">{t(usdABs(s.calendario[0].total, cotizacion))}</p>}
+            <p className="mt-1 text-[11px] text-ink/50">{t("Las siguientes bajan un poco: el interés se calcula sobre lo que todavía debes.")}</p>
+          </div>
+
+          <dl className="mt-5 space-y-2.5 border-t border-line pt-5 text-sm">
             <Fila titulo={t("Garantía que apartas")} v={usd(s.garantia)} />
             <Fila titulo={t("Comisión de apertura ({0}%)", { 0: p.origination_fee_bps / 100 })} v={`− ${usd(s.comision)}`} />
             <Fila titulo={t("Recibes en tu cuenta")} v={usd(s.recibes)} fuerte />
