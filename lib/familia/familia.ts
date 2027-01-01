@@ -172,3 +172,7 @@ export function cifrasDelResumen(r: ResumenFamilia): { valor: string; etiqueta: 
   if (r.rechazados > 0) cifras.push({ valor: String(r.rechazados), etiqueta: "pedidos rechazados" });
   return cifras;
 }
+
+/** Enlace a Enviar con la persona ya elegida; null si no se le puede enviar desde aquí. */
+export const enlaceParaEnviar = (m: Pick<MiembroFamilia, "yo" | "estado" | "handle">) =>
+  !m.yo && m.estado === "activo" && m.handle ? `/app/enviar?a=${encodeURIComponent(m.handle)}` : null;

@@ -492,6 +492,7 @@ export const EN: Record<string, string> = {
   "Dejará de ver a la familia y le avisamos. Puedes invitarle otra vez cuando quieras.": "They'll stop seeing the family and we'll let them know. You can invite them again any time.",
   "Sí, quitar a {0}": "Yes, remove {0}",
   "No, dejarlo": "No, keep them",
+  "Enviar dinero a {0}": "Send money to {0}",
   "{0} en tu familia": "{0} in your family",
   "Todavía no se enviaron ni pidieron dinero este mes.": "No one has sent or requested money yet this month.",
   "enviados entre ustedes en {0} envío": "sent between you in {0} transfer",

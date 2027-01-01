@@ -243,3 +243,11 @@ test("quitar a alguien pide confirmar con su nombre, y se puede arrepentir", asy
   await expect(page.getByText("@carlos")).toHaveCount(0);
   expect(estado.miembros).toHaveLength(1);
 });
+
+test("enviar a un miembro abre Enviar con esa persona elegida", async ({ page }) => {
+  await simularFamilia(page, nuevo());
+  await page.goto("/app/familia");
+  await expect(page.getByRole("link", { name: "Enviar dinero a Ana Rojas" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Enviar dinero a Carlos Rojas" }).click();
+  await expect(page).toHaveURL(/\/app\/enviar\?a=carlos$/);
+});

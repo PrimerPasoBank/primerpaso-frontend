@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   alSalir,
+  enlaceParaEnviar,
   cifrasDelResumen,
   textoDelPlan,
   usoDelLimite,
@@ -66,6 +67,13 @@ describe("familia", () => {
     expect(iniciales("Ana Rojas Paz")).toBe("AR");
     expect(iniciales("@maria_quispe")).toBe("MQ");
     expect(iniciales("")).toBe("?");
+  });
+
+  it("se envía a un miembro activo con usuario, que no soy yo", () => {
+    expect(enlaceParaEnviar(familia.miembros[1])).toBe("/app/enviar?a=carlos");
+    expect(enlaceParaEnviar(familia.miembros[0])).toBeNull();
+    expect(enlaceParaEnviar(familia.miembros[2])).toBeNull();
+    expect(enlaceParaEnviar(miembro("x", { handle: null }))).toBeNull();
   });
 
   it("solo se pide a miembros activos que no soy yo", () => {

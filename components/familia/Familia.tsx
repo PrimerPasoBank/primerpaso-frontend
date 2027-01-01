@@ -2,6 +2,7 @@
 import { useT } from "@/lib/idioma/idioma";
 // Familia: crear el grupo, invitar por @usuario y pedir dinero a un miembro.
 // Sin familia, se ve cómo crearla y las invitaciones recibidas.
+import Link from "next/link";
 import { useCallback, useState } from "react";
 import { Alerta, Boton, Campo, inputClase, Spinner } from "@/components/comun/ui";
 import { Encabezado } from "@/components/cuenta/piezas";
@@ -17,6 +18,7 @@ import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
 import {
   alSalir,
+  enlaceParaEnviar,
   BENEFICIOS_FAMILIA,
   PERSONAS_POR_FAMILIA,
   PLAN_INICIAL,
@@ -288,7 +290,7 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
       <ul className="mt-4 divide-y divide-line">
         {familia.miembros.map((m) => (
           <li key={m.id} className="flex flex-wrap items-center justify-between gap-x-3 py-3">
-            <div className="flex min-w-0 flex-1 items-center gap-3">
+            <div className="flex min-w-0 flex-1 basis-48 items-center gap-3">
               <Avatar m={m} />
               <div className="min-w-0">
                 <p className="truncate font-semibold text-ink">
@@ -298,6 +300,16 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
                 <p className="truncate text-sm text-ink/60">{t(detalleDeMiembro(m))}</p>
               </div>
             </div>
+            <div className="ml-auto flex shrink-0 items-center gap-1">
+            {enlaceParaEnviar(m) && (
+              <Link
+                href={enlaceParaEnviar(m)!}
+                aria-label={t("Enviar dinero a {0}", { 0: m.nombre })}
+                className="inline-flex min-h-11 items-center rounded-full bg-brand/10 px-4 text-sm font-semibold text-brandink hover:bg-brand/20"
+              >
+                {t("Enviar")}
+              </Link>
+            )}
             {familia.soyDueno && !m.yo && (
               <Boton
                 variant="ghost"
@@ -317,6 +329,7 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
                 {m.estado === "invitado" ? t("Cancelar") : t("Quitar")}
               </Boton>
             )}
+            </div>
             {/* El límite ocupa su propia fila para no apretar el nombre en pantallas chicas. */}
             <div className="basis-full pl-14 empty:hidden">
               <UsoDelLimite m={m} />
