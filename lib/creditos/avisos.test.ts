@@ -102,4 +102,10 @@ describe("textos de los avisos", () => {
       "Te devolvimos $ 125,00 de la garantía del crédito #7. Ya están en tu saldo.",
     );
   });
+
+  it("felicita al terminar de pagar y dice dónde ver la credencial", () => {
+    expect(textoAviso({ type: "loan_repaid", payload: { prestamo: 7 } })).toBe(
+      "Terminaste de pagar tu crédito #7. Tu credencial de buen pagador ya está en Crédito.",
+    );
+  });
 });

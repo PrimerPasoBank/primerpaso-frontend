@@ -163,6 +163,7 @@ describe("avisos de crédito", () => {
     expect(en(cuota)).toBe("Installment 2 of 6 on your loan #7 is due soon: $ 51,25. Pay it in Credit before the date and earn 20 points.");
     const garantia = textoAviso({ type: "collateral_released", payload: { prestamo: 7, monto: 125 } });
     expect(en(garantia)).toBe("We returned $ 125,00 of the collateral for loan #7. It's already in your balance.");
+    expect(en(textoAviso({ type: "loan_repaid", payload: { prestamo: 7 } }))).toBe("You finished paying off loan #7. Your good-payer credential is now in Credit.");
   });
 });
 

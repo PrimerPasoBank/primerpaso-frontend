@@ -1032,6 +1032,7 @@ export const EN: Record<string, string> = {
   "{0} te puso un límite de {1} al mes para pedir dinero en la familia.": "{0} set you a limit of {1} a month to request money in the family.",
   "{0} quitó tu límite: ya puedes pedir dinero en la familia sin tope.": "{0} removed your limit: you can now request money in the family with no cap.",
   "La cuota {0} de {1} de tu crédito #{2} vence pronto: {3}. Págala en Crédito antes de la fecha y sumas 20 puntos.": "Installment {0} of {1} on your loan #{2} is due soon: {3}. Pay it in Credit before the date and earn 20 points.",
+  "Terminaste de pagar tu crédito #{0}. Tu credencial de buen pagador ya está en Crédito.": "You finished paying off loan #{0}. Your good-payer credential is now in Credit.",
   "Te devolvimos {0} de la garantía del crédito #{1}. Ya están en tu saldo.": "We returned {0} of the collateral for loan #{1}. It's already in your balance.",
   "Qué significa respaldar": "What backing someone means",
   "Apartas la garantía desde tu saldo. No es un pago: es tu dinero guardado, y vuelve.": "You set aside the collateral from your balance. It's not a payment: it's your money kept safe, and it comes back.",

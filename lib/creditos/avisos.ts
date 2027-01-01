@@ -58,6 +58,8 @@ export function textoAviso(n: Aviso): string {
       return `${quien(n.payload?.por, n.payload?.nombre)} te eligió como garante de su crédito de ${montoUsd(n.payload?.monto)}. Míralo en Crédito, en Respaldos.`;
     case "installment_due_soon":
       return `La cuota ${String(n.payload?.numero ?? "")} de ${String(n.payload?.total ?? "")} de tu crédito #${String(n.payload?.prestamo ?? "")} vence pronto: ${montoUsd(n.payload?.monto)}. Págala en Crédito antes de la fecha y sumas 20 puntos.`;
+    case "loan_repaid":
+      return `Terminaste de pagar tu crédito #${String(n.payload?.prestamo ?? "")}. Tu credencial de buen pagador ya está en Crédito.`;
     case "collateral_released":
       return `Te devolvimos ${montoUsd(n.payload?.monto)} de la garantía del crédito #${String(n.payload?.prestamo ?? "")}. Ya están en tu saldo.`;
     default:
