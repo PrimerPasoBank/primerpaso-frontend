@@ -176,3 +176,9 @@ export function cifrasDelResumen(r: ResumenFamilia): { valor: string; etiqueta: 
 /** Enlace a Enviar con la persona ya elegida; null si no se le puede enviar desde aquí. */
 export const enlaceParaEnviar = (m: Pick<MiembroFamilia, "yo" | "estado" | "handle">) =>
   !m.yo && m.estado === "activo" && m.handle ? `/app/enviar?a=${encodeURIComponent(m.handle)}` : null;
+
+/** Sugerencias para invitar, sin quienes ya están en la familia o ya fueron invitados. */
+export function paraInvitar<C extends { handle: string }>(sugerencias: C[], f: Pick<Familia, "miembros">): C[] {
+  const ya = new Set(f.miembros.map((m) => m.handle).filter(Boolean));
+  return sugerencias.filter((s) => !ya.has(s.handle));
+}

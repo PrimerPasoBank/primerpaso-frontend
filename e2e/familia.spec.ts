@@ -107,6 +107,13 @@ async function simularFamilia(page: Page, estado: Estado) {
       estado.pedidos.recibidos = [];
       return responder(route, { ok: true });
     }
+    if (ruta === "/api/usuarios/buscar") {
+      return responder(route, { sugerencias: [{ handle: "carlos", nombre: "Carlos Rojas" }, { handle: "lucia", nombre: "Lucía Rojas" }] });
+    }
+    if (ruta === "/api/familia/invitaciones" && estado.miembros) {
+      estado.miembros = [...estado.miembros, { ...carlos(), id: `p-${datos.handle}`, handle: datos.handle, nombre: "Lucía Rojas", estado: "invitado" }];
+      return responder(route, vista());
+    }
     if (ruta === "/api/familia/salir") {
       estado.miembros = null;
       return responder(route, vista());
@@ -250,4 +257,18 @@ test("enviar a un miembro abre Enviar con esa persona elegida", async ({ page })
   await expect(page.getByRole("link", { name: "Enviar dinero a Ana Rojas" })).toHaveCount(0);
   await page.getByRole("link", { name: "Enviar dinero a Carlos Rojas" }).click();
   await expect(page).toHaveURL(/\/app\/enviar\?a=carlos$/);
+});
+
+test("invitar sugiere personas mientras se escribe, sin las que ya están", async ({ page }) => {
+  const estado = nuevo();
+  await simularFamilia(page, estado);
+  await page.goto("/app/familia");
+  await page.getByLabel("Invitar por usuario").fill("@ro");
+  const sugerencias = page.getByRole("list", { name: "Sugerencias" });
+  await expect(sugerencias.getByRole("button")).toHaveCount(1);
+  await sugerencias.getByRole("button", { name: /Lucía Rojas/ }).click();
+  await expect(page.getByLabel("Invitar por usuario")).toHaveValue("lucia");
+  await expect(sugerencias).toBeHidden();
+  await page.getByRole("button", { name: "Invitar", exact: true }).click();
+  await expect(page.getByText("@lucia · Invitación enviada")).toBeVisible();
 });

@@ -17,8 +17,11 @@ import PedidosRecibidos from "@/components/familia/PedidosRecibidos";
 import { api } from "@/lib/comun/cliente";
 import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
+import { useSugerencias } from "@/lib/cuenta/sugerencias";
+import { normalizarHandle } from "@/lib/cuenta/usuario";
 import {
   alSalir,
+  paraInvitar,
   enlaceParaEnviar,
   BENEFICIOS_FAMILIA,
   PERSONAS_POR_FAMILIA,
@@ -243,6 +246,9 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
   const [quitando, setQuitando] = useState<MiembroFamilia | null>(null);
   const accion = useAccion();
   const libres = lugaresLibres(familia);
+  // Mientras escribe, personas que coinciden (sin las que ya están); al elegir una, se completa el campo.
+  const buscado = normalizarHandle(handle);
+  const sugeridos = paraInvitar(useSugerencias(buscado), familia).filter((c) => c.handle !== buscado);
   const salida = alSalir(familia);
 
   return (
@@ -324,10 +330,26 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
                 value={handle}
                 autoComplete="off"
                 placeholder="@usuario"
+                aria-describedby={sugeridos.length > 0 ? "invitar-sugerencias" : undefined}
                 onChange={(e) => setHandle(e.target.value)}
                 required
               />
             </Campo>
+            {sugeridos.length > 0 && (
+              <ul id="invitar-sugerencias" aria-label={t("Sugerencias")} className="-mt-3 mb-4 flex flex-wrap gap-2">
+                {sugeridos.slice(0, 5).map((c) => (
+                  <li key={c.handle}>
+                    <button
+                      type="button"
+                      onClick={() => setHandle(c.handle)}
+                      className="min-h-11 rounded-full border border-line bg-white px-4 text-left text-sm hover:bg-cream focus-visible:outline-2 focus-visible:outline-brand"
+                    >
+                      <span className="font-semibold text-ink">{c.nombre}</span> <span className="text-ink/60">@{c.handle}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
           <Boton type="submit" className="mb-6 min-h-12" disabled={accion.ocupado !== "" || !handle.trim()}>
             {accion.ocupado === "invitar" && <Spinner />}{" "}{t("Invitar")}</Boton>

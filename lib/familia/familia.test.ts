@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   alSalir,
+  paraInvitar,
   enlaceParaEnviar,
   cifrasDelResumen,
   textoDelPlan,
@@ -74,6 +75,15 @@ describe("familia", () => {
     expect(enlaceParaEnviar(familia.miembros[0])).toBeNull();
     expect(enlaceParaEnviar(familia.miembros[2])).toBeNull();
     expect(enlaceParaEnviar(miembro("x", { handle: null }))).toBeNull();
+  });
+
+  it("al invitar no se sugiere a quien ya está o ya fue invitado", () => {
+    const sugerencias = [
+      { handle: "carlos", nombre: "Carlos" },
+      { handle: "luis", nombre: "Luis" },
+      { handle: "lucia", nombre: "Lucía" },
+    ];
+    expect(paraInvitar(sugerencias, familia)).toEqual([{ handle: "lucia", nombre: "Lucía" }]);
   });
 
   it("solo se pide a miembros activos que no soy yo", () => {
