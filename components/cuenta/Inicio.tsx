@@ -1,7 +1,7 @@
 "use client";
 import { useT } from "@/lib/idioma/idioma";
 import Link from "next/link";
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { saludo } from "@/lib/comun/tiempo";
 import Notificaciones from "@/components/panel/Notificaciones";
 import { Alerta, Boton } from "@/components/comun/ui";
@@ -14,7 +14,8 @@ import ProximaCuota from "@/components/credito/ProximaCuota";
 import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
 import { partirMonto, stroopsATexto } from "@/lib/pagos/montos";
-import { aproximadoBs, tasaTexto, type Cotizacion } from "@/lib/negocio/cotizacion";
+import { aproximadoBs, tasaTexto } from "@/lib/negocio/cotizacion";
+import { useCotizacion } from "@/lib/negocio/useCotizacion";
 import { useSaldoOculto } from "@/lib/cuenta/privacidad";
 import { SECCIONES } from "@/lib/negocio/textos";
 import type { Movimiento } from "@/lib/pagos/describir";
@@ -26,19 +27,6 @@ export type Pendientes = { pedidos: Pedido[]; invitaciones?: Invitacion[]; ident
 type Resumen = { activa: boolean; saldo: string; movimientos: Movimiento[]; proximaCuota?: TProximaCuota | null; pendientes?: Pendientes };
 
 const RESUMEN = "/api/cuenta/resumen";
-const COTIZACION = "/api/cotizacion";
-
-/** Cotización USD→Bs: cambia pocas veces, se pide una vez cada 5 minutos. Si falla, no se muestra. */
-function useCotizacion() {
-  const [c, setC] = useState<Cotizacion | null>(() => enCache<{ cotizacion: Cotizacion }>(COTIZACION)?.cotizacion ?? null);
-  useEffect(() => {
-    consultar<{ cotizacion: Cotizacion }>(COTIZACION, { frescoMs: 5 * 60_000 }).then(
-      (r) => setC(r.cotizacion),
-      () => {},
-    );
-  }, []);
-  return c;
-}
 
 /** Lo que más se usa, en ese orden. Pedir lleva a Familia, donde se pide dinero. */
 const ACCESOS = [
