@@ -182,3 +182,40 @@ test("el calendario de cuotas se lee con lector de pantalla y entra en el celula
   const caja = await tabla.boundingBox();
   expect(caja!.x + caja!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
+
+const explicacion = {
+  puntaje: 520,
+  nivel: "En construcción",
+  partes: [
+    { texto: "Todos empiezan con 500", puntos: 500 },
+    { texto: "3 cuotas a tiempo", puntos: 60 },
+    { texto: "1 cuota con atraso", puntos: -40 },
+  ],
+  consejo: "Un atraso resta 40 puntos: paga antes de la fecha y recuperas 20 por cuota.",
+};
+
+test("el historial explica de dónde sale el puntaje, el nivel y qué hacer para subirlo", async ({ page }) => {
+  await simularCredito(page, nuevo({ credito: { ...credito({ puntaje: 520, aTiempo: 3, atrasadas: 1 }), explicacion } }));
+  await page.goto("/app/credito");
+  const partes = page.getByRole("list", { name: "De dónde sale tu puntaje" });
+  await expect(partes.getByRole("listitem")).toHaveText(["Todos empiezan con 500+500", "3 cuotas a tiempo+60", "1 cuota con atraso−40"]);
+  await expect(page.getByText("Nivel: En construcción")).toBeVisible();
+  await expect(page.getByText("Un atraso resta 40 puntos: paga antes de la fecha y recuperas 20 por cuota.")).toBeVisible();
+});
+
+test("la explicación del puntaje se lee en inglés", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("idioma", "en"));
+  await simularCredito(page, nuevo({ credito: { ...credito({ puntaje: 520, aTiempo: 3, atrasadas: 1 }), explicacion } }));
+  await page.goto("/app/credito");
+  const partes = page.getByRole("list", { name: "Where your score comes from" });
+  await expect(partes.getByRole("listitem")).toHaveText(["Everyone starts at 500+500", "3 on-time payments+60", "1 late payment−40"]);
+  await expect(page.getByText("Level: Building")).toBeVisible();
+  await expect(page.getByText("A late payment takes off 40 points: pay before the date and you win back 20 per payment.")).toBeVisible();
+});
+
+test("sin explicación (backend anterior) la tarjeta se ve igual que antes", async ({ page }) => {
+  await simularCredito(page, nuevo());
+  await page.goto("/app/credito");
+  await expect(page.getByText("Cuotas a tiempo")).toBeVisible();
+  await expect(page.getByRole("list", { name: "De dónde sale tu puntaje" })).toHaveCount(0);
+});

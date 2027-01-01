@@ -16,6 +16,15 @@ export type Credito = {
     prestamosPagados: number;
     credencial: null | { emitida: string; prestamosPagados: number };
   };
+  /** De dónde sale el puntaje, en palabras (docs/api-credito.md del backend). */
+  explicacion?: ExplicacionPuntaje;
+};
+
+export type ExplicacionPuntaje = {
+  puntaje: number;
+  nivel: string;
+  partes: { texto: string; puntos: number }[];
+  consejo: string;
 };
 
 export function Puntaje({ valor }: { valor: number }) {
@@ -90,6 +99,33 @@ export default function TarjetaCredito({ credito, wallet }: { credito: Credito |
           </div>
         </div>
       )}
+      {credito?.explicacion && <Explicacion e={credito.explicacion} />}
     </Tarjeta>
+  );
+}
+
+/** Cada parte del puntaje con sus puntos, el nivel y un consejo para subirlo. */
+function Explicacion({ e }: { e: ExplicacionPuntaje }) {
+  const t = useT();
+  return (
+    <div className="mt-6 grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
+      <div>
+        <p id="partes-puntaje" className="text-sm font-bold text-ink">{t("De dónde sale tu puntaje")}</p>
+        <ul aria-labelledby="partes-puntaje" className="mt-2 space-y-1 text-sm">
+          {e.partes.map((p) => (
+            <li key={p.texto} className="flex justify-between gap-3">
+              <span className="text-ink/70">{t(p.texto)}</span>
+              <span className={`font-semibold tabular-nums ${p.puntos < 0 ? "text-coral" : "text-brandink"}`}>
+                {p.puntos < 0 ? `−${-p.puntos}` : `+${p.puntos}`}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="rounded-xl bg-brand/10 p-4">
+        <p className="text-sm font-bold text-brandink">{t("Nivel: {0}", { 0: t(e.nivel) })}</p>
+        <p className="mt-1 text-sm text-ink/80">{t(e.consejo)}</p>
+      </div>
+    </div>
   );
 }
