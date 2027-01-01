@@ -6,47 +6,61 @@ receive, transactions, profile), Loans, the public verifier and the team panel.
 Next.js 16 · React 19 · Tailwind 4. Data and operations come from
 [primerpaso-backend](https://github.com/PrimerPasoBank/primerpaso-backend).
 
-> [!IMPORTANT]
-> ## 🔑 To test the project: environment variables and accounts
->
-> **Everything you need is in this Google Drive folder:**
-> **<https://drive.google.com/drive/folders/10z6VcMzWkpR8wzvzT1bnrTJo89CmB-zS?usp=sharing>**
->
-> - `frontend-env-local.txt` → save it as `.env.local` in the root of this repo.
-> - `backend-env-local.txt` → save it as `.env.local` in the root of the [backend](https://github.com/PrimerPasoBank/primerpaso-backend).
-> - `README.txt` → how to run it, the test accounts and their password.
->
-> Everything is **test data (Stellar Testnet)**. The steps are below, in
-> [How to evaluate the project](#how-to-evaluate-the-project).
+## Run it (for the jury)
 
-## How to evaluate the project
+You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 22.12 or newer.
+There is nothing to deploy: the database and contracts are already on **Stellar
+Testnet**, and all money is test money.
 
-First start the [backend](https://github.com/PrimerPasoBank/primerpaso-backend)
-following its README (section *How to evaluate the project*): it has the
-steps, the test accounts and what each one shows. Then, with Node 22.12 or
-newer:
+**1. Clone both repos**
 
-1. Download `frontend-env-local.txt` from the
-   [Drive folder](https://drive.google.com/drive/folders/10z6VcMzWkpR8wzvzT1bnrTJo89CmB-zS?usp=sharing)
-   and save it as `.env.local` in the root of this repo (or copy
-   `.env.example`: with the backend at `http://localhost:3100` its values
-   already work, because there are no secrets here).
-2. Install, build and start the web app:
+```sh
+git clone https://github.com/PrimerPasoBank/primerpaso-backend.git
+git clone https://github.com/PrimerPasoBank/primerpaso-frontend.git
+```
 
-   ```sh
-   npm ci
-   npm run build
-   npm start                # http://localhost:3000 (or, for development: npm run dev)
-   ```
+**2. Add the environment files** from this
+[Drive folder](https://drive.google.com/drive/folders/10z6VcMzWkpR8wzvzT1bnrTJo89CmB-zS?usp=sharing)
 
-3. Go to <http://localhost:3000/ingresar> and sign in with the email and
-   password of a test account. The ES | EN button switches the language.
+| Download | Save it as |
+| --- | --- |
+| `backend-env-local.txt` | `primerpaso-backend/.env.local` |
+| `frontend-env-local.txt` | `primerpaso-frontend/.env.local` |
+
+The name must be exactly `.env.local`, without `.txt` at the end.
+
+**3. Start the API** (terminal 1)
+
+```sh
+cd primerpaso-backend
+npm ci
+npm run dev
+```
+
+**4. Start the web app** (terminal 2)
+
+```sh
+cd primerpaso-frontend
+npm ci
+npm run dev
+```
+
+**5. Open <http://localhost:3000/ingresar>** and sign in as
+`carlos@primerpaso.test`. The password is in `README.txt` in the Drive folder.
+The ES | EN button changes the language.
+
+If sign-in fails, check that the API answers at <http://localhost:3100/api/salud>.
+
+More test accounts (customers, operator, admin) are listed in the
+[backend README](https://github.com/PrimerPasoBank/primerpaso-backend#test-accounts).
 
 ## How it talks to the backend
 
 - The browser calls the API directly (`NEXT_PUBLIC_API_URL`) with the session
   cookie (`credentials: "include"`), so the backend sees each person's real IP
   for its rate limits.
+- Locally, the backend's `CORS_ORIGINS` and `FRONTEND_URL` must be
+  `http://localhost:3000`.
 - The backend manages the session and shares its cookie with the web app:
   - locally, `localhost` shares it across ports;
   - in production, with the web at `app.yourdomain` and the API at
@@ -56,17 +70,6 @@ newer:
   `GET /api/auth/me` and redirect based on the role and any pending sign-up.
 - Google sign-in returns to `NEXT_PUBLIC_API_URL/auth/callback`: add that URL
   in Supabase → Authentication → URL Configuration.
-
-## Local development
-
-With the backend running at `http://localhost:3100` (`npm run dev` there, with
-`CORS_ORIGINS=http://localhost:3000` and `FRONTEND_URL=http://localhost:3000`):
-
-```sh
-cp .env.example .env.local   # if it doesn't exist yet
-npm ci
-npm run dev                  # http://localhost:3000
-```
 
 ## Checks
 
@@ -89,12 +92,6 @@ npm run test:e2e  # Playwright, with mocked API responses
 | `lib/pagos`, `lib/creditos`, `lib/cuenta` | UI rules (display-only copies of the backend's) |
 | `lib/database.types.ts` | Database types, copied from the backend (`npm run db:types` there) |
 | `e2e/` | Browser tests |
-
-## Branches
-
-- `dev`: day-to-day work.
-- `main`: what is ready. It only receives changes through pull requests from
-  `dev`, with all checks passing.
 
 ## Related repos
 
