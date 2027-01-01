@@ -32,7 +32,7 @@ import {
   usoDelLimite,
   aQuienPasar,
   detalleDePedidoHecho,
-  detalleDeMiembro,
+  partesDeMiembro,
   etiquetaDePedido,
   iniciales,
   lugaresLibres,
@@ -310,7 +310,7 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
                   {m.nombre}
                   {m.yo && <span className="font-normal text-ink/50">{" "}{t("(tú)")}</span>}
                 </p>
-                <p className="truncate text-sm text-ink/60">{t(detalleDeMiembro(m))}</p>
+                <p className="truncate text-sm text-ink/60">{partesDeMiembro(m).map((p) => t(p)).join(" · ")}</p>
               </div>
             </div>
             <div className="ml-auto flex shrink-0 items-center gap-1">
@@ -364,7 +364,7 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
           }}
         >
           <div className="min-w-48 flex-1">
-            <Campo label={t("Invitar por usuario")} htmlFor="invitar" hint={t("Quedan {0} {1}.", { 0: libres, 1: libres === 1 ? "lugar" : "lugares" })}>
+            <Campo label={t("Invitar por usuario")} htmlFor="invitar" hint={t("Quedan {0} {1}.", { 0: libres, 1: t(libres === 1 ? "lugar" : "lugares") })}>
               <input
                 id="invitar"
                 className={`${inputClase} min-h-12`}

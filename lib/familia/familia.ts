@@ -48,11 +48,14 @@ export type MisPedidos = { recibidos: Pedido[]; enviados: Pedido[] };
 /** Lugares que quedan: las invitaciones pendientes también ocupan uno. */
 export const lugaresLibres = (f: Pick<Familia, "maximo" | "miembros">) => Math.max(0, f.maximo - f.miembros.length);
 
-/** Quién es cada miembro, en una línea. */
-export function detalleDeMiembro(m: MiembroFamilia): string {
+/** Quién es cada miembro, por partes (cada una se traduce sola). */
+export function partesDeMiembro(m: MiembroFamilia): string[] {
   const partes = [m.handle ? `@${m.handle}` : null, m.rol === "dueno" ? "Administra la familia" : null, m.estado === "invitado" ? "Invitación enviada" : null];
-  return partes.filter(Boolean).join(" · ");
+  return partes.filter((p): p is string => Boolean(p));
 }
+
+/** Quién es cada miembro, en una línea. */
+export const detalleDeMiembro = (m: MiembroFamilia) => partesDeMiembro(m).join(" · ");
 
 /** Iniciales para el avatar: "Ana Rojas" → "AR". */
 export function iniciales(nombre: string): string {

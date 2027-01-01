@@ -343,3 +343,16 @@ test("aceptar una invitación lleva a la familia, y un pedido recibido se paga d
   const pagar = page.getByRole("region", { name: "Te pidieron dinero" }).getByRole("link", { name: "Pagar" });
   await expect(pagar).toHaveAttribute("href", "/pagar/Pedido0001");
 });
+
+test("en inglés, la familia se lee sin frases en español", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("idioma", "en"));
+  await simularFamilia(page, nuevo({ miembros: [yo(), carlos({ limite: "500000000", usado: "120000000" })], pedidos: { recibidos: [pedido()], enviados: [pedido({ estado: "rechazado", motivo: "Ahora no puedo" })] } }));
+  await page.goto("/app/familia");
+  await expect(page.getByRole("heading", { name: "Family plan" })).toBeVisible();
+  await expect(page.getByText("$ 12,00 of $ 50,00 this month")).toBeVisible();
+  await expect(page.getByText("Free during the pilot")).toBeVisible();
+  const texto = await page.locator("main").innerText();
+  for (const frase of ["Pedir dinero", "Te pidieron", "Lo que pediste", "este mes", "Plan Familia", "Poner límite", "Cambiar límite", "Salir de la familia", "Quitar", "vence en", "Administra", "lugares"]) {
+    expect(texto, frase).not.toContain(frase);
+  }
+});
