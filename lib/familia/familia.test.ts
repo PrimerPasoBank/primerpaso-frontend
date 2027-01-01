@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   alSalir,
+  loQueMeQueda,
   paraInvitar,
   enlaceParaEnviar,
   cifrasDelResumen,
@@ -120,6 +121,18 @@ describe("límite para pedir", () => {
   it("al pasarse o llegar al tope queda en 100 y agotado", () => {
     expect(usoDelLimite(miembro("carlos", { limite: "500000000", usado: "600000000" }))).toMatchObject({ porcentaje: 100, agotado: true });
     expect(usoDelLimite(miembro("carlos", { limite: "500000000" }))).toMatchObject({ texto: "$ 0,00 de $ 50,00 este mes", porcentaje: 0 });
+  });
+});
+
+describe("lo que me queda para pedir", () => {
+  it("sin límite no se muestra nada", () => {
+    expect(loQueMeQueda(familia)).toBeNull();
+  });
+
+  it("con límite dice cuánto queda, o que ya lo usé", () => {
+    const con = (usado: string) => ({ ...familia, miembros: [miembro("ana", { yo: true, limite: "500000000", usado }), miembro("carlos")] });
+    expect(loQueMeQueda(con("120000000"))).toBe("Este mes te quedan $ 38,00 para pedir, de tu límite de $ 50,00.");
+    expect(loQueMeQueda(con("500000000"))).toBe("Ya usaste tu límite de $ 50,00 de este mes. Se renueva el 1 del mes que viene.");
   });
 });
 

@@ -8,7 +8,7 @@ import { api } from "@/lib/comun/cliente";
 import { useT } from "@/lib/idioma/idioma";
 import { revisarMonto } from "@/lib/pagos/enviar";
 import { dinero } from "@/lib/pagos/montos";
-import { aQuienPedir, montoDePedido, type Familia, type Pedido } from "@/lib/familia/familia";
+import { aQuienPedir, loQueMeQueda, montoDePedido, type Familia, type Pedido } from "@/lib/familia/familia";
 
 export default function PedirDinero({ familia, alPedir }: { familia: Familia; alPedir: () => Promise<void> }) {
   const t = useT();
@@ -22,6 +22,7 @@ export default function PedirDinero({ familia, alPedir }: { familia: Familia; al
   const [error, setError] = useState("");
   const elegido = opciones.find((m) => m.handle === para) ?? opciones[0];
   const revision = revisarMonto(monto, null);
+  const queda = loQueMeQueda(familia);
 
   async function pedir() {
     if (!elegido) return;
@@ -57,6 +58,7 @@ export default function PedirDinero({ familia, alPedir }: { familia: Familia; al
             setPaso(2);
           }}
         >
+          {queda && <p className="rounded-2xl bg-brand/10 p-3 text-sm text-brandink">{t(queda)}</p>}
           <fieldset>
             <legend className="mb-1.5 text-sm font-semibold text-ink">{t("A quién")}</legend>
             <div className="flex flex-wrap gap-2">

@@ -198,3 +198,13 @@ export const PRIVACIDAD_FAMILIA = {
     "Tu límite: solo lo ven tú y quien administra",
   ],
 } as const;
+
+/** Si tengo límite para pedir: cuánto me queda este mes, en una línea. */
+export function loQueMeQueda(f: Pick<Familia, "miembros">): string | null {
+  const yo = f.miembros.find((m) => m.yo);
+  if (!yo?.limite) return null;
+  const limite = BigInt(yo.limite);
+  const queda = limite - BigInt(yo.usado ?? "0");
+  if (queda <= 0n) return `Ya usaste tu límite de $ ${stroopsATexto(limite)} de este mes. Se renueva el 1 del mes que viene.`;
+  return `Este mes te quedan $ ${stroopsATexto(queda)} para pedir, de tu límite de $ ${stroopsATexto(limite)}.`;
+}

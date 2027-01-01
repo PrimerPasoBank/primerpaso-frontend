@@ -316,3 +316,9 @@ test("pedir dinero en dos pasos: a quién y cuánto, y después para qué", asyn
   // Vuelve al primer paso, listo para otro pedido.
   await expect(pedir.getByLabel("Monto")).toHaveValue("");
 });
+
+test("quien tiene límite ve cuánto le queda para pedir", async ({ page }) => {
+  await simularFamilia(page, nuevo({ miembros: [yo({ rol: "miembro", limite: "500000000", usado: "120000000" }), carlos({ rol: "dueno" })] }));
+  await page.goto("/app/familia");
+  await expect(page.getByRole("region", { name: "Pedir dinero" }).getByText("Este mes te quedan $ 38,00 para pedir, de tu límite de $ 50,00.")).toBeVisible();
+});

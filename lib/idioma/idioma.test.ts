@@ -100,6 +100,10 @@ describe("avisos de familia", () => {
     expect(en("{0} en tu familia", { 0: "December 2026" })).toBe("December 2026 in your family");
   });
 
+  it("lo que me queda para pedir se lee en inglés", () => {
+    expect(en("Este mes te quedan $ 38,00 para pedir, de tu límite de $ 50,00.")).toBe("This month you have $ 38,00 left to request, out of your $ 50,00 limit.");
+  });
+
   it("lo que pedí, con el motivo del rechazo, se lee en inglés", () => {
     expect(en("A Carlos · “Ahora no puedo”")).toBe("To Carlos · “I can't right now”");
   });

@@ -498,6 +498,8 @@ export const EN: Record<string, string> = {
   "Le pides {0} a {1}": "You're asking {1} for {0}",
   "Cambiar persona o monto": "Change person or amount",
   "Seguir": "Continue",
+  "Este mes te quedan {0} para pedir, de tu límite de {1}.": "This month you have {0} left to request, out of your {1} limit.",
+  "Ya usaste tu límite de {0} de este mes. Se renueva el 1 del mes que viene.": "You've used your {0} limit for this month. It resets on the 1st of next month.",
   "Lo que pidió {0} este mes": "What {0} requested this month",
   "¿Qué puede ver mi familia?": "What can my family see?",
   "Ven": "They see",
