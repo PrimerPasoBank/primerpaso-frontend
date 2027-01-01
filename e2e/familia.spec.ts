@@ -212,3 +212,13 @@ test("quien administra pone un límite, ve lo usado y lo quita", async ({ page }
   await expect(page.getByText(/este mes$/)).toHaveCount(0);
   expect(estado.miembros?.[1].limite).toBeNull();
 });
+
+test("sin familia se explica para qué sirve y cuánto cuesta", async ({ page }, info) => {
+  await simularFamilia(page, nuevo({ miembros: null, sugerido: "Familia Rojas" }));
+  await page.goto("/app/familia");
+  const para = page.getByRole("region", { name: "¿Para qué sirve una familia?" });
+  await expect(para.getByText("Envíos gratis e instantáneos entre la familia")).toBeVisible();
+  await expect(para.getByText("Gratis durante el piloto. Después, US$ 2,99 al mes para toda la familia, hasta 5 personas.")).toBeVisible();
+  await sinDesborde(page);
+  await page.screenshot({ path: info.outputPath("sin-familia.png"), fullPage: true });
+});

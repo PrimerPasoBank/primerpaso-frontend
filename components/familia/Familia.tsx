@@ -16,6 +16,10 @@ import { consultar, enCache } from "@/lib/comun/consulta";
 import { useEnVivo } from "@/lib/comun/en-vivo";
 import {
   alSalir,
+  BENEFICIOS_FAMILIA,
+  PERSONAS_POR_FAMILIA,
+  PLAN_INICIAL,
+  textoDelPlan,
   usoDelLimite,
   aQuienPasar,
   detalleDePedidoHecho,
@@ -116,8 +120,23 @@ function SinFamilia({ invitaciones, sugerido, alCambiar }: { invitaciones: Invit
   const crear = useAccion();
   const responder = useAccion();
 
+  const plan = textoDelPlan(PLAN_INICIAL, PERSONAS_POR_FAMILIA);
+
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+      <section className="rounded-3xl bg-brand/10 p-6 sm:p-8 lg:col-span-2" aria-labelledby="para-que">
+        <h2 id="para-que" className="font-display text-lg font-bold text-ink">{t("¿Para qué sirve una familia?")}</h2>
+        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+          {BENEFICIOS_FAMILIA.map((b) => (
+            <li key={b} className="flex gap-2 text-ink/80">
+              <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brandink" />
+              {t(b)}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-sm font-semibold text-brandink">{t(plan.precio)}. {t(plan.detalle)}</p>
+      </section>
+
       <section className="nb-card p-6 sm:p-8">
         <form
           onSubmit={(e) => {

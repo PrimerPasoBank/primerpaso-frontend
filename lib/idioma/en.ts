@@ -487,6 +487,7 @@ export const EN: Record<string, string> = {
   "Guardar límite": "Save limit",
   "Quitar límite": "Remove limit",
   "Plan Familia": "Family plan",
+  "¿Para qué sirve una familia?": "What is a family for?",
   "{0} en tu familia": "{0} in your family",
   "Todavía no se enviaron ni pidieron dinero este mes.": "No one has sent or requested money yet this month.",
   "enviados entre ustedes en {0} envío": "sent between you in {0} transfer",

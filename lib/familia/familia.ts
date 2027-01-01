@@ -144,6 +144,13 @@ export function textoDelPlan(plan: PlanFamilia, personas: number): { precio: str
   return { precio: `${usd(plan.cobroMensual)} al mes`, detalle: `Para toda la familia, hasta ${personas} personas.` };
 }
 
+/**
+ * El plan para quien todavía no tiene familia (la API lo manda recién al
+ * crearla). Igual que PLAN_FAMILIA en lib/negocio/planes.ts del backend.
+ */
+export const PLAN_INICIAL: PlanFamilia = { nombre: "Familia", precioCentavos: 299, enPiloto: true, cobroMensual: 0 };
+export const PERSONAS_POR_FAMILIA = 5;
+
 /** Lo que trae el plan Familia, para mostrarlo junto al precio. */
 export const BENEFICIOS_FAMILIA = [
   "Envíos gratis e instantáneos entre la familia",
