@@ -264,7 +264,15 @@ function UsoDelLimite({ m }: { m: MiembroFamilia }) {
   if (!uso) return null;
   return (
     <div className="mt-1.5 max-w-56">
-      <div className="h-1.5 overflow-hidden rounded-full bg-ink/10" aria-hidden="true">
+      <div
+        className="h-1.5 overflow-hidden rounded-full bg-ink/10"
+        role="meter"
+        aria-label={t("Lo que pidió {0} este mes", { 0: m.nombre })}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={uso.porcentaje}
+        aria-valuetext={t(uso.texto)}
+      >
         <div className={`h-full rounded-full ${uso.agotado ? "bg-coral" : "bg-brand"}`} style={{ width: `${uso.porcentaje}%` }} />
       </div>
       <p className={`mt-1 text-xs tabular-nums ${uso.agotado ? "text-coral" : "text-ink/60"}`}>{t(uso.texto)}</p>
@@ -292,7 +300,7 @@ function Miembros({ familia, alCambiar }: { familia: TFamilia; alCambiar: (f: Mi
         </h2>
         <p className="text-sm text-ink/60">{t("{0} de {1} personas", { 0: familia.miembros.length, 1: familia.maximo })}</p>
       </div>
-      <ul className="mt-4 divide-y divide-line">
+      <ul className="mt-4 divide-y divide-line" aria-label={t("Miembros de {0}", { 0: familia.nombre })}>
         {familia.miembros.map((m) => (
           <li key={m.id} className="flex flex-wrap items-center justify-between gap-x-3 py-3">
             <div className="flex min-w-0 flex-1 basis-48 items-center gap-3">

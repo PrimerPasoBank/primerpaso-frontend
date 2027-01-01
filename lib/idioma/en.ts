@@ -494,6 +494,8 @@ export const EN: Record<string, string> = {
   "No, dejarlo": "No, keep them",
   "Enviar dinero a {0}": "Send money to {0}",
   "Unirme a {0}": "Join {0}",
+  "Miembros de {0}": "Members of {0}",
+  "Lo que pidió {0} este mes": "What {0} requested this month",
   "¿Qué puede ver mi familia?": "What can my family see?",
   "Ven": "They see",
   "No ven": "They don't see",

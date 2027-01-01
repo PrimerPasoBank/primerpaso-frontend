@@ -280,3 +280,16 @@ test("la ayuda dice qué ve la familia y qué no", async ({ page }) => {
   await expect(page.getByText("Tu saldo y tus movimientos")).toBeVisible();
   await expect(page.getByText("Tu nombre y tu @usuario")).toBeVisible();
 });
+
+test("la lista de miembros se lee con lector de pantalla y se recorre con el teclado", async ({ page }) => {
+  await simularFamilia(page, nuevo({ miembros: [yo(), carlos({ limite: "500000000", usado: "120000000" })] }));
+  await page.goto("/app/familia");
+  const lista = page.getByRole("list", { name: "Miembros de Familia Rojas" });
+  await expect(lista.getByRole("listitem")).toHaveCount(2);
+  await expect(lista.getByRole("listitem").nth(1)).toContainText("Carlos Rojas");
+  await expect(lista.getByRole("meter", { name: "Lo que pidió Carlos Rojas este mes" })).toHaveAttribute("aria-valuenow", "24");
+  // Con Tab se llega a Enviar y a Quitar de Carlos, en ese orden.
+  await page.getByRole("link", { name: "Enviar dinero a Carlos Rojas" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Quitar a Carlos Rojas de la familia" })).toBeFocused();
+});
