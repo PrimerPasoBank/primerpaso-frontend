@@ -43,6 +43,7 @@ const carlos = (extra: Partial<Miembro> = {}): Miembro => ({
 });
 
 type Estado = {
+  invitaciones?: unknown[];
   miembros: Miembro[] | null;
   sugerido: string | null;
   pedidos: { recibidos: unknown[]; enviados: unknown[] };
@@ -65,7 +66,7 @@ const pedido = (extra = {}) => ({
 /** Backend en memoria para /api/familia*; lo demás responde vacío. */
 async function simularFamilia(page: Page, estado: Estado) {
   const vista = () => {
-    if (!estado.miembros) return { familia: null, invitaciones: [], sugerido: estado.sugerido };
+    if (!estado.miembros) return { familia: null, invitaciones: estado.invitaciones ?? [], sugerido: estado.sugerido };
     const soyDueno = estado.miembros.some((m) => m.yo && m.rol === "dueno");
     return {
       familia: { id: "f1", nombre: "Familia Rojas", creada: "2026-11-01", soyDueno, maximo: 5, miembros: estado.miembros, plan: PLAN },
@@ -111,6 +112,11 @@ async function simularFamilia(page: Page, estado: Estado) {
       estado.rechazos.push({ codigo: rechazo[1], motivo: datos?.motivo });
       estado.pedidos.recibidos = [];
       return responder(route, { ok: true });
+    }
+    if (/^\/api\/familia\/invitaciones\/[\w-]+\/aceptar$/.test(ruta)) {
+      estado.invitaciones = [];
+      estado.miembros = [carlos({ rol: "dueno" }), yo({ rol: "miembro", desde: new Date().toISOString() })];
+      return responder(route, vista());
     }
     if (ruta === "/api/usuarios/buscar") {
       return responder(route, { sugerencias: [{ handle: "carlos", nombre: "Carlos Rojas" }, { handle: "lucia", nombre: "Lucía Rojas" }] });
@@ -321,4 +327,19 @@ test("quien tiene límite ve cuánto le queda para pedir", async ({ page }) => {
   await simularFamilia(page, nuevo({ miembros: [yo({ rol: "miembro", limite: "500000000", usado: "120000000" }), carlos({ rol: "dueno" })] }));
   await page.goto("/app/familia");
   await expect(page.getByRole("region", { name: "Pedir dinero" }).getByText("Este mes te quedan $ 38,00 para pedir, de tu límite de $ 50,00.")).toBeVisible();
+});
+
+test("aceptar una invitación lleva a la familia, y un pedido recibido se paga desde su enlace", async ({ page }) => {
+  const invitacion = { familiaId: "f1", nombre: "Familia Rojas", invitadoPor: { nombre: "Carlos Rojas", handle: "carlos" }, creada: new Date().toISOString() };
+  const estado = nuevo({ miembros: null, invitaciones: [invitacion], pedidos: { recibidos: [pedido()], enviados: [] } });
+  await simularFamilia(page, estado);
+  await page.goto("/app/familia");
+  await page.getByRole("button", { name: "Unirme a Familia Rojas" }).click();
+  await expect(page.getByRole("heading", { name: "Familia Rojas" })).toBeVisible();
+  // Quien no administra no ve los botones de administrar.
+  await expect(page.getByRole("button", { name: /^Quitar a/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Pasar la administración" })).toHaveCount(0);
+
+  const pagar = page.getByRole("region", { name: "Te pidieron dinero" }).getByRole("link", { name: "Pagar" });
+  await expect(pagar).toHaveAttribute("href", "/pagar/Pedido0001");
 });
