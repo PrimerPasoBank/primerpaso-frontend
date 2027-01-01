@@ -265,3 +265,16 @@ test("pedir un crédito: simula, elige el monto, envía y queda en revisión", a
   expect(estado.pedidos).toContainEqual({ ruta: "/api/applications", cuerpo: { amountUsd: 1500, installments: 10, purpose: "laptop" } });
   await page.screenshot({ path: info.outputPath("pedido.png"), fullPage: true });
 });
+
+test("el simulador explica la garantía en pasos con los montos elegidos", async ({ page }) => {
+  await simularCredito(page, nuevo());
+  await page.goto("/app/credito");
+  const pasos = page.getByRole("list", { name: "Cómo funciona tu garantía" });
+  await expect(pasos.getByRole("listitem")).toHaveText([
+    /Apartas \$ 1\.250 de tu saldo/,
+    "2Cada cuota que pagas te devuelve $ 125.",
+    /Con la última cuota recuperas todo/,
+  ]);
+  await page.locator("#sim-monto").fill("2000");
+  await expect(pasos.getByRole("listitem").first()).toContainText("Apartas $ 2.500");
+});

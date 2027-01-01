@@ -6,6 +6,7 @@ import { useT } from "@/lib/idioma/idioma";
 import { useEffect, useMemo, useState } from "react";
 import { PARAMETROS_BASE, fmt, simular, type Parametros } from "@/lib/creditos/calculos";
 import { usdABs } from "@/lib/negocio/cotizacion";
+import { pasosDeLaGarantia } from "@/lib/creditos/garantia";
 import { useCotizacion } from "@/lib/negocio/useCotizacion";
 
 /** Monto en dólares como lo ve el cliente: "$ 1.250". */
@@ -147,6 +148,14 @@ export default function SimuladorPrestamo({
         <div className="h-full rounded-3xl bg-white p-6 nb-shadow">
           <h3 className="text-lg font-bold text-ink">{t("Tus cuotas y tu garantía")}</h3>
           <p className="mt-1 text-sm font-medium text-ink/60">{t("Cada cuota paga capital e interés, y te devuelve parte de tu garantía.")}</p>
+          <ol aria-label={t("Cómo funciona tu garantía")} className="mt-4 grid gap-2 sm:grid-cols-3">
+            {pasosDeLaGarantia(s).map((paso, i) => (
+              <li key={paso} className="flex gap-2 rounded-xl bg-cream p-3 text-xs text-ink/80">
+                <span aria-hidden className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand text-[11px] font-bold text-white">{i + 1}</span>
+                <span>{t(paso)}</span>
+              </li>
+            ))}
+          </ol>
           <div className="mt-5 max-h-[420px] overflow-auto rounded-xl border border-line">
             <table className="w-full text-sm">
               <thead className="sticky top-0">
