@@ -918,7 +918,7 @@ export const EN: Record<string, string> = {
   "Entiendo y acepto estas condiciones.": "I understand and accept these terms.",
   "Confirmar y recibir el dinero": "Confirm and receive the money",
   "Terminaste de pagar tu préstamo #{0}": "You finished repaying your loan #{0}",
-  "Recuperaste toda tu garantía y ganaste tu credencial de buen pagador: cualquiera puede verificar que pagaste, y te sirve como historial para tu próximo crédito.": "You got all your collateral back and earned your good-payer credential: anyone can verify you paid, and it works as history for your next loan.",
+  "La garantía volvió completa a quien la puso y ganaste tu credencial de buen pagador: cualquiera puede verificar que pagaste, y te sirve como historial para tu próximo crédito.": "The full collateral went back to whoever put it up and you earned your good-payer credential: anyone can verify you paid, and it works as history for your next loan.",
   "Ver mi credencial": "View my credential",
   "Link copiado": "Link copied",
   "Copiar link para compartir": "Copy link to share",

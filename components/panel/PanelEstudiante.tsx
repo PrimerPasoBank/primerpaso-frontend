@@ -588,7 +588,7 @@ function TerminasteDePagar({ prestamo, wallet }: { prestamo: Prestamo; wallet: s
   return (
     <section className="rounded-2xl bg-lime/10 p-5 nb-shadow-sm sm:p-6">
       <p className="text-xl font-bold text-ink">{t("Terminaste de pagar tu préstamo #{0}", { 0: prestamo.onchain_loan_id })}</p>
-      <p className="mt-1 text-sm text-ink/80">{t("Recuperaste toda tu garantía y ganaste tu credencial de buen pagador: cualquiera puede verificar que pagaste, y te sirve como historial para tu próximo crédito.")}</p>
+      <p className="mt-1 text-sm text-ink/80">{t("La garantía volvió completa a quien la puso y ganaste tu credencial de buen pagador: cualquiera puede verificar que pagaste, y te sirve como historial para tu próximo crédito.")}</p>
       <div className="mt-4 flex flex-wrap gap-2">
         <Link
           href={`/verificar/${wallet}`}

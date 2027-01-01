@@ -236,3 +236,11 @@ test("antes de firmar se ve la tasa, el costo total y el recargo vigentes", asyn
   await resumen.getByLabel("Entiendo y acepto estas condiciones.").check();
   await expect(confirmar).toBeEnabled();
 });
+
+test("al terminar de pagar celebra, no promete la garantía a quien no la puso y enlaza la credencial", async ({ page }) => {
+  await simularCredito(page, nuevo({ prestamos: [{ ...prestamo, status: "repaid", closed_at: enDias(-1) }] }));
+  await page.goto("/app/credito");
+  await expect(page.getByText("Terminaste de pagar tu préstamo #7")).toBeVisible();
+  await expect(page.getByText("La garantía volvió completa a quien la puso y ganaste tu credencial de buen pagador", { exact: false })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ver mi credencial" })).toHaveAttribute("href", `/verificar/${WALLET}`);
+});
