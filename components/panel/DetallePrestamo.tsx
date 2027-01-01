@@ -7,6 +7,7 @@ import { Alerta, Boton, Spinner } from "@/components/comun/ui";
 import { Barra, Dato, Estado, IconoMovimiento, LinkTx, Tarjeta, fecha, dolares } from "@/components/panel/comunes";
 import { restante } from "@/lib/comun/tiempo";
 import { explicarAtraso } from "@/lib/creditos/atraso";
+import PagoAdelantado from "@/components/credito/PagoAdelantado";
 
 type Cotizacion = {
   interes: number;
@@ -220,6 +221,17 @@ export default function DetallePrestamo({
               <Boton onClick={pagar} disabled={pagando || actualizando}>
                 {pagando && <Spinner />}{" "}{t("Pagar {0}", { 0: dolares(q.totalProximaCuota) })}</Boton>
             </div>
+            <PagoAdelantado
+              loanId={loanId}
+              ocupado={pagando || actualizando}
+              onPagado={(r) => {
+                setOk({ link: r.link, kind: "payment" });
+                void recargarTras(r.hash, async () => {
+                  await cargar();
+                  onCambio?.();
+                });
+              }}
+            />
           </div>
         )}
 

@@ -136,3 +136,38 @@ test("al día no aparecen los pasos del atraso", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Pagar $ 106" })).toBeVisible();
   await expect(page.getByRole("list", { name: "Cómo ponerte al día" })).toHaveCount(0);
 });
+
+test("pagar todo hoy muestra el total y lo que te ahorras, y manda a pagar ese monto exacto", async ({ page }) => {
+  const estado = conPrestamo();
+  estado.rutas["/api/loans/adelanto"] = { adelanto: { capital: 900, interes: 6.0000001, total: 906.0000001, ahorro: 24 } };
+  await simularCredito(page, estado);
+  await page.goto("/app/credito");
+  await page.getByRole("button", { name: "¿Cuánto cuesta pagar todo hoy?" }).click();
+  const adelanto = page.getByRole("region", { name: "Pagar todo hoy" });
+  await expect(adelanto).toContainText("Pagas $ 906 hoy: $ 900 de capital y $ 6 de interés de este mes.");
+  await expect(adelanto).toContainText("Te ahorras $ 24 de interés de los meses que faltan.");
+  await adelanto.getByRole("button", { name: "Pagar todo: $ 906" }).click();
+  await expect(page.getByText("Para firmar operaciones, crea tu cuenta con passkey en Perfil")).toBeVisible();
+  expect(estado.pedidos).toContainEqual({ ruta: "/api/payments/prepare", cuerpo: { loanId: 7, principalUsd: 900, interestUsd: 6.0000001 } });
+});
+
+test("si no se puede calcular el adelanto, dice qué pasó", async ({ page }) => {
+  const estado = conPrestamo();
+  await simularCredito(page, estado);
+  await page.route("**/api/loans/adelanto**", (r) => r.fulfill({ status: 502, json: { error: "No pudimos calcular cuánto te falta. Intenta de nuevo en un momento" } }));
+  await page.goto("/app/credito");
+  await page.getByRole("button", { name: "¿Cuánto cuesta pagar todo hoy?" }).click();
+  await expect(page.getByText("No pudimos calcular cuánto te falta. Intenta de nuevo en un momento")).toBeVisible();
+});
+
+test("el pago adelantado se lee en inglés", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("idioma", "en"));
+  const estado = conPrestamo();
+  estado.rutas["/api/loans/adelanto"] = { adelanto: { capital: 900, interes: 6, total: 906, ahorro: 24 } };
+  await simularCredito(page, estado);
+  await page.goto("/app/credito");
+  await page.getByRole("button", { name: "How much to pay it all off today?" }).click();
+  const adelanto = page.getByRole("region", { name: "Pay it all off today" });
+  await expect(adelanto).toContainText("You save $ 24 of interest for the remaining months.");
+  await expect(adelanto.getByRole("button", { name: "Not now" })).toBeVisible();
+});
