@@ -1,12 +1,14 @@
 "use client";
 import { useT } from "@/lib/idioma/idioma";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { relacionSolicitud } from "@/lib/creditos/relacion";
 import { api } from "@/lib/comun/cliente";
 import { Alerta, Boton, Spinner, inputClase } from "@/components/comun/ui";
 import { ActivarCredito } from "@/components/credito/Verificacion";
 import DetallePrestamo from "@/components/panel/DetallePrestamo";
+import { useParametros } from "@/components/comun/SimuladorPrestamo";
+import { fmt } from "@/lib/creditos/calculos";
 import { SolicitudEnCurso, type Solicitud } from "@/components/panel/PanelEstudiante";
 import { Estado, EsqueletoPanel, PROPOSITOS, SaldoHero, Tarjeta, Vacio, dolares } from "@/components/panel/comunes";
 import type { Usuario } from "@/lib/sesion/usuario";
@@ -57,6 +59,8 @@ export default function PanelGarante({ user }: { user: Usuario }) {
       </div>
 
       <SaldoHero saldo={saldo} wallet={user.wallet} />
+
+      <QueEsRespaldar />
 
       {user.kycStatus === "rejected" && <AvisoKycRechazado motivo={user.kycMotivo} />}
 
@@ -145,5 +149,28 @@ function VincularEstudiante({ onListo }: { onListo: () => void }) {
         </div>
       )}
     </Tarjeta>
+  );
+}
+
+/** Lo que asume quien respalda, antes de apartar nada. */
+function QueEsRespaldar() {
+  const t = useT();
+  const titulo = useId();
+  const { late_fee_bps } = useParametros();
+  const puntos = [
+    t("Apartas la garantía desde tu saldo. No es un pago: es tu dinero guardado, y vuelve."),
+    t("Te vuelve una parte con cada cuota que paga el estudiante."),
+    t("Si no paga, pasado el plazo de gracia se cobra de tu garantía lo que debe, más un recargo del {0}%. El resto vuelve a ti.", { 0: fmt(late_fee_bps / 100) }),
+    t("Puedes pagar una cuota por el estudiante desde el detalle del préstamo para que no se cobre de tu garantía."),
+  ];
+  return (
+    <section aria-labelledby={titulo} className="rounded-2xl border border-line bg-white p-5">
+      <h2 id={titulo} className="font-bold text-ink">{t("Qué significa respaldar")}</h2>
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink/80">
+        {puntos.map((p) => (
+          <li key={p}>{p}</li>
+        ))}
+      </ul>
+    </section>
   );
 }

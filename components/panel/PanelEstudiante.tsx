@@ -1,10 +1,10 @@
 "use client";
 import { useT } from "@/lib/idioma/idioma";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { api, copiar, firmarYEnviar, useRecargarTrasIndexar } from "@/lib/comun/cliente";
 import { Alerta, Boton, Campo, Spinner, inputClase } from "@/components/comun/ui";
-import SimuladorPrestamo from "@/components/comun/SimuladorPrestamo";
+import SimuladorPrestamo, { useParametros } from "@/components/comun/SimuladorPrestamo";
 import DetallePrestamo from "@/components/panel/DetallePrestamo";
 import AvisoKycRechazado from "@/components/panel/AvisoKyc";
 import ConseguirUsdc from "@/components/panel/ConseguirUsdc";
@@ -12,8 +12,9 @@ import { ActivarCredito, pasoCredito } from "@/components/credito/Verificacion";
 import ElegirGarante from "@/components/credito/ElegirGarante";
 import { garanteParaEnviar, garantePorDefecto, origenDelGarante, type EleccionGarante, type GarantePosible } from "@/lib/creditos/garante";
 import CaminoEstudiante from "@/components/panel/CaminoEstudiante";
-import { PARAMETROS_BASE, simular } from "@/lib/creditos/calculos";
+import { fmt, simular } from "@/lib/creditos/calculos";
 import { relacionSolicitud } from "@/lib/creditos/relacion";
+import { requisitosParaPedir, type Requisito } from "@/lib/creditos/requisitos";
 import { duracion } from "@/lib/comun/tiempo";
 import Link from "next/link";
 import TarjetaCredito, { type Credito } from "@/components/panel/TarjetaCredito";
@@ -133,6 +134,7 @@ export default function PanelEstudiante({ user, enCuenta = false }: { user: Usua
           listo={!pasoCredito(user, "pedir")}
           kycStatus={user.kycStatus}
           rechazada={ultimaRechazada}
+          saldo={credito?.saldoUsdc ?? null}
           onCreada={cargar}
         />
       )}
@@ -178,15 +180,19 @@ function NuevaSolicitud({
   listo,
   kycStatus,
   rechazada,
+  saldo,
   onCreada,
 }: {
   /** Ya envió los datos que pide el crédito; si no, solo puede simular. */
   listo: boolean;
   kycStatus: string | null;
   rechazada?: Solicitud;
+  /** USDC en la cuenta; null si todavía no cargó. */
+  saldo: number | null;
   onCreada: () => void;
 }) {
   const t = useT();
+  const parametros = useParametros();
   const [elegido, setElegido] = useState<{ monto: number; cuotas: number } | null>(null);
   const [garantes, setGarantes] = useState<GarantePosible[]>([]);
   const [garante, setGarante] = useState<EleccionGarante | null>(null);
@@ -255,6 +261,14 @@ function NuevaSolicitud({
               <input id="detalle" className={inputClase} value={detalle} onChange={(e) => setDetalle(e.target.value)} maxLength={300} />
             </Campo>
             <ElegirGarante garantes={garantes} valor={eleccion} onCambio={setGarante} />
+            <Requisitos
+              lista={requisitosParaPedir({
+                kycStatus,
+                saldo,
+                garantia: simular(elegido.monto, elegido.cuotas, parametros).garantia,
+                conGarante: garanteParaEnviar(eleccion, garantes) !== undefined,
+              })}
+            />
             {error && (
               <div className="sm:col-span-2">
                 <Alerta tipo="error">{t(error)}</Alerta>
@@ -268,6 +282,32 @@ function NuevaSolicitud({
           </form>
         </Tarjeta>
       )}
+    </div>
+  );
+}
+
+/** Lo que hace falta para pedir, con su estado: listo, en revisión o pendiente. */
+function Requisitos({ lista }: { lista: Requisito[] }) {
+  const t = useT();
+  const titulo = useId();
+  const MARCA = { listo: "✓", revision: "…", pendiente: "!" } as const;
+  const COLOR = { listo: "bg-lime/15 text-lime", revision: "bg-sun/15 text-sun", pendiente: "bg-coral/15 text-coral" } as const;
+  const ESTADO = { listo: "Listo", revision: "En revisión", pendiente: "Falta" } as const;
+  return (
+    <div className="sm:col-span-2">
+      <p id={titulo} className="text-sm font-bold text-ink">{t("Lo que necesitas")}</p>
+      <ul aria-labelledby={titulo} className="mt-2 space-y-2">
+        {lista.map((r) => (
+          <li key={r.texto} className="flex items-start gap-2 text-sm">
+            <span aria-hidden className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-xs font-bold ${COLOR[r.estado]}`}>{MARCA[r.estado]}</span>
+            <span>
+              <span className="font-semibold text-ink">{t(r.texto)}</span>
+              <span className="sr-only">{`: ${t(ESTADO[r.estado])}`}</span>
+              {r.ayuda && <span className="block text-ink/60">{t(r.ayuda)}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -289,6 +329,8 @@ export function SolicitudEnCurso({
   periodo?: number | null;
 }) {
   const t = useT();
+  const parametros = useParametros();
+  const recibes = simular(Number(s.amount_usd), s.installments, parametros).recibes;
   const [cargando, setCargando] = useState<"" | "deposit" | "open">("");
   const [error, setError] = useState("");
   const [link, setLink] = useState("");
@@ -355,7 +397,7 @@ export function SolicitudEnCurso({
               n={2}
               hecho={false}
               titulo={t("Confirmar el crédito y recibir el dinero")}
-              desc={t("Recibes {0} (lo que pediste menos la comisión del 1%) directo en tu cuenta.", { 0: dolares(Number(s.amount_usd) * 0.99) })}
+              desc={t("Recibes {0} (lo que pediste menos la comisión del {1}%) directo en tu cuenta.", { 0: dolares(recibes), 1: fmt(parametros.origination_fee_bps / 100) })}
             >
               {!s.garantiaDepositada && <span className="text-xs text-ink/50">{t("Primero aparta la garantía")}</span>}
             </Paso>
@@ -533,16 +575,19 @@ function ResumenFirma({
 }) {
   const t = useT();
   const [acepto, setAcepto] = useState(false);
-  const sim = simular(Number(s.amount_usd), s.installments, { ...PARAMETROS_BASE, rate_bps: s.rate_bps });
+  const titulo = useId();
+  // La tasa es la de la solicitud; la comisión y el recargo, los vigentes.
+  const parametros = useParametros();
+  const sim = simular(Number(s.amount_usd), s.installments, { ...parametros, rate_bps: s.rate_bps });
   const cada = periodo ? ` (una cada ${duracion(periodo)})` : "";
 
   return (
-    <div className="mt-4 space-y-3 rounded-xl bg-cream p-4">
-      <p className="font-bold text-ink">{t("Antes de confirmar, revisa tu crédito")}</p>
+    <section aria-labelledby={titulo} className="mt-4 space-y-3 rounded-xl bg-cream p-4">
+      <h3 id={titulo} className="font-bold text-ink">{t("Antes de confirmar, revisa tu crédito")}</h3>
       <dl className="space-y-1.5 text-sm">
         <div className="flex flex-wrap justify-between gap-2">
           <dt className="text-ink/70">{t("Recibes en tu cuenta")}</dt>
-          <dd className="font-bold text-ink">{t(dolares(sim.recibes))} <span className="font-normal text-ink/60">{t("(el monto menos 1% de comisión)")}</span></dd>
+          <dd className="font-bold text-ink">{t(dolares(sim.recibes))} <span className="font-normal text-ink/60">{t("(el monto menos {0}% de comisión)", { 0: fmt(parametros.origination_fee_bps / 100) })}</span></dd>
         </div>
         <div className="flex flex-wrap justify-between gap-2">
           <dt className="text-ink/70">{t("Pagas")}</dt>
@@ -550,8 +595,16 @@ function ResumenFirma({
           </dd>
         </div>
         <div className="flex flex-wrap justify-between gap-2">
+          <dt className="text-ink/70">{t("Tasa de interés")}</dt>
+          <dd className="font-bold text-ink">{t("{0}% al año sobre lo que todavía debes", { 0: fmt(s.rate_bps / 100) })}</dd>
+        </div>
+        <div className="flex flex-wrap justify-between gap-2">
           <dt className="text-ink/70">{t("Interés total si pagas a tiempo")}</dt>
           <dd className="font-bold text-ink">{t(dolares(sim.interesTotal))}</dd>
+        </div>
+        <div className="flex flex-wrap justify-between gap-2">
+          <dt className="text-ink/70">{t("Costo total: interés y comisión")}</dt>
+          <dd className="font-bold text-ink">{t(dolares(sim.costoNeto))} <span className="font-normal text-ink/60">{t("({0}% de lo que pides)", { 0: fmt(sim.costoNetoPct) })}</span></dd>
         </div>
         <div className="flex flex-wrap justify-between gap-2">
           <dt className="text-ink/70">{t("Cada cuota te devuelve")}</dt>
@@ -559,12 +612,12 @@ function ResumenFirma({
         </div>
       </dl>
       <p className="rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink/80">
-        <strong className="text-ink">{t("Si no pagas una cuota:")}</strong>{" "}{t("pasado el plazo de gracia se cobra lo que debes (más un recargo del 2% sobre lo vencido) de la garantía, y el resto vuelve a quien la depositó.")}</p>
+        <strong className="text-ink">{t("Si no pagas una cuota:")}</strong>{" "}{t("pasado el plazo de gracia se cobra lo que debes (más un recargo del {0}% sobre lo vencido) de la garantía, y el resto vuelve a quien la depositó.", { 0: fmt(parametros.late_fee_bps / 100) })}</p>
       <label className="flex items-start gap-2 text-sm text-ink">
         <input type="checkbox" className="mt-0.5 h-4 w-4 accent-brand" checked={acepto} onChange={(e) => setAcepto(e.target.checked)} />{t("Entiendo y acepto estas condiciones.")}</label>
       <Boton onClick={onFirmar} disabled={!acepto || ocupado}>
         {firmando && <Spinner />}{" "}{t("Confirmar y recibir el dinero")}</Boton>
-    </div>
+    </section>
   );
 }
 
@@ -575,7 +628,7 @@ function TerminasteDePagar({ prestamo, wallet }: { prestamo: Prestamo; wallet: s
   return (
     <section className="rounded-2xl bg-lime/10 p-5 nb-shadow-sm sm:p-6">
       <p className="text-xl font-bold text-ink">{t("Terminaste de pagar tu préstamo #{0}", { 0: prestamo.onchain_loan_id })}</p>
-      <p className="mt-1 text-sm text-ink/80">{t("Recuperaste toda tu garantía y ganaste tu credencial de buen pagador: cualquiera puede verificar que pagaste, y te sirve como historial para tu próximo crédito.")}</p>
+      <p className="mt-1 text-sm text-ink/80">{t("La garantía volvió completa a quien la puso y ganaste tu credencial de buen pagador: cualquiera puede verificar que pagaste, y te sirve como historial para tu próximo crédito.")}</p>
       <div className="mt-4 flex flex-wrap gap-2">
         <Link
           href={`/verificar/${wallet}`}

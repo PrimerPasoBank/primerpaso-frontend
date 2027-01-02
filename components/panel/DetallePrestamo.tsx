@@ -6,6 +6,8 @@ import { api, firmarYEnviar, useRecargarTrasIndexar } from "@/lib/comun/cliente"
 import { Alerta, Boton, Spinner } from "@/components/comun/ui";
 import { Barra, Dato, Estado, IconoMovimiento, LinkTx, Tarjeta, fecha, dolares } from "@/components/panel/comunes";
 import { restante } from "@/lib/comun/tiempo";
+import { explicarAtraso } from "@/lib/creditos/atraso";
+import PagoAdelantado from "@/components/credito/PagoAdelantado";
 
 type Cotizacion = {
   interes: number;
@@ -55,6 +57,11 @@ type Detalle = {
     depositor_share_usd: number | null;
   }[];
 };
+
+/** Solo el día: en el calendario la hora no aporta y no entra en el celular. */
+const soloFecha = (iso: string) => new Date(iso).toLocaleDateString("es-BO", { day: "numeric", month: "short", year: "numeric" });
+/** En el celular, sin el año: el calendario ya está ordenado y así entra con margen. */
+const fechaCorta = (iso: string) => new Date(iso).toLocaleDateString("es-BO", { day: "numeric", month: "short" });
 
 const ICONO_GARANTIA: Record<string, "entra" | "sale" | "alerta"> = {
   deposit: "sale",
@@ -156,6 +163,7 @@ export default function DetallePrestamo({
   const garantiaLiberada = d.cadena?.garantiaLiberada ?? Number(p.collateral_released);
   const pctCapital = (Number(p.principal_paid) / Number(p.principal)) * 100;
   const pctGarantia = (garantiaLiberada / Number(p.collateral_initial)) * 100;
+  const atraso = q ? explicarAtraso(q) : null;
 
   return (
     <div className="space-y-4">
@@ -204,10 +212,31 @@ export default function DetallePrestamo({
                     )}
                   </p>
                 )}
+                {atraso && (
+                  <>
+                    <p id={`ponerse-al-dia-${p.onchain_loan_id}`} className="mt-3 text-sm font-bold text-ink">{t("Cómo ponerte al día")}</p>
+                    <ul aria-labelledby={`ponerse-al-dia-${p.onchain_loan_id}`} className="mt-1 list-disc space-y-1 pl-5 text-sm text-ink/80">
+                      {atraso.pasos.map((paso) => (
+                        <li key={paso}>{t(paso)}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </div>
               <Boton onClick={pagar} disabled={pagando || actualizando}>
-                {pagando && <Spinner />}{" "}{t("Pagar cuota")}</Boton>
+                {pagando && <Spinner />}{" "}{t("Pagar {0}", { 0: dolares(q.totalProximaCuota) })}</Boton>
             </div>
+            <PagoAdelantado
+              loanId={loanId}
+              ocupado={pagando || actualizando}
+              onPagado={(r) => {
+                setOk({ link: r.link, kind: "payment" });
+                void recargarTras(r.hash, async () => {
+                  await cargar();
+                  onCambio?.();
+                });
+              }}
+            />
           </div>
         )}
 
@@ -259,23 +288,29 @@ export default function DetallePrestamo({
 
       <Tarjeta titulo={t("Calendario de cuotas")}>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[520px] text-sm">
+          <table className="w-full text-xs sm:text-sm">
+            <caption className="sr-only">{t("Calendario de cuotas del préstamo #{0}", { 0: p.onchain_loan_id })}</caption>
             <thead>
-              <tr className="text-left text-xs uppercase tracking-wide text-ink/50">
-                <th className="pb-2 font-medium">#</th>
-                <th className="pb-2 font-medium">{t("Vence")}</th>
-                <th className="pb-2 font-medium">{t("Capital")}</th>
-                <th className="pb-2 font-medium">{t("Interés (est.)")}</th>
-                <th className="pb-2 font-medium">{t("Estado")}</th>
+              <tr className="text-left text-[11px] uppercase tracking-wide text-ink/50 sm:text-xs">
+                <th scope="col" className="pb-2 pr-1.5 sm:pr-3 font-medium">{t("Cuota")}</th>
+                <th scope="col" className="pb-2 pr-1.5 sm:pr-3 font-medium">{t("Vence")}</th>
+                <th scope="col" className="pb-2 pr-1.5 font-medium sm:hidden">{t("Monto")}</th>
+                <th scope="col" className="hidden pb-2 pr-3 font-medium sm:table-cell">{t("Capital")}</th>
+                <th scope="col" className="hidden pb-2 pr-3 font-medium sm:table-cell">{t("Interés (est.)")}</th>
+                <th scope="col" className="pb-2 font-medium">{t("Estado")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-ink/10">
               {d.cuotas.map((c) => (
                 <tr key={c.id} className="text-ink/80">
-                  <td className="py-2 font-medium">{t(c.number)}</td>
-                  <td className="py-2">{fecha(c.due_at)}</td>
-                  <td className="py-2">{t(dolares(c.principal_due))}</td>
-                  <td className="py-2">{t(dolares(c.interest_due))}</td>
+                  <th scope="row" className="py-2 pr-1.5 sm:pr-3 text-left font-medium">{t(c.number)}</th>
+                  <td className="whitespace-nowrap py-2 pr-1.5 sm:pr-3">
+                    <span className="sm:hidden">{fechaCorta(c.due_at)}</span>
+                    <span className="hidden sm:inline">{soloFecha(c.due_at)}</span>
+                  </td>
+                  <td className="py-2 pr-1.5 tabular-nums sm:hidden">{t(dolares(Number(c.principal_due) + Number(c.interest_due)))}</td>
+                  <td className="hidden py-2 pr-3 tabular-nums sm:table-cell">{t(dolares(c.principal_due))}</td>
+                  <td className="hidden py-2 pr-3 tabular-nums sm:table-cell">{t(dolares(c.interest_due))}</td>
                   <td className="py-2">
                     <Estado status={c.status === "pending" && new Date(c.due_at) < new Date() && p.status === "active" ? "mora" : c.status} />
                   </td>

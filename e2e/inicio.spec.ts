@@ -142,3 +142,12 @@ test("una invitación a una familia se acepta desde el Inicio", async ({ page, c
   await tarjeta.getByRole("button", { name: "Unirme a Familia Rojas" }).click();
   await expect.poll(() => aceptada).toBe("/api/familia/invitaciones/f1/aceptar");
 });
+
+test("la próxima cuota se ve también en bolivianos", async ({ page }) => {
+  await entrar(page.context());
+  await bienvenidaVista(page);
+  const proximaCuota = { prestamoId: "loan-7", numero: 2, total: 6, vence: new Date(Date.now() + 5 * 86_400_000).toISOString(), monto: 51.25, atrasada: false, dias: 5 };
+  await abrir(page, { ...RESUMEN, proximaCuota });
+  const cuota = page.getByRole("region", { name: "Próxima cuota" });
+  await expect(cuota).toContainText("≈ Bs 356,70");
+});

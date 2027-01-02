@@ -16,10 +16,11 @@ const SESION = {
   user: { id: "00000000-0000-4000-8000-000000000001", aud: "authenticated", role: "authenticated", email: "ana@ejemplo.com", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" },
 };
 
-export async function entrar(context: BrowserContext, { congelada = false } = {}) {
+export async function entrar(context: BrowserContext, { congelada = false, estudiante = false } = {}) {
   await context.addCookies([
     { name: "sb-127-auth-token", value: `base64-${b64(SESION)}`, url: "http://localhost:3200" },
     ...(congelada ? [{ name: "pp-e2e-congelada", value: "1", url: "http://localhost:3200" }] : []),
+    ...(estudiante ? [{ name: "pp-e2e-estudiante", value: "1", url: "http://localhost:3200" }] : []),
   ]);
 }
 

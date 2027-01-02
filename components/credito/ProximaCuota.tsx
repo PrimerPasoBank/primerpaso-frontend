@@ -5,6 +5,8 @@ import { useT } from "@/lib/idioma/idioma";
 // conocer Crédito; con una cuota cerca o atrasada, se avisa con color.
 import Link from "next/link";
 import { textoProximaCuota, type ProximaCuota as TProximaCuota } from "@/lib/creditos/cuota";
+import { usdABs } from "@/lib/negocio/cotizacion";
+import { useCotizacion } from "@/lib/negocio/useCotizacion";
 
 const TONOS = {
   neutro: "nb-card",
@@ -14,6 +16,7 @@ const TONOS = {
 
 export default function ProximaCuota({ cuota }: { cuota: TProximaCuota | null }) {
   const t = useT();
+  const cotizacion = useCotizacion();
   if (!cuota) {
     return (
       <section className="nb-card p-6">
@@ -30,6 +33,7 @@ export default function ProximaCuota({ cuota }: { cuota: TProximaCuota | null })
         {cuota.atrasada ? t("Cuota atrasada") : t("Próxima cuota")}
       </h2>
       <p className={`mt-1 font-display text-3xl font-bold tabular-nums ${cuota.atrasada ? "text-coral" : "text-ink"}`}>{t(aviso.titulo)}</p>
+      {cotizacion && <p className="text-sm font-semibold tabular-nums text-ink/60">{usdABs(cuota.monto, cotizacion)}</p>}
       <p className="mt-2 text-sm text-ink/70">{t(aviso.detalle)}</p>
       <Link
         href="/app/credito"
