@@ -181,11 +181,24 @@ test("el calendario de cuotas se lee con lector de pantalla y entra en el celula
   await simularCredito(page, conPrestamo());
   await page.goto("/app/credito");
   const tabla = page.getByRole("table", { name: "Calendario de cuotas del préstamo #7" });
-  await expect(tabla.getByRole("columnheader")).toHaveText(["Cuota", "Vence", "Capital", "Interés (est.)", "Estado"]);
+  // En el celular, capital e interés van juntos en "Monto" para que entre todo.
+  const celular = page.viewportSize()!.width < 640;
+  await expect(tabla.getByRole("columnheader")).toHaveText(
+    celular ? ["Cuota", "Vence", "Monto", "Estado"] : ["Cuota", "Vence", "Capital", "Interés (est.)", "Estado"],
+  );
   await expect(tabla.getByRole("rowheader")).toHaveCount(10);
-  await expect(tabla.getByRole("row", { name: /^2 / })).toContainText("$ 100");
-  const caja = await tabla.boundingBox();
-  expect(caja!.x + caja!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await expect(tabla.getByRole("row", { name: /^2 / })).toContainText(celular ? "$ 106" : "$ 100");
+  // Entra sin desplazarse de costado, con margen: las fuentes de Linux (CI) son
+  // un poco más anchas que las de Windows.
+  const sobra = await tabla.evaluate((t) => {
+    // Lo que el contenido necesita, sin estirarse al ancho de la tarjeta.
+    t.style.width = "max-content";
+    const necesita = t.getBoundingClientRect().width;
+    t.style.width = "";
+    return t.parentElement!.clientWidth - necesita;
+  });
+  expect(sobra).toBeGreaterThanOrEqual(8);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 
 const explicacion = {

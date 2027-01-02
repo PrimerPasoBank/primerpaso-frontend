@@ -60,6 +60,8 @@ type Detalle = {
 
 /** Solo el día: en el calendario la hora no aporta y no entra en el celular. */
 const soloFecha = (iso: string) => new Date(iso).toLocaleDateString("es-BO", { day: "numeric", month: "short", year: "numeric" });
+/** En el celular, sin el año: el calendario ya está ordenado y así entra con margen. */
+const fechaCorta = (iso: string) => new Date(iso).toLocaleDateString("es-BO", { day: "numeric", month: "short" });
 
 const ICONO_GARANTIA: Record<string, "entra" | "sale" | "alerta"> = {
   deposit: "sale",
@@ -292,8 +294,9 @@ export default function DetallePrestamo({
               <tr className="text-left text-[11px] uppercase tracking-wide text-ink/50 sm:text-xs">
                 <th scope="col" className="pb-2 pr-1.5 sm:pr-3 font-medium">{t("Cuota")}</th>
                 <th scope="col" className="pb-2 pr-1.5 sm:pr-3 font-medium">{t("Vence")}</th>
-                <th scope="col" className="pb-2 pr-1.5 sm:pr-3 font-medium">{t("Capital")}</th>
-                <th scope="col" className="pb-2 pr-1.5 sm:pr-3 font-medium">{t("Interés (est.)")}</th>
+                <th scope="col" className="pb-2 pr-1.5 font-medium sm:hidden">{t("Monto")}</th>
+                <th scope="col" className="hidden pb-2 pr-3 font-medium sm:table-cell">{t("Capital")}</th>
+                <th scope="col" className="hidden pb-2 pr-3 font-medium sm:table-cell">{t("Interés (est.)")}</th>
                 <th scope="col" className="pb-2 font-medium">{t("Estado")}</th>
               </tr>
             </thead>
@@ -301,9 +304,13 @@ export default function DetallePrestamo({
               {d.cuotas.map((c) => (
                 <tr key={c.id} className="text-ink/80">
                   <th scope="row" className="py-2 pr-1.5 sm:pr-3 text-left font-medium">{t(c.number)}</th>
-                  <td className="py-2 pr-1.5 sm:pr-3">{soloFecha(c.due_at)}</td>
-                  <td className="py-2 pr-1.5 sm:pr-3 tabular-nums">{t(dolares(c.principal_due))}</td>
-                  <td className="py-2 pr-1.5 sm:pr-3 tabular-nums">{t(dolares(c.interest_due))}</td>
+                  <td className="whitespace-nowrap py-2 pr-1.5 sm:pr-3">
+                    <span className="sm:hidden">{fechaCorta(c.due_at)}</span>
+                    <span className="hidden sm:inline">{soloFecha(c.due_at)}</span>
+                  </td>
+                  <td className="py-2 pr-1.5 tabular-nums sm:hidden">{t(dolares(Number(c.principal_due) + Number(c.interest_due)))}</td>
+                  <td className="hidden py-2 pr-3 tabular-nums sm:table-cell">{t(dolares(c.principal_due))}</td>
+                  <td className="hidden py-2 pr-3 tabular-nums sm:table-cell">{t(dolares(c.interest_due))}</td>
                   <td className="py-2">
                     <Estado status={c.status === "pending" && new Date(c.due_at) < new Date() && p.status === "active" ? "mora" : c.status} />
                   </td>
